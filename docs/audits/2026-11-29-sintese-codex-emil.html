@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>UZZINA · Síntese das três avaliações</title>
+  <style>
+    :root {
+      /* Ônix: neutros de borda e apoio derivados dos deltas da paleta. */
+      --paper: #fafafa;
+      --ink: #0e0e0e;
+      --muted: oklch(.448 .001 200);
+      --line: oklch(.87 .002 200);
+      --surface: oklch(.94 .002 200);
+      font: 100%/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: oklch(.2 .01 250);
+        --ink: #fafafa;
+        --muted: oklch(.749 .01 250);
+        --line: oklch(.35 .01 250);
+        --surface: oklch(.25 .01 250);
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    main { max-width: 1160px; margin: auto; padding: clamp(20px, 5vw, 72px); }
+    header { border-top: 6px solid var(--ink); padding-top: 12px; }
+    .meta, .evidence { color: var(--muted); font-size: .875rem; }
+    .meta { font-weight: 700; }
+    h1 { max-width: 15ch; margin: 32px 0 20px; font-size: clamp(2.4rem, 7.4vw, 6rem); line-height: 1; }
+    h2 { margin: 0; font-size: clamp(1.55rem, 3.2vw, 2.5rem); line-height: 1.1; }
+    h3 { margin: 0 0 8px; font-size: 1.19rem; line-height: 1.2; }
+    p { max-width: 69ch; margin: 0 0 12px; }
+    .lead { font-size: clamp(1.125rem, 2.2vw, 1.5rem); line-height: 1.35; }
+    nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 20px 0 40px; }
+    nav a { display: inline-block; padding-block: 8px; }
+    a { color: inherit; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+    section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.7fr); gap: 16px 42px; border-top: 2px solid var(--ink); padding: 24px 0 42px; scroll-margin-top: 12px; }
+    article { padding: 16px 0; border-top: 1px solid var(--line); }
+    article:first-child { padding-top: 0; border-top: 0; }
+    .note { padding: 16px; background: var(--surface); }
+    .note p:last-child { margin-bottom: 0; }
+    ul { margin: 0; padding-inline-start: 1.2rem; }
+    li { margin-bottom: 10px; }
+    code { overflow-wrap: anywhere; }
+    @media (max-width: 720px) {
+      section { grid-template-columns: minmax(0, 1fr); padding-bottom: 34px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">UZZINA · Movimento e interação · <time datetime="2026-11-29">29 nov 2026</time></p>
+    <h1>Síntese das três avaliações</h1>
+    <p class="lead">Eu começaria pela edição do título com teclado e pelo comando cortado em Notificações. Em seguida, revisaria a busca pelo atalho e os saltos dos ícones de fase. A primeira dupla tem sintomas reproduzidos. A segunda tem comportamento identificado no código e pede um ensaio de percepção.</p>
+  </header>
+  <nav aria-label="Índice">
+    <a href="#leituras">Três leituras</a>
+    <a href="#divergencias">Divergências</a>
+    <a href="#ordem">Ordem proposta</a>
+    <a href="#fontes">Fontes</a>
+  </nav>
+
+  <section id="leituras">
+    <h2>O que cada leitura acrescenta</h2>
+    <div>
+      <article>
+        <h3>Codex / Astra · comportamento observado</h3>
+        <p>A varredura com dados fictícios abriu 19 endereços em Chromium. O valor está nas reproduções dedicadas, como o corte de Notificações, o Enter no título e a interferência simulada de um segundo ponteiro. Abrir 19 endereços mede a cobertura da navegação inicial. Carrossel, toque longo e parte do progresso de IA vieram da leitura do código. Meu relatório também deixou a análise de curvas e tokens superficial.</p>
+      </article>
+      <article>
+        <h3>Gemini · inventário e verificação de dependências</h3>
+        <p>A auditoria original cobre movimento, celular, toasts, gestos e conteúdo extremo em profundidade. Na revisão dos dois trabalhos, o Gemini trouxe a evidência mais concreta sobre o tooltip ao ir ao React Aria instalado. A consolidação registrou correções do próprio inventário, inclusive a retirada do espaçamento negativo dos títulos. Casos classificados como <em>break-ui</em> por leitura são candidatos a ensaio. A frequência de uso, os quadros perdidos e a maioria dos sintomas em celular ficaram sem medição.</p>
+      </article>
+      <article>
+        <h3>Opus · recorte de movimento e revisão das atribuições</h3>
+        <p>A auditoria inicial liga antes, proposta e motivo nos controles mais repetidos. O comparativo final melhora a atribuição. Por exemplo, o parecer de uma auditoria e a auditoria original são fontes diferentes, e o relatório inicial do Opus não trouxe a criação invisível no calendário. O comparativo reconhece o erro sobre a execução de animações e a fragilidade da solução por largura para o iOS. Ainda trata a leitura de código como confirmação visual em alguns pontos, como o crescimento do contorno de foco.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="divergencias">
+    <h2>O que dá para decidir com a evidência</h2>
+    <div>
+      <article>
+        <h3>Busca global e tooltip</h3>
+        <p>Na busca global, o painel anima e o campo solicita foco imediato. O ensaio anterior aceitou digitação. Os 200 ms explicam o tempo de entrada visual, e o efeito na primeira tecla ainda precisa de medição própria. O nome “Command Palette” foi observado no diálogo. No tooltip, confirmei a variável <code>--trigger-anchor-point</code> no pacote instalado. Isso resolve minha dúvida anterior sobre a origem. Ainda cabe conferir a posição na tela e o comportamento de dicas sucessivas.</p>
+        <p class="evidence"><a href="../../app/components/prism/command.tsx#L141">Campo da busca</a> · <a href="../../app/components/prism/tooltip.tsx#L29">Tooltip Prism</a> · <a href="2026-11-27-avaliacao-emil.md">Ensaio anterior</a></p>
+      </article>
+      <article>
+        <h3>Contorno, sombra e desempenho</h3>
+        <p><code>transition-all</code> e a regra global de contorno justificam conferir o foco em botões, rádios e caixas de seleção. A leitura dessas regras não estabelece quanto do contorno se vê em cada quadro. Nos cartões, o fundo e a sombra mudam ao passar o ponteiro. O espaçamento muda ao entrar na seleção em lote. São dois eventos e devem ser medidos separadamente. O código da IA e da Linha do tempo usa <code>requestAnimationFrame</code>. Isso sustenta investigar trabalho na thread principal, mas faltam medições para prometer fluidez em 120 Hz.</p>
+        <p class="evidence"><a href="../../app/tailwind.css#L665">Contorno</a> · <a href="../../app/components/features/ActionItem.tsx#L150">Cartão</a> · <a href="../../app/components/uzzina/UAIProgressBar.tsx#L70">Barra de IA</a> · <a href="../../app/components/layout/TimelineBoard.tsx#L279">Linha do tempo</a></p>
+      </article>
+      <article>
+        <h3>Toque, zoom e medidas em celular</h3>
+        <p>O contrato da Linha do tempo reserva toque para abrir a ação e percorrer o quadro. O defeito reproduzido é específico: um segundo ponteiro moveu e encerrou um arraste iniciado pelo mouse, deslocando a ação fictícia em dez minutos. Eu manteria a consequência registrada e deixaria a frequência em aberto até testar em um híbrido. No login, 14 px foi medido. O zoom no iPhone ainda é uma hipótese. Tanto pontos de corte de largura quanto <code>pointer: coarse</code> podem deixar combinações de iPad e trackpad de fora.</p>
+        <p class="evidence"><a href="../contracts/pages-today-profile-planning.md#calendários">Comportamento contratado</a> · <a href="../../app/components/layout/TimelineBoard.tsx#L319">Eventos do arraste</a></p>
+      </article>
+      <article>
+        <h3>Placar, escopo e gravidade</h3>
+        <p>O total de 31 tópicos do Gemini mistura sintomas, propostas e conferências de escopo. O placar “12/13” não diz em que condição uma ressalva derruba a pontuação. O comparativo do Opus tem razão sobre essa falha de método. Também é impreciso dizer que a revisão prova a independência dos autores ou elimina pontos cegos. A afirmação de que todo o movimento roda fora da thread principal pode ser corrigida pelo código. A ausência de uma biblioteca dedicada, isoladamente, é compatível com os primeiros relatórios.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="ordem">
+    <h2>Minha ordem de trabalho</h2>
+    <div>
+      <article>
+        <h3>Primeira rodada · tarefas com falha reproduzida</h3>
+        <p><strong>Calendário → título de uma ação.</strong> Conferir se Enter e Espaço iniciam a edição quando o título recebe foco, enquanto a ativação da linha abre a gaveta. Incluir o modo de seleção.</p>
+        <p><strong>Notificações → Marcar todas como lidas.</strong> Conferir o título e o botão completos a 320 e 375 px. Repetir com notificações não lidas, porque o ensaio anterior mediu o botão desabilitado.</p>
+        <p><strong>Calendário → visualização em linha.</strong> Conferir se o horário pode ser lido pelo teclado e se a criação de uma ação no dia fica visível ao toque.</p>
+      </article>
+      <article>
+        <h3>Segunda rodada · movimento em uso diário</h3>
+        <p><strong>Busca global, aberta por ⌘K ou pelo botão.</strong> Conferir o nome acessível em português, comparar a abertura imediata com a atual e observar a primeira tecla, Escape e o retorno do foco.</p>
+        <p><strong>Hoje e Kanban → cartões e ícones de fase.</strong> Ver se a entrada dos ícones se repete ao trocar de visão. Comparar uma coluna cheia com o realce atual e com uma resposta mais curta. Essa comparação deve preceder a troca geral de durações ou da curva dos flutuantes.</p>
+      </article>
+      <article>
+        <h3>Ensaios dirigidos · hardware e dados</h3>
+        <p><strong>Hoje → Linha do tempo.</strong> Validar num híbrido se só o ponteiro que iniciou o gesto pode mover ou confirmar. Medir eventual lentidão do arraste em um ensaio próprio.</p>
+        <p><strong>Login, Gerenciar arquivos e Instagram.</strong> Testar zoom ao focar no iPhone e no iPad, tolerância do toque longo e dois avanços rápidos no carrossel com três imagens. Conferir movimento reduzido nas setas.</p>
+        <p><strong>Gaveta → geração com IA.</strong> Conferir o que a barra anuncia enquanto o serviço está em andamento. O valor atual é estimado por tempo. Verificar o custo de renderização antes de escolher a implementação.</p>
+      </article>
+      <div class="note">
+        <p><strong>Decisão que eu pediria primeiro.</strong> Autorizar o título com teclado e o cabeçalho de Notificações. O aceite é visível nas duas telas. Entrada animada da gaveta, curva geral de saída e substituição de confirmações por “Desfazer” ficam fora desta rodada. Cada uma muda um comportamento compartilhado ou uma etapa da tarefa.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="fontes">
+    <h2>Fontes e limites</h2>
+    <div>
+      <ul>
+        <li><a href="../../.scratch/emil-skills-v3-swiss.html">Gemini · auditoria original</a></li>
+        <li><a href="../../.scratch/emil-skills-analise-gpt-opus.html">Gemini · análise dos trabalhos do Codex e do Opus</a></li>
+        <li><a href="../../.scratch/emil-skills-comparacao-consolidada.html">Gemini · comparativo consolidado</a></li>
+        <li><a href="2026-11-29-gemini-analise-e-comparativo.html">Opus · comparativo dos três e revisão da leitura do Gemini</a></li>
+        <li><a href="2026-11-28-avaliacao-emil-segunda-opiniao.html">Opus · auditoria original</a></li>
+        <li><a href="2026-11-28-parecer-opus.html">Codex · parecer anterior sobre o Opus</a></li>
+        <li><a href="2026-11-27-avaliacao-emil.md">Codex / Astra · auditoria original e evidências</a></li>
+      </ul>
+      <p class="evidence">A síntese usa os relatórios, o contrato da Linha do tempo, arquivos do checkout local em <code>main</code>, base <code>0c50b5dd</code> com alterações preexistentes, e o React Aria instalado. As reproduções citadas vêm das rodadas anteriores. Esta rodada não mede o app em produção, hardware nem desempenho.</p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

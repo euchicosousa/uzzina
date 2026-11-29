@@ -1,0 +1,1236 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e" />
+    <title>UZZINA — Análise Factual dos Relatórios do GPT (Astra) e do Opus</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --fg: #0e0e0e;
+        --rule: rgba(14, 14, 14, 0.16);
+        --rule-strong: #0e0e0e;
+        --muted: rgba(14, 14, 14, 0.64);
+        --subtle: rgba(14, 14, 14, 0.045);
+        --code-bg: rgba(14, 14, 14, 0.065);
+        --font-sans: "Helvetica Neue", Helvetica, "Inter", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+        --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      }
+
+      [data-polarity="inverted"] {
+        --bg: #0e0e0e;
+        --fg: #fafafa;
+        --rule: rgba(250, 250, 250, 0.18);
+        --rule-strong: #fafafa;
+        --muted: rgba(250, 250, 250, 0.68);
+        --subtle: rgba(250, 250, 250, 0.055);
+        --code-bg: rgba(250, 250, 250, 0.1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg);
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .topbar-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px;
+        min-height: 48px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand-mark {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .nav-rail {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 16px;
+        scrollbar-width: none;
+        padding: 10px 0;
+      }
+      .nav-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-rail a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-rail a:hover {
+          color: var(--fg);
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 6px 11px;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .btn:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover {
+          background: var(--fg);
+          color: var(--bg);
+        }
+      }
+
+      .page {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+
+      .grid-12 {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+
+      .masthead {
+        padding: 36px 0 36px;
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kicker-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px 24px;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+        border-bottom: 1px solid var(--rule);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .masthead-title {
+        grid-column: 1 / 9;
+        margin: 0;
+        font-size: clamp(2.4rem, 5.2vw, 4.8rem);
+        font-weight: 700;
+        line-height: 0.96;
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+      }
+
+      .masthead-side {
+        grid-column: 9 / 13;
+        border-left: 2px solid var(--rule-strong);
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .verdict-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .verdict-card {
+        border: 1px solid var(--rule-strong);
+        padding: 14px;
+      }
+
+      .verdict-card.solid {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .verdict-card .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .verdict-card .big {
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .verdict-card p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .masthead-lead {
+        grid-column: 1 / 9;
+        margin: 24px 0 0;
+        max-width: 72ch;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kpi-cell {
+        padding: 20px 18px 20px 0;
+        border-right: 1px solid var(--rule);
+      }
+
+      .kpi-cell:not(:first-child) {
+        padding-left: 18px;
+      }
+
+      .kpi-cell:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      .kpi-num {
+        font-size: clamp(1.8rem, 3vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        display: block;
+      }
+
+      .kpi-label {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: block;
+      }
+
+      .section {
+        padding: 52px 0 44px;
+        border-bottom: 1px solid var(--rule-strong);
+        scroll-margin-top: 56px;
+      }
+
+      .section-rail {
+        grid-column: 1 / 4;
+        padding-right: 18px;
+      }
+
+      .section-index {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        display: inline-block;
+        padding: 3px 8px;
+        background: var(--fg);
+        color: var(--bg);
+        margin-bottom: 14px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 2.2vw, 2rem);
+        font-weight: 700;
+        line-height: 1.08;
+      }
+
+      .section-meta {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+
+      .section-summary {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .section-body {
+        grid-column: 4 / 13;
+        min-width: 0;
+      }
+
+      h3 {
+        margin: 28px 0 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--rule-strong);
+        padding-bottom: 6px;
+      }
+
+      .section-body > h3:first-child {
+        margin-top: 0;
+      }
+
+      p {
+        margin: 0 0 14px;
+        max-width: 72ch;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        margin: 12px 0 24px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14.5px;
+        line-height: 1.48;
+      }
+
+      thead th {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 10px 14px 10px 0;
+        border-top: 2px solid var(--rule-strong);
+        border-bottom: 2px solid var(--rule-strong);
+        vertical-align: bottom;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 13px 14px 13px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .col-num {
+        width: 38px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.84em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+      }
+
+      .file-ref {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 4px;
+        overflow-wrap: anywhere;
+      }
+
+      .sub-note {
+        font-size: 13.5px;
+        color: var(--muted);
+        display: block;
+        margin-top: 4px;
+      }
+
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        line-height: 1.35;
+        white-space: nowrap;
+        border: 1px solid var(--rule-strong);
+      }
+
+      .tag-solid {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .tag-half {
+        background: linear-gradient(90deg, var(--fg) 6px, transparent 6px);
+        padding-left: 12px;
+        color: var(--fg);
+      }
+
+      .tag-outline {
+        background: transparent;
+        color: var(--fg);
+      }
+
+      .tag-muted {
+        border-color: var(--rule);
+        color: var(--muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin: 14px 0 24px;
+      }
+
+      .box {
+        border: 1px solid var(--rule-strong);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-subtle {
+        border: 1px solid var(--rule);
+        background: var(--subtle);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-inverted {
+        background: var(--fg);
+        color: var(--bg);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-title {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .clean-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .clean-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+
+      .clean-list li:first-child {
+        padding-top: 0;
+      }
+
+      .clean-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .duel-card {
+        border: 1px solid var(--rule-strong);
+        margin: 0 0 18px;
+      }
+
+      .duel-head {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 18px;
+        background: var(--subtle);
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .duel-head strong {
+        font-size: 15px;
+      }
+
+      .duel-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .duel-col {
+        padding: 16px 18px;
+        border-right: 1px solid var(--rule);
+        font-size: 14.5px;
+        line-height: 1.5;
+      }
+
+      .duel-col:last-child {
+        border-right: none;
+        background: var(--subtle);
+      }
+
+      .duel-col .col-label {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .colophon {
+        padding: 36px 0 16px;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 24px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .colophon-left {
+        grid-column: 1 / 7;
+      }
+
+      .colophon-right {
+        grid-column: 7 / 13;
+        text-align: right;
+      }
+
+      @media (max-width: 1080px) {
+        .masthead-title,
+        .masthead-lead,
+        .masthead-side,
+        .section-rail,
+        .section-body,
+        .colophon-left,
+        .colophon-right {
+          grid-column: 1 / -1;
+        }
+        .masthead-side {
+          border-left: none;
+          border-top: 2px solid var(--rule-strong);
+          padding-left: 0;
+          padding-top: 18px;
+          margin-top: 22px;
+        }
+        .section-rail {
+          padding-right: 0;
+          margin-bottom: 24px;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .kpi-cell {
+          border-bottom: 1px solid var(--rule);
+          padding: 16px 12px;
+        }
+        .duel-grid {
+          grid-template-columns: 1fr;
+        }
+        .duel-col {
+          border-right: none;
+          border-bottom: 1px solid var(--rule);
+        }
+        .duel-col:last-child {
+          border-bottom: none;
+        }
+        .colophon-right {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .page {
+          padding: 0 16px 72px;
+        }
+        .topbar-inner {
+          padding: 0 16px;
+        }
+        .grid-2,
+        .verdict-pair,
+        .kpi-strip {
+          grid-template-columns: 1fr;
+        }
+        .kpi-cell {
+          border-right: none;
+          padding-left: 0;
+          padding-right: 0;
+        }
+        /* Stack tables into readable cards on narrow viewports */
+        table.stackable thead {
+          display: none;
+        }
+        table.stackable,
+        table.stackable tbody,
+        table.stackable tr,
+        table.stackable td {
+          display: block;
+          width: 100%;
+        }
+        table.stackable tr {
+          border-top: 2px solid var(--rule-strong);
+          padding: 12px 0;
+        }
+        table.stackable td {
+          border-bottom: 1px solid var(--rule);
+          padding: 8px 0;
+        }
+        table.stackable td:last-child {
+          border-bottom: none;
+        }
+        table.stackable td::before {
+          content: attr(data-label);
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--muted);
+          margin-bottom: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-mark">UZZINA / AUDITORIA FACTUAL / 01 DE 02</div>
+        <nav class="nav-rail" aria-label="Índice da análise">
+          <a href="#s01">01 Síntese</a>
+          <a href="#s02">02 GPT (Astra)</a>
+          <a href="#s03">03 Opus</a>
+          <a href="#s04">04 Duelos Resolvidos</a>
+          <a href="#s05">05 Notas &amp; Veredito</a>
+        </nav>
+        <button class="btn" id="polarityToggle" type="button" aria-pressed="false">
+          Inverter #0E0E0E
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="masthead">
+        <div class="kicker-row">
+          <span>PERÍCIA INDEPENDENTE · VERIFICAÇÃO NO CÓDIGO E EM NODE_MODULES</span>
+          <span>BASE: MAIN (0c50b5dd) + DIFF LOCAL CONFERIDO</span>
+          <span>28.11.2026</span>
+        </div>
+
+        <div class="grid-12">
+          <h1 class="masthead-title">O Quanto de Cada Um É Real Mesmo</h1>
+
+          <aside class="masthead-side" aria-label="Veredito de confiabilidade">
+            <div class="verdict-pair">
+              <div class="verdict-card solid">
+                <span class="eyebrow">GPT · ASTRA</span>
+                <span class="big">9 / 9</span>
+                <p>Achados 100% reais no código. Ótimo QA funcional, mas não executou a auditoria de movimento das skills.</p>
+              </div>
+              <div class="verdict-card">
+                <span class="eyebrow">OPUS</span>
+                <span class="big">12 / 13</span>
+                <p>Excelente fidelidade a <code>improve-animations</code>, mas erra em 1 fato ("Tudo em CSS") e propõe 2 correções com falhas.</p>
+              </div>
+            </div>
+          </aside>
+
+          <p class="masthead-lead">
+            Foram auditados os quatro documentos produzidos pelo <strong>GPT (Astra)</strong> e pelo
+            <strong>Opus</strong> em <code>docs/audits/</code>: os dois relatórios principais sobre o
+            UZZINA e os pareceres cruzados que um escreveu sobre o outro. Cada afirmação, linha de
+            código, contagem e hipótese técnica foi reconfirmada diretamente na árvore de trabalho e
+            nos fontes compilados de <code>react-aria-components@1.19.0</code>.
+          </p>
+        </div>
+      </section>
+
+      <section class="kpi-strip" aria-label="Resumo factual">
+        <div class="kpi-cell">
+          <span class="kpi-num">9/9</span>
+          <span class="kpi-label">GPT: Achados Confirmados</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">12/13</span>
+          <span class="kpi-label">Opus: Achados Confirmados (+1 Falso no "Manter")</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">04</span>
+          <span class="kpi-label">Duelos GPT × Opus Resolvidos em Código</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">00</span>
+          <span class="kpi-label">Alucinações de Arquivo ou Linha</span>
+        </div>
+      </section>
+
+      <!-- 01. SÍNTESE -->
+      <section class="section" id="s01">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">01 / 05</span>
+            <h2 class="section-title">Diagnóstico Geral dos Dois Trabalhos</h2>
+            <p class="section-meta">Documentos auditados em docs/audits/</p>
+            <p class="section-summary">
+              Nenhum dos dois inventou bugs inexistentes — ambos leram o repositório de verdade. A
+              diferença brutal está no que cada um escolheu enxergar e nos poucos erros técnicos que
+              deixaram passar.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title">
+                  <span>GPT (Astra)</span>
+                  <span class="tag tag-solid">QA EMPÍRICO · MÉTODO TROCADO</span>
+                </div>
+                <p style="font-size:15px;">
+                  <strong>Arquivos:</strong> <code>2026-11-27-avaliacao-emil.md</code>,
+                  <code>.html</code>, captura <code>notificacoes-320.png</code> e
+                  <code>2026-11-28-parecer-opus.html</code>.
+                </p>
+                <ul class="clean-list">
+                  <li><strong>O que é 100% real:</strong> Todos os 9 achados existem no código e 5 deles são defeitos concretos de uso (teclado bloqueado ao renomear ação, corte em Notificações a 320px com print real, toque longo quebrado em Arquivos, multi-ponteiro na Timeline, nome acessível em inglês na Busca).</li>
+                  <li><strong>Onde pecou:</strong> Declarou começar por <code>improve-animations</code>, mas <strong>não auditou movimento</strong> (zero inventário de tokens, não viu <code>ease-motion-exit</code> em <code>ease-in</code>, não viu <code>UPhaseIcon</code> saltando 500ms, não viu <code>transition-all</code> nem <code>100vh</code>/<code>safe-area</code>). No <code>parecer-opus.html</code>, levantou dúvida indevida sobre <code>--trigger-anchor-point</code> no Tooltip sem conferir o pacote.</li>
+                  <li><strong>Conferência do <code>git diff</code>:</strong> As alterações locais em <code>ActionItem.tsx</code> (apenas <code>&lt;Focusable&gt;</code> na timeline) e <code>TimelineBoard.tsx</code> (apenas botão de reset de câmera) <strong>não influenciaram</strong> os achados 1 e 2. Ambos estão no commit <code>0c50b5dd</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title">
+                  <span>Opus</span>
+                  <span class="tag tag-outline">AUDITORIA EMIL FIEL · 3 FALHAS TÉCNICAS</span>
+                </div>
+                <p style="font-size:15px;">
+                  <strong>Arquivos:</strong> <code>2026-11-28-avaliacao-emil-segunda-opiniao.html</code> e
+                  <code>2026-11-28-avaliacao-do-relatorio-astra.html</code>.
+                </p>
+                <ul class="clean-list">
+                  <li><strong>O que é 100% real:</strong> Acertou em cheio o coração de <code>improve-animations</code>: mapa de frequência, busca <code>⌘K</code> animada, <code>ActionItem</code> 500ms, <code>UPhaseIcon</code> <code>animate-pop</code>, <code>--ease-motion-exit</code> em <code>ease-in</code>, <code>transition-all</code> atrasando o anel de foco no Tab, <code>PrismSheet</code> restrito ao <code>/ui</code> e <code>11+1</code> usos de <code>100vh</code>/<code>h-screen</code>.</li>
+                  <li><strong>Onde errou factualmente:</strong> (1) Afirmou no bloco "Manter" que <em>"Tudo em CSS — não há animação em JS, rodam fora da thread principal"</em> — <strong>FALSO</strong>: deixou passar o pior gargalo do app (<code>UAIProgressBar</code> rodando <code>rAF + setState + width</code> a 60–120fps) e o arraste da <code>TimelineBoard</code>. (2) No A2, criticou <code>box-shadow</code> animado e depois manteve <code>box-shadow</code> no próprio "Depois". (3) No M4, sugeriu <code>text-base sm:text-sm</code>, que volta a dar zoom no iPhone deitado e no iPad.</li>
+                  <li><strong>Escopo deliberadamente estreito:</strong> Não executou o app no navegador e deixou fora <code>ask-sonner</code>, <code>gestures</code>, <code>choreograph</code> e <code>break-ui</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. AUDITORIA LINHA A LINHA DO GPT -->
+      <section class="section" id="s02">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">02 / 05</span>
+            <h2 class="section-title">Perícia do Relatório do GPT (Astra)</h2>
+            <p class="section-meta">2026-11-27-avaliacao-emil (.md / .html)</p>
+            <p class="section-summary">
+              Os 9 achados verificados um a um no código real. Taxa de verdade factual altíssima,
+              mas desalinhada do objetivo de auditoria de movimento e acabamento das skills.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Verificação factual dos 9 achados</h3>
+            <div class="table-wrap">
+              <table class="stackable">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Afirmação do GPT</th>
+                    <th>Status Real</th>
+                    <th>Prova Direta no Código</th>
+                    <th>Crítica ao Peso &amp; Proposta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num" data-label="#">01</td>
+                    <td data-label="Afirmação">No calendário, <code>Enter</code> sobre o título focado por Tab não edita; clique edita.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">ActionItem.tsx:233-255 · ActionItemTitleInput.tsx:96-125</span>O <code>onKeyDown</code> do card pai ignora só <code>input/textarea/contentEditable</code> — não <code>&lt;button&gt;</code> — e chama <code>e.preventDefault()</code>, abrindo a gaveta antes do <code>onClick</code> do título.</td>
+                    <td data-label="Crítica"><strong>Peso Alta correto.</strong> Melhor achado funcional entre os três relatórios; nem Opus nem nós tínhamos visto.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">02</td>
+                    <td data-label="Afirmação">Na Linha do tempo, um segundo ponteiro move e confirma o arraste iniciado pelo mouse.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">TimelineBoard.tsx:157-386</span><code>window.addEventListener("pointermove"/"pointerup")</code> não guarda nem compara <code>pointerId</code>. Qualquer segundo toque/caneta altera e grava o horário.</td>
+                    <td data-label="Crítica"><strong>Peso exagerado (deu Alta).</strong> Exige mouse + toque simultâneos em híbrido. Correção trivial de 2 linhas (<code>pointerId</code> + <code>setPointerCapture</code>). Peso real: <strong>Média</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">03</td>
+                    <td data-label="Afirmação">Em 320–375 px, "Marcar todas como lidas" corta fora do contêiner em Notificações.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">NotificationsPage.tsx:78-90</span>Container com <code>overflow-hidden</code> e header <code>flex items-center justify-between</code> sem <code>flex-wrap</code>; <code>h1 text-3xl</code> + botão <code>whitespace-nowrap</code> passam de 375 px. Comprovado em print real.</td>
+                    <td data-label="Crítica"><strong>Peso Alta em tela estreita correto.</strong> Evidência irrefutável com captura real a 320 px.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">04</td>
+                    <td data-label="Afirmação">No calendário, botão criar (24×24) some no toque e horário da linha não aparece no foco de teclado (500 ms no hover).</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">CalendarDayCell.tsx:91 · ActionLineVariant.tsx:89</span>Ambos usam <code>opacity-0 ... group-hover:opacity-100</code>. Em <code>ActionLineVariant</code>, falta <code>focus-within</code> e a duração é <code>500ms</code>.</td>
+                    <td data-label="Crítica"><strong>Correto, mas tímido.</strong> Notou os 500 ms sem confrontar com o teto de 300 ms / 150 ms das skills do Emil.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">05</td>
+                    <td data-label="Afirmação">Busca global (<code>⌘K</code>) anuncia "Command Palette" em inglês e abre com escala/fade.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">prism/command.tsx:87-88 · dialog.tsx:49,126</span>Defaults em inglês (<code>"Command Palette"</code> / <code>"Search for a command..."</code>) nunca sobrescritos em <code>GlobalSearchCommand.tsx:84</code>.</td>
+                    <td data-label="Crítica"><strong>Ótimo achado de i18n/a11y, mas hesitou no movimento:</strong> propôs "comparar abertura imediata com a atual" onde a skill manda <code>0ms</code> sem exceção.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">06</td>
+                    <td data-label="Afirmação">Barra de IA inventa porcentagem pelo tempo, anuncia <code>aria-valuenow</code> falso e atualiza largura a cada quadro.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">UAIProgressBar.tsx:51-73,167,182</span><code>rAF</code> chama <code>setProgress()</code> a 60–120fps, escreve <code>width: ${progress}%</code> e envia <code>aria-valuenow={Math.round(progress)}</code> estimado por relógio.</td>
+                    <td data-label="Crítica"><strong>Excelente achado duplo (a11y + perf).</strong> Acertou ao citar <code>FileUploadQueue</code> como referência interna. Só ficou conservador ao classificar como Média.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">07</td>
+                    <td data-label="Afirmação">No carrossel do Instagram, dois cliques rápidos na seta podem falhar porque o índice é arredondado da rolagem em andamento.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">InstagramPreview.tsx:104-123</span><code>scrollToSlide(carouselIndex + 1)</code> lê <code>carouselIndex</code> atualizado só no <code>onScroll</code>. Antes de passar 50% do slide 1, o 2º clique manda para o slide 1 de novo; e <code>behavior: "smooth"</code> ignora <code>reduced-motion</code>.</td>
+                    <td data-label="Crítica"><strong>Achado muito inteligente.</strong> Real na lógica do código; fácil de corrigir com um <code>targetIndexRef</code> + checagem de <code>prefers-reduced-motion</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">08</td>
+                    <td data-label="Afirmação">E-mail do login mede 14 px no celular; toque longo em Arquivos cancela ao primeiro movimento.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">prism/input.tsx:9 · FileManagerDialog.tsx:201-214</span><code>PrismInput</code> usa <code>text-sm</code> (14 px). Em <code>FileManagerDialog:213</code>, <code>onPointerMove={cancelPress}</code> zera o timer no primeiro pixel de tremor do dedo.</td>
+                    <td data-label="Crítica"><strong>Realíssimo e subestimado.</strong> O bug do toque longo quebra a seleção mobile no uso cotidiano — merece prioridade <strong>Alta</strong> (adicionar tolerância de ~10 px).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="#">09</td>
+                    <td data-label="Afirmação">Frases explicativas de falha e saldo reservado em Uso de IA usam 12 px.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Prova"><span class="file-ref">routes/app/profile.tsx:1252,1277,1285,1294</span>Todas em <code>text-xs</code> (12 px), contrariando frontalmente a regra de 20/11 do proprietário (<code>AGENTS.md:139</code>: texto para ler e decidir = <code>16px</code>).</td>
+                    <td data-label="Crítica"><strong>Acertou em cheio a regra da casa.</strong> Nenhum dos outros dois relatórios pegou essa violação específica do <code>AGENTS.md</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Avaliação do que faltou e do HTML entregue pelo GPT</h3>
+            <div class="box-subtle">
+              <ul class="clean-list">
+                <li><strong>Grande ponto cego:</strong> O relatório não tem inventário de movimento, não lê <code>app/tailwind.css</code> (deixou passar <code>--ease-motion-exit</code> em <code>ease-in</code>, <code>animate-pop</code> de 500ms em toda lista, <code>transition-all</code> em 17 pontos e <code>animate-spin-gradient</code> órfão), não avalia <code>PrismToaster</code> (17 <code>!important</code>) nem o baseline de <code>mobile-native</code> (<code>100vh</code>, <code>tap-highlight</code>, <code>overscroll</code>, <code>safe-area</code>, <code>theme-color</code>).</li>
+                <li><strong>Divergência entre <code>.md</code> e <code>.html</code>:</strong> O <code>.md</code> tem links de linha precisos; o <code>.html</code> remove todos os links de código, gasta a maior seção listando todas as 20 skills (contra a regra do <code>ask-emil</code>) e introduz cores extras (<code>#c92e19</code>, <code>#785a12</code>, fundo escuro azulado) fugindo da paleta estrita <code>#fafafa / #0e0e0e</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. AUDITORIA LINHA A LINHA DO OPUS -->
+      <section class="section" id="s03">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">03 / 05</span>
+            <h2 class="section-title">Perícia do Relatório do Opus</h2>
+            <p class="section-meta">2026-11-28-avaliacao-emil-segunda-opiniao.html</p>
+            <p class="section-summary">
+              Fidelidade exemplar ao espírito e formato de <code>improve-animations</code>, escrita
+              limpa para o proprietário, mas com 1 erro factual grave no bloco "Manter" e 2 correções
+              propostas que precisam de reparo.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Verificação factual dos 13 itens + bloco "Manter"</h3>
+            <div class="table-wrap">
+              <table class="stackable">
+                <thead>
+                  <tr>
+                    <th class="col-num">ID</th>
+                    <th>Afirmação do Opus</th>
+                    <th>Status Real</th>
+                    <th>Verificação no Código</th>
+                    <th>Observação Crítica</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num" data-label="ID">A1</td>
+                    <td data-label="Afirmação"><code>⌘K</code> anima pop-in (200ms) e fade com <code>backdrop-blur-sm</code>; deve abrir seco.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">command.tsx:108 · dialog.tsx:49,126</span>Confirmado. Escopo cirúrgico ("só na busca, outros diálogos seguem animados").</td>
+                    <td data-label="Crítica">Pequeno exagero de redação: "fração de segundo entre apertar e poder digitar" — o campo já tem <code>autoFocus</code>, então digitação funciona, mas a percepção visual de atraso continua real.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">A2</td>
+                    <td data-label="Afirmação"><code>ActionItem</code> anima fundo, borda, sombra e <code>padding</code> em 500ms; reduzir para 150ms.</td>
+                    <td data-label="Status"><span class="tag tag-half">REAL C/ CONTRADIÇÃO</span></td>
+                    <td data-label="Verificação"><span class="file-ref">ActionItem.tsx:150-163,209</span>Os 500ms e <code>padding</code>/<code>box-shadow</code> existem. Mas <code>padding</code> só muda ao entrar em modo seleção (<code>pl-8</code>), não no hover.</td>
+                    <td data-label="Crítica"><strong>Autocontradição na proposta:</strong> criticou <code>box-shadow</code> por repintar todo quadro e, na linha seguinte ("Depois"), manteve <code>transition-[background-color,box-shadow]</code>!</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">A3</td>
+                    <td data-label="Afirmação"><code>UPhaseIcon</code> roda <code>animate-pop</code> (<code>scale(0.3)</code>, 500ms mola) em toda montagem.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">UPhaseIcon.tsx:44,57 · tailwind.css:1273-1286</span>Confirmado. Excelente nuance ao sugerir animar apenas quando a fase muda em item já visível.</td>
+                    <td data-label="Crítica">Excelente honestidade ao sinalizar que não verificou se a busca remonta a cada letra.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">M1</td>
+                    <td data-label="Afirmação"><code>transition-all</code> (17 usos) faz o contorno de foco de 3px animar por 150ms no Tab.</td>
+                    <td data-label="Status"><span class="tag tag-solid">REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">button.tsx:55 · checkbox.tsx:26 · radio-group.tsx:25 · tailwind.css:665</span><code>outline-none</code> + <code>transition-all</code> → <code>outline: 3px solid var(--primary)</code> realmente interpola <code>outline-width</code> e <code>outline-color</code> em 150ms nos controles focáveis.</td>
+                    <td data-label="Crítica">Achado muito agudo (mais específico que o nosso sobre <code>transition-all</code>). Só inclui <code>badge.tsx</code> que raramente recebe foco.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">M2</td>
+                    <td data-label="Afirmação"><code>--ease-motion-exit</code> é <code>ease-in</code> (<code>0.4, 0, 1, 1</code>); trocar por <code>0.23, 1, 0.32, 1</code>.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">app/tailwind.css:436,1259,1269</span>Confirmado. Respeitou o contrato ao avisar que está documentado em <code>prism-details.md</code> e pede aprovação.</td>
+                    <td data-label="Crítica">Impecável.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">M3</td>
+                    <td data-label="Afirmação"><code>PrismTooltip</code> cresce do centro (falta <code>origin-(--trigger-anchor-point)</code>) e anima 200ms mesmo aquecido.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">prism/tooltip.tsx:33 · node_modules/.../Tooltip.mjs.map</span><strong>Confirmado no pacote:</strong> React Aria 1.19 injeta <code>--trigger-anchor-point</code> no Tooltip e <em>não</em> expõe atributo de "aquecido".</td>
+                    <td data-label="Crítica">Opus foi o único a avisar honestamente a incerteza sobre o atributo de aquecimento no React Aria (e acertou!).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">M4</td>
+                    <td data-label="Afirmação">Celular: <code>PrismInput</code> 14px, sem <code>-webkit-tap-highlight-color</code>, <code>100vh</code> em 11+1 locais.</td>
+                    <td data-label="Status"><span class="tag tag-half">REAL · FIX FALHO</span></td>
+                    <td data-label="Verificação"><span class="file-ref">input.tsx:9 · tailwind.css:737 · 11 rotas</span>Todos os 3 problemas e a contagem exata (11+1) são reais.</td>
+                    <td data-label="Crítica"><strong>Proposta falha:</strong> <code>text-base sm:text-sm</code> usa largura de tela (volta a 14px em iPhone deitado e iPad). A regra de <code>mobile-native</code> exige <code>@media (pointer: coarse)</code>. Também deixou fora <code>viewport-fit=cover</code>, <code>safe-area</code>, <code>overscroll</code>, <code>touch-action</code> e <code>theme-color</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">B1–B5</td>
+                    <td data-label="Afirmação">DnD 350ms; botão <code>scale(0.97)</code>; Accordion; Sheet só em <code>/ui</code>; <code>spin-gradient</code> morto + barras <code>width</code>.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">DnD.tsx:99 · button.tsx:55 · accordion.tsx:142 · sheet.tsx:76 · tailwind.css:1177</span>Todos confirmados. Acertou ao verificar que <code>PrismSheet</code> só existe no <code>/ui</code>.</td>
+                    <td data-label="Crítica">Bem calibrados em severidade Baixa; respeitou o comentário explícito de <code>DnD.tsx:98</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">O1</td>
+                    <td data-label="Afirmação"><code>ActionDrawerPanel</code> teleporta; propor slide de 24px em 220ms <code>--ease-drawer</code> só no clique.</td>
+                    <td data-label="Status"><span class="tag tag-solid">100% REAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">ActionDrawerPanel.tsx:80-107</span>Confirmado. Distinção clique vs. teclado/busca é muito madura.</td>
+                    <td data-label="Crítica">Sinalizou honestamente o custo de manter desmontagem atrasada com dois formulários montados.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num" data-label="ID">MANTER</td>
+                    <td data-label="Afirmação"><strong>"Tudo em CSS — não há animação em JS. Rodam fora da thread principal."</strong> e <strong>"Hover só onde há mouse."</strong></td>
+                    <td data-label="Status"><span class="tag tag-solid">FALSO / PARCIAL</span></td>
+                    <td data-label="Verificação"><span class="file-ref">UAIProgressBar.tsx:70 · TimelineBoard.tsx:279 · tailwind.css:1087</span><code>UAIProgressBar</code> roda <code>rAF + setProgress() + width</code> na thread principal por 30s; <code>TimelineBoard</code> roda <code>rAF</code> + <code>marginLeft</code>; <code>phase-vivid &:hover</code> não tem media query e Tailwind v4 não testa <code>(pointer: fine)</code>.</td>
+                    <td data-label="Crítica"><strong>Principal falha factual do Opus.</strong> Deixou escapar o maior problema de desempenho de animação do app e certificou o oposto no bloco "O que já está certo".</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. DUELOS RESOLVIDOS -->
+      <section class="section" id="s04">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">04 / 05</span>
+            <h2 class="section-title">Os 4 Duelos GPT × Opus Resolvidos</h2>
+            <p class="section-meta">Perícia nos pareceres cruzados de 28.11.2026</p>
+            <p class="section-summary">
+              Os dois também avaliaram o relatório um do outro. Abaixo, o desempate técnico com prova
+              direta nos arquivos e em <code>node_modules</code>.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <article class="duel-card">
+              <div class="duel-head">
+                <strong>Duelo 01 · A variável <code>--trigger-anchor-point</code> existe no <code>Tooltip</code> do React Aria?</strong>
+                <span class="tag tag-solid">VENCE: OPUS</span>
+              </div>
+              <div class="duel-grid">
+                <div class="duel-col">
+                  <span class="col-label">Opus disse</span>
+                  Propôs <code>origin-(--trigger-anchor-point)</code> em <code>prism/tooltip.tsx:33</code> e ressalvou que React Aria não parece expor atributo de "aquecido".
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">GPT rebateu</span>
+                  "Antes de propor a variável do popover, confira se ela realmente existe no tooltip renderizado."
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">Prova no código</span>
+                  <code>node_modules/react-aria-components/dist/private/Tooltip.mjs.map</code> confirma: <code>'--trigger-anchor-point': triggerAnchorPoint ? ...</code> existe nativamente! E <code>data-instant</code> realmente <strong>não</strong> existe. Opus acertou nos dois pontos.
+                </div>
+              </div>
+            </article>
+
+            <article class="duel-card">
+              <div class="duel-head">
+                <strong>Duelo 02 · "Tudo em CSS / fora da thread principal" no UZZINA?</strong>
+                <span class="tag tag-solid">VENCE: GPT</span>
+              </div>
+              <div class="duel-grid">
+                <div class="duel-col">
+                  <span class="col-label">Opus disse</span>
+                  "Tudo em CSS. Não há biblioteca de animação em JS. As animações rodam fora da thread principal."
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">GPT rebateu</span>
+                  "A barra de IA e a rolagem da Linha do tempo ainda usam <code>requestAnimationFrame</code>. A garantia excede a evidência."
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">Prova no código</span>
+                  <code>UAIProgressBar.tsx:51-73</code> chama <code>setProgress()</code> dentro de <code>rAF</code> e anima <code>width</code>; <code>TimelineBoard.tsx:279</code> roda <code>rAF</code> e anima <code>marginLeft/width</code>. GPT 100% certo.
+                </div>
+              </div>
+            </article>
+
+            <article class="duel-card">
+              <div class="duel-head">
+                <strong>Duelo 03 · <code>text-base sm:text-sm</code> resolve o zoom em campos no iOS?</strong>
+                <span class="tag tag-solid">VENCE: GPT</span>
+              </div>
+              <div class="duel-grid">
+                <div class="duel-col">
+                  <span class="col-label">Opus disse</span>
+                  Trocar <code>text-sm</code> por <code>text-base sm:text-sm</code> em <code>PrismInput</code>.
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">GPT rebateu</span>
+                  "Usa largura, então volta a 14 px em iPhone na horizontal ou em tablet acima do ponto de corte."
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">Prova nas skills</span>
+                  <code>mobile-native</code> Hard Rule 2 proíbe inferir toque por largura de tela e prescreve <code>@media (pointer: coarse) { input, textarea, select { font-size: 16px; } }</code>. GPT acertou a crítica; nossa solução resolve todos os casos.
+                </div>
+              </div>
+            </article>
+
+            <article class="duel-card">
+              <div class="duel-head">
+                <strong>Duelo 04 · <code>transition-all</code> faz o anel de foco de 3px animar no Tab?</strong>
+                <span class="tag tag-half">VENCE: OPUS (COM RESSALVA)</span>
+              </div>
+              <div class="duel-grid">
+                <div class="duel-col">
+                  <span class="col-label">Opus disse</span>
+                  Com Tab, o contorno de 3px em botões, checkboxes, rádios, selos e acordeões aparece crescendo em 150ms por causa do <code>transition-all</code>.
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">GPT rebateu</span>
+                  "O contorno entra como <code>3px solid</code>, então a regra CSS sozinha não prova que o anel cresce visivelmente."
+                </div>
+                <div class="duel-col">
+                  <span class="col-label">Prova no CSS</span>
+                  <code>outline-none</code> define <code>outline-style: none</code> (largura computada <code>0px</code>). Ao focar, <code>outline: 3px solid var(--primary)</code> + <code>transition-all</code> interpola <code>outline-width</code> (0→3px), <code>outline-color</code> e <code>outline-offset</code> (0→2px) por 150ms em Button/Checkbox/Radio. GPT tem razão apenas que isso merece checagem visual em cada controle (e Badge raramente recebe foco).
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. NOTAS & VEREDITO -->
+      <section class="section" id="s05">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">05 / 05</span>
+            <h2 class="section-title">Placar Comparativo: GPT × Opus</h2>
+            <p class="section-meta">Resumo objetivo de confiabilidade</p>
+            <p class="section-summary">
+              Os dois relatórios quase não se sobrepõem — e é exatamente por isso que lê-los juntos
+              valeu muito a pena.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table class="stackable">
+                <thead>
+                  <tr>
+                    <th>Dimensão</th>
+                    <th>GPT (Astra)</th>
+                    <th>Opus</th>
+                    <th>Leitura Final</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Veracidade factual</strong></td>
+                    <td data-label="GPT"><span class="tag tag-solid">ALTA · 9/9</span></td>
+                    <td data-label="Opus"><span class="tag tag-half">BOA · 12/13</span></td>
+                    <td data-label="Leitura">GPT não teve afirmação falsa no relatório principal. Opus teve 1 afirmação falsa ("Tudo em CSS") e 1 contradição interna (A2).</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Evidência em browser real</strong></td>
+                    <td data-label="GPT"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Opus"><span class="tag tag-muted">NENHUMA</span></td>
+                    <td data-label="Leitura">GPT abriu 19 rotas em Chromium (320 e 1440 px) e capturou print do bug de Notificações. Opus leu só o código (e declarou o limite).</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Fidelidade às skills Emil</strong></td>
+                    <td data-label="GPT"><span class="tag tag-muted">FRACA</span></td>
+                    <td data-label="Opus"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Leitura">Opus aplicou frequência, curvas exatas, tabela Antes/Depois e contenção. GPT trocou a auditoria de movimento por um QA geral.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Cobertura de bugs de uso</strong></td>
+                    <td data-label="GPT"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Opus"><span class="tag tag-muted">FRACA</span></td>
+                    <td data-label="Leitura">GPT achou 5 bugs que bloqueiam tarefas reais (Enter no título, Notificações 320px, toque longo, multi-ponteiro, duplo clique no carrossel).</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Cobertura de movimento &amp; CSS</strong></td>
+                    <td data-label="GPT"><span class="tag tag-muted">FRACA</span></td>
+                    <td data-label="Opus"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Leitura">Opus cobriu tokens, curvas, frequências, <code>UPhaseIcon</code>, <code>⌘K</code>, <code>transition-all</code>, <code>Tooltip</code> e gaveta — todos ignorados pelo GPT.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Dimensão"><strong>Aderência às regras do proprietário</strong></td>
+                    <td data-label="GPT"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Opus"><span class="tag tag-solid">FORTE</span></td>
+                    <td data-label="Leitura">Ambos respeitaram o <code>AGENTS.md</code> (texto 16px, decisões do editor/planejamento, explicar onde abrir na tela). O HTML do Opus é muito mais legível e fiel ao pedido estrito <code>#fafafa / #0e0e0e</code>.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="box-inverted">
+              <div class="box-title">
+                <span>Conclusão direta sobre GPT e Opus</span>
+                <span class="tag" style="border-color:var(--bg);color:var(--bg);">SÍNTESE</span>
+              </div>
+              <p style="margin:0; font-size:15.5px; line-height:1.55;">
+                <strong>Quase 100% do que o GPT apontou é real e vira ticket de bug imediato</strong> —
+                mas ele não entregou a auditoria de design engineering / movimento pedida.
+                <strong>Quase tudo o que o Opus apontou é real e acerta o coração das skills do Emil</strong>
+                — mas ele confiou demais em leitura rápida de CSS, perdeu o loop JS da
+                <code>UAIProgressBar</code> e deixou de fora <code>ask-sonner</code>, <code>break-ui</code>,
+                <code>choreograph</code> e metade do <code>mobile-native</code>. O documento 02 compara os
+                três trabalhos lado a lado e consolida a versão final revisada.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <div class="colophon-left">
+          UZZINA · ANÁLISE FACTUAL GPT (ASTRA) × OPUS · COMMIT 0c50b5dd
+        </div>
+        <div class="colophon-right">
+          ESTILO TIPOGRÁFICO INTERNACIONAL · #FAFAFA / #0E0E0E · 28.11.2026
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        const toggle = document.getElementById("polarityToggle");
+        if (!toggle) return;
+        toggle.addEventListener("click", () => {
+          const inverted = document.documentElement.getAttribute("data-polarity") === "inverted";
+          if (inverted) {
+            document.documentElement.removeAttribute("data-polarity");
+            toggle.setAttribute("aria-pressed", "false");
+            toggle.textContent = "Inverter #0E0E0E";
+          } else {
+            document.documentElement.setAttribute("data-polarity", "inverted");
+            toggle.setAttribute("aria-pressed", "true");
+            toggle.textContent = "Voltar #FAFAFA";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

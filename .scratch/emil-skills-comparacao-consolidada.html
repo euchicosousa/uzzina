@@ -1,0 +1,1324 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e" />
+    <title>UZZINA — Comparação dos 3 Relatórios &amp; Diagnóstico Atualizado</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --fg: #0e0e0e;
+        --rule: rgba(14, 14, 14, 0.16);
+        --rule-strong: #0e0e0e;
+        --muted: rgba(14, 14, 14, 0.64);
+        --subtle: rgba(14, 14, 14, 0.045);
+        --code-bg: rgba(14, 14, 14, 0.065);
+        --font-sans: "Helvetica Neue", Helvetica, "Inter", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+        --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      }
+
+      [data-polarity="inverted"] {
+        --bg: #0e0e0e;
+        --fg: #fafafa;
+        --rule: rgba(250, 250, 250, 0.18);
+        --rule-strong: #fafafa;
+        --muted: rgba(250, 250, 250, 0.68);
+        --subtle: rgba(250, 250, 250, 0.055);
+        --code-bg: rgba(250, 250, 250, 0.1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-sans);
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg);
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .topbar-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px;
+        min-height: 48px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand-mark {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .nav-rail {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 16px;
+        scrollbar-width: none;
+        padding: 10px 0;
+      }
+      .nav-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-rail a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-rail a:hover {
+          color: var(--fg);
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+      }
+
+      .btn,
+      .filter-btn {
+        appearance: none;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        padding: 6px 11px;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .filter-btn[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .btn:focus-visible,
+      .filter-btn:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .btn:hover {
+          background: var(--fg);
+          color: var(--bg);
+        }
+      }
+
+      .page {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+
+      .grid-12 {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+
+      .masthead {
+        padding: 36px 0 36px;
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kicker-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px 24px;
+        padding-bottom: 18px;
+        margin-bottom: 26px;
+        border-bottom: 1px solid var(--rule);
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .masthead-title {
+        grid-column: 1 / 9;
+        margin: 0;
+        font-size: clamp(2.4rem, 5.2vw, 4.8rem);
+        font-weight: 700;
+        line-height: 0.96;
+        letter-spacing: -0.025em;
+        text-transform: uppercase;
+      }
+
+      .masthead-side {
+        grid-column: 9 / 13;
+        border-left: 2px solid var(--rule-strong);
+        padding-left: 20px;
+      }
+
+      .summary-box {
+        background: var(--fg);
+        color: var(--bg);
+        padding: 18px;
+      }
+
+      .summary-box .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .summary-box p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.48;
+      }
+
+      .masthead-lead {
+        grid-column: 1 / 9;
+        margin: 24px 0 0;
+        max-width: 74ch;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kpi-cell {
+        padding: 20px 16px 20px 0;
+        border-right: 1px solid var(--rule);
+      }
+
+      .kpi-cell:not(:first-child) {
+        padding-left: 16px;
+      }
+
+      .kpi-cell:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      .kpi-num {
+        font-size: clamp(1.8rem, 3vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        display: block;
+      }
+
+      .kpi-label {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: block;
+      }
+
+      .section {
+        padding: 52px 0 44px;
+        border-bottom: 1px solid var(--rule-strong);
+        scroll-margin-top: 56px;
+      }
+
+      .section-rail {
+        grid-column: 1 / 4;
+        padding-right: 18px;
+      }
+
+      .section-index {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        display: inline-block;
+        padding: 3px 8px;
+        background: var(--fg);
+        color: var(--bg);
+        margin-bottom: 14px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 2.2vw, 2rem);
+        font-weight: 700;
+        line-height: 1.08;
+      }
+
+      .section-meta {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+        margin: 0 0 14px;
+        line-height: 1.5;
+      }
+
+      .section-summary {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+
+      .section-body {
+        grid-column: 4 / 13;
+        min-width: 0;
+      }
+
+      h3 {
+        margin: 28px 0 12px;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--rule-strong);
+        padding-bottom: 6px;
+      }
+
+      .section-body > h3:first-child {
+        margin-top: 0;
+      }
+
+      p {
+        margin: 0 0 14px;
+        max-width: 72ch;
+      }
+
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0 16px;
+      }
+
+      .filter-count {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        margin: 12px 0 24px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 14.5px;
+        line-height: 1.48;
+      }
+
+      thead th {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 10px 12px 10px 0;
+        border-top: 2px solid var(--rule-strong);
+        border-bottom: 2px solid var(--rule-strong);
+        vertical-align: bottom;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 12px 12px 12px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .col-num {
+        width: 36px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .col-mark {
+        width: 72px;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        text-align: center;
+        white-space: nowrap;
+      }
+
+      .mark-yes {
+        display: inline-block;
+        padding: 2px 7px;
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .mark-part {
+        display: inline-block;
+        padding: 2px 7px;
+        border: 1px solid var(--rule-strong);
+      }
+
+      .mark-no {
+        color: var(--muted);
+      }
+
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.84em;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        overflow-wrap: anywhere;
+      }
+
+      .file-ref {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 3px;
+        overflow-wrap: anywhere;
+      }
+
+      .sub-note {
+        font-size: 13.5px;
+        color: var(--muted);
+        display: block;
+        margin-top: 3px;
+      }
+
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 7px;
+        line-height: 1.35;
+        white-space: nowrap;
+        border: 1px solid var(--rule-strong);
+      }
+
+      .tag-solid {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .tag-outline {
+        background: transparent;
+        color: var(--fg);
+      }
+
+      .tag-muted {
+        border-color: var(--rule);
+        color: var(--muted);
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin: 14px 0 24px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 14px 0 24px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 14px 0 24px;
+      }
+
+      .box {
+        border: 1px solid var(--rule-strong);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-subtle {
+        border: 1px solid var(--rule);
+        background: var(--subtle);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-title {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .clean-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .clean-list li {
+        padding: 10px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 14.5px;
+        line-height: 1.5;
+      }
+
+      .clean-list li:first-child {
+        padding-top: 0;
+      }
+
+      .clean-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      .hidden-row {
+        display: none;
+      }
+
+      .colophon {
+        padding: 36px 0 16px;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 24px;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--muted);
+      }
+
+      .colophon-left {
+        grid-column: 1 / 7;
+      }
+
+      .colophon-right {
+        grid-column: 7 / 13;
+        text-align: right;
+      }
+
+      @media (max-width: 1080px) {
+        .masthead-title,
+        .masthead-lead,
+        .masthead-side,
+        .section-rail,
+        .section-body,
+        .colophon-left,
+        .colophon-right {
+          grid-column: 1 / -1;
+        }
+        .masthead-side {
+          border-left: none;
+          border-top: 2px solid var(--rule-strong);
+          padding-left: 0;
+          padding-top: 18px;
+          margin-top: 22px;
+        }
+        .section-rail {
+          padding-right: 0;
+          margin-bottom: 24px;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .kpi-cell {
+          border-bottom: 1px solid var(--rule);
+          padding: 16px 12px;
+        }
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .colophon-right {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .page {
+          padding: 0 16px 72px;
+        }
+        .topbar-inner {
+          padding: 0 16px;
+        }
+        .grid-2,
+        .grid-3,
+        .grid-4,
+        .kpi-strip {
+          grid-template-columns: 1fr;
+        }
+        .kpi-cell {
+          border-right: none;
+          padding-left: 0;
+          padding-right: 0;
+        }
+        table.stackable thead {
+          display: none;
+        }
+        table.stackable,
+        table.stackable tbody,
+        table.stackable tr,
+        table.stackable td {
+          display: block;
+          width: 100%;
+        }
+        table.stackable tr {
+          border-top: 2px solid var(--rule-strong);
+          padding: 12px 0;
+        }
+        table.stackable td {
+          border-bottom: 1px solid var(--rule);
+          padding: 7px 0;
+          text-align: left;
+        }
+        table.stackable td:last-child {
+          border-bottom: none;
+        }
+        table.stackable td::before {
+          content: attr(data-label);
+          display: block;
+          font-family: var(--font-mono);
+          font-size: 10px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--muted);
+          margin-bottom: 3px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-mark">UZZINA / COMPARAÇÃO &amp; REVISÃO / 02 DE 02</div>
+        <nav class="nav-rail" aria-label="Índice da comparação">
+          <a href="#s01">01 Três Lentes</a>
+          <a href="#s02">02 Matriz Cruzada</a>
+          <a href="#s03">03 O Que Sai do Nosso</a>
+          <a href="#s04">04 O Que Incorporamos</a>
+          <a href="#s05">05 Plano Final Único</a>
+        </nav>
+        <button class="btn" id="polarityToggle" type="button" aria-pressed="false">
+          Inverter #0E0E0E
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <section class="masthead">
+        <div class="kicker-row">
+          <span>TRIANGULAÇÃO: NOSSO (v3) × GPT (ASTRA) × OPUS</span>
+          <span>CONSOLIDAÇÃO REVISADA · COMMIT 0c50b5dd</span>
+          <span>28.11.2026</span>
+        </div>
+
+        <div class="grid-12">
+          <h1 class="masthead-title">Comparação &amp; Diagnóstico Atualizado</h1>
+
+          <aside class="masthead-side" aria-label="Resultado da revisão">
+            <div class="summary-box">
+              <span class="eyebrow">BALANÇO DA REVISÃO</span>
+              <p>
+                <strong>2 itens descartados/corrigidos</strong> no nosso relatório v3,
+                <strong>4 pesos recalibrados</strong>, <strong>7 achados reais incorporados do GPT</strong>
+                e <strong>3 nuances técnicas incorporadas do Opus</strong>. O resultado é uma lista única,
+                sem pontos cegos e 100% aderente às regras da UZZINA.
+              </p>
+            </div>
+          </aside>
+
+          <p class="masthead-lead">
+            A vantagem de três opiniões independentes aparece imediatamente quando colocadas lado a
+            lado: <strong>GPT</strong> funcionou como QA empírico em Chromium, <strong>Opus</strong>
+            atuou como editor cirúrgico de <code>improve-animations</code> e <strong>nós</strong>
+            varremos sistematicamente todas as 12 skills web (incluindo GPU, <code>mobile-native</code>,
+            <code>ask-sonner</code>, <code>choreograph</code> e <code>break-ui</code>). Abaixo está o
+            mapa completo de sobreposições, divergências e a lista consolidada final.
+          </p>
+        </div>
+      </section>
+
+      <section class="kpi-strip" aria-label="Contadores da comparação">
+        <div class="kpi-cell">
+          <span class="kpi-num">31</span>
+          <span class="kpi-label">Tópicos Reais Mapeados</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">04</span>
+          <span class="kpi-label">Consenso dos 3 Modelos</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">02</span>
+          <span class="kpi-label">Descartados / Corrigidos no Nosso</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">10</span>
+          <span class="kpi-label">Incorporados de GPT + Opus</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">11</span>
+          <span class="kpi-label">Exclusivos Nossos Confirmados</span>
+        </div>
+      </section>
+
+      <!-- 01. TRÊS LENTES -->
+      <section class="section" id="s01">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">01 / 05</span>
+            <h2 class="section-title">Como Cada Um Olhou o App</h2>
+            <p class="section-meta">Perfil comparativo das 3 abordagens</p>
+            <p class="section-summary">
+              Os três trabalhos não competem — eles cobrem camadas diferentes do produto. Entender o
+              viés de cada modelo explica por que nenhum deles sozinho pegou tudo.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-3">
+              <div class="box">
+                <div class="box-title">
+                  <span>GPT (Astra)</span>
+                  <span class="tag tag-outline">QA DE TELA</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Força única:</strong> Abriu 19 rotas reais em Chromium (320 e 1440 px) e testou teclado/toque/eventos.</li>
+                  <li><strong>O que só ele pegou:</strong> <code>Enter</code> bloqueado no título da ação, corte em Notificações (320 px), long-press quebrado em Arquivos, multi-ponteiro na Timeline, título <code>"Command Palette"</code> em inglês, duplo clique no carrossel, <code>12px</code> em Uso de IA.</li>
+                  <li><strong>Ponto cego:</strong> Praticamente ignorou a camada de movimento/curvas/tokens das skills do Emil e o baseline mobile de CSS.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title">
+                  <span>Opus</span>
+                  <span class="tag tag-outline">EDITOR CIRÚRGICO</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Força única:</strong> Foco absoluto em retorno (efeito ÷ esforço), redação direta para o proprietário e checagem de contratos/decisões do <code>AGENTS.md</code>.</li>
+                  <li><strong>O que ele viu melhor:</strong> <code>transition-all</code> atrasando o contorno de foco no <code>Tab</code>; <code>PrismSheet</code> restrito ao <code>/ui</code>; ressalva real sobre ausência de <code>data-instant</code> no Tooltip do React Aria; entrada da gaveta só no clique.</li>
+                  <li><strong>Ponto cego:</strong> Declarou falsamente "Tudo em CSS" (perdeu <code>UAIProgressBar</code> e <code>TimelineBoard</code>) e não cobriu Sonner, gestos, coreografia nem <code>break-ui</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title">
+                  <span>Nosso (v3)</span>
+                  <span class="tag tag-solid">SISTÊMICO 12 SKILLS</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Força única:</strong> Única auditoria que cobriu integralmente as 12 skills web com valores exatos e sem pular <code>animation-performance</code>, <code>mobile-native</code>, <code>ask-sonner</code>, <code>choreograph</code> e <code>break-ui</code>.</li>
+                  <li><strong>O que só nós pegamos:</strong> <code>TimelineBoard</code> animando <code>marginLeft/width</code> no drag, 17 <code>!important</code> no Sonner + <code>mobileOffset</code>, <code>BulkDateTimeDialog</code> matando exit, <code>CalendarDayCell</code> <code>delay={400}</code>, 7 <code>window.confirm()</code>, 6 quebras estáticas de <code>break-ui</code> e 6 itens faltantes de <code>mobile-native</code>.</li>
+                  <li><strong>Ponto cego:</strong> Não rodamos browser; não lemos o final truncado do <code>AGENTS.md</code> (propusemos tracking negativo em <code>h1–h5</code> contra decisão de 21/11) e não checamos <code>PrismSheet</code> em uso real nem <code>data-instant</code> no Tooltip.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. MATRIZ CRUZADA -->
+      <section class="section" id="s02">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">02 / 05</span>
+            <h2 class="section-title">Matriz Cruzada dos 31 Tópicos</h2>
+            <p class="section-meta">Quem encontrou o quê — e o status final</p>
+            <p class="section-summary">
+              Filtre por origem para ver exatamente onde houve consenso dos 3 modelos e o que cada
+              opinião trouxe de exclusivo.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="filter-bar" role="group" aria-label="Filtrar matriz por origem">
+              <button class="filter-btn" data-group="all" aria-pressed="true" type="button">Todos (31)</button>
+              <button class="filter-btn" data-group="all3" aria-pressed="false" type="button">Consenso 3/3 (04)</button>
+              <button class="filter-btn" data-group="two" aria-pressed="false" type="button">2 de 3 (09)</button>
+              <button class="filter-btn" data-group="gpt" aria-pressed="false" type="button">Só GPT (06)</button>
+              <button class="filter-btn" data-group="opus" aria-pressed="false" type="button">Só Opus (01)</button>
+              <button class="filter-btn" data-group="ours" aria-pressed="false" type="button">Só Nós (11)</button>
+              <span class="filter-count" id="matrixCount">Exibindo 31 de 31</span>
+            </div>
+
+            <div class="table-wrap">
+              <table class="stackable" id="matrixTable">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Achado &amp; Local</th>
+                    <th class="col-mark">GPT</th>
+                    <th class="col-mark">Opus</th>
+                    <th class="col-mark">Nós</th>
+                    <th>Decisão Final</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-group="all3">
+                    <td class="col-num" data-label="#">01</td>
+                    <td data-label="Achado"><strong>Busca <code>⌘K</code> animada (deveria ser 0ms)</strong><span class="file-ref">prism/command.tsx:108 · dialog.tsx:49,126</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-part">PARCIAL</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA</span></td>
+                  </tr>
+                  <tr data-group="all3">
+                    <td class="col-num" data-label="#">02</td>
+                    <td data-label="Achado"><strong>Inputs com 14px causando zoom no iOS Safari</strong><span class="file-ref">prism/input.tsx:9 · command.tsx:157 · login.tsx:91</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · @media coarse</span></td>
+                  </tr>
+                  <tr data-group="all3">
+                    <td class="col-num" data-label="#">03</td>
+                    <td data-label="Achado"><strong><code>ActionLineVariant</code> 500ms no hover + horário oculto sem hover</strong><span class="file-ref">ActionLineVariant.tsx:63,89 · CalendarDayCell.tsx:91</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-part">PARCIAL</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA</span></td>
+                  </tr>
+                  <tr data-group="all3">
+                    <td class="col-num" data-label="#">04</td>
+                    <td data-label="Achado"><strong><code>ActionItem</code> hover de 500ms + <code>padding</code>/<code>box-shadow</code></strong><span class="file-ref">ActionItem.tsx:153-155,209</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-part">PARECER</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · REFINADO</span></td>
+                  </tr>
+
+                  <!-- 2 de 3 -->
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">05</td>
+                    <td data-label="Achado"><strong><code>UAIProgressBar</code>: <code>rAF + setState + width</code> + <code>aria-valuenow</code> falso</strong><span class="file-ref">UAIProgressBar.tsx:51-73,167,182</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">FUSÃO · ALTA</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">06</td>
+                    <td data-label="Achado"><strong><code>UPhaseIcon</code>: <code>animate-pop</code> (<code>scale(0.3)</code> 500ms) em toda montagem</strong><span class="file-ref">UPhaseIcon.tsx:44,57 · tailwind.css:1273</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">07</td>
+                    <td data-label="Achado"><strong><code>--ease-motion-exit</code> em <code>ease-in</code> (<code>0.4, 0, 1, 1</code>)</strong><span class="file-ref">app/tailwind.css:436,1259,1269</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · APROVAÇÃO</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">08</td>
+                    <td data-label="Achado"><strong><code>transition-all</code> (17 usos) + atraso no anel de foco no Tab</strong><span class="file-ref">prism/button.tsx:55 · checkbox · radio · accordion</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">FUSÃO · ALTA</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">09</td>
+                    <td data-label="Achado"><strong><code>PrismTooltip</code> sem <code>origin-(--trigger-anchor-point)</code> e 200ms</strong><span class="file-ref">prism/tooltip.tsx:33</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">ATUALIZADO · RESSALVA</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">10</td>
+                    <td data-label="Achado"><strong><code>100vh</code>/<code>h-screen</code> (12 usos) e ausência de <code>tap-highlight: transparent</code></strong><span class="file-ref">tailwind.css:737 · app.tsx · dash.tsx · logins</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA MOBILE</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">11</td>
+                    <td data-label="Achado"><strong><code>ActionDrawerPanel</code> teleporta (sem entrada/saída espacial)</strong><span class="file-ref">ActionDrawerPanel.tsx:80-107</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">RECALIBRADO · PROTÓTIPO</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">12</td>
+                    <td data-label="Achado"><strong><code>InstagramPreview</code>: <code>behavior: "smooth"</code> sem <code>reduced-motion</code> + duplo clique</strong><span class="file-ref">InstagramPreview.tsx:104-123</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-part">PARCIAL</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">INCORPORADO · MÉDIA</span></td>
+                  </tr>
+                  <tr data-group="two">
+                    <td class="col-num" data-label="#">13</td>
+                    <td data-label="Achado"><strong>Acabamento: DnD 350ms, <code>Accordion</code>, <code>Sheet</code>, <code>Button scale</code>, <code>spin-gradient</code> morto</strong><span class="file-ref">DnD · accordion · sheet · button · tailwind.css:1177</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-muted">RECALIBRADO · BAIXA</span></td>
+                  </tr>
+
+                  <!-- Só GPT -->
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">14</td>
+                    <td data-label="Achado"><strong><code>Enter</code> no título da ação (focado por Tab) abre gaveta em vez de editar</strong><span class="file-ref">ActionItem.tsx:233 · ActionItemTitleInput.tsx:118</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">INCORPORADO · ALTA</span></td>
+                  </tr>
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">15</td>
+                    <td data-label="Achado"><strong>"Marcar todas como lidas" cortado a 320–375 px em Notificações</strong><span class="file-ref">NotificationsPage.tsx:80-90 (+ captura 320px)</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">INCORPORADO · ALTA</span></td>
+                  </tr>
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">16</td>
+                    <td data-label="Achado"><strong>Toque longo em Gerenciar Arquivos cancela ao menor tremor (0 px)</strong><span class="file-ref">FileManagerDialog.tsx:201-214</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">INCORPORADO · ALTA</span></td>
+                  </tr>
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">17</td>
+                    <td data-label="Achado"><strong>Multi-ponteiro na Timeline: 2º ponteiro move/confirma arraste sem checar <code>pointerId</code></strong><span class="file-ref">TimelineBoard.tsx:157-386</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">INCORPORADO · MÉDIA</span></td>
+                  </tr>
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">18</td>
+                    <td data-label="Achado"><strong>Busca global anuncia nome acessível em inglês ("Command Palette")</strong><span class="file-ref">prism/command.tsx:87-88</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">INCORPORADO · MÉDIA</span></td>
+                  </tr>
+                  <tr data-group="gpt">
+                    <td class="col-num" data-label="#">19</td>
+                    <td data-label="Achado"><strong>Explicações de Uso de IA em 12 px (regra de 20/11 pede 16 px)</strong><span class="file-ref">routes/app/profile.tsx:1252,1277,1285,1294</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">INCORPORADO · MÉDIA</span></td>
+                  </tr>
+
+                  <!-- Só Opus -->
+                  <tr data-group="opus">
+                    <td class="col-num" data-label="#">20</td>
+                    <td data-label="Achado"><strong>Verificação de escopo real de <code>PrismSheet</code> (só <code>/ui</code>) + distinção de contrato em <code>DnD</code>/<code>exit</code></strong><span class="file-ref">SheetSection.tsx · prism-details.md:15 · DnD.tsx:98</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-yes">SIM</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-no">—</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">INCORPORADO · CALIBRAÇÃO</span></td>
+                  </tr>
+
+                  <!-- Só Nós -->
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">21</td>
+                    <td data-label="Achado"><strong><code>TimelineBoard</code> anima <code>marginLeft</code> + <code>width</code> via React state no arraste</strong><span class="file-ref">TimelineBoard.tsx:235,453-456</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA PERF</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">22</td>
+                    <td data-label="Achado"><strong>Baseline <code>mobile-native</code> faltante: <code>viewport-fit=cover</code>, <code>safe-area</code> na <code>AppBar</code>, <code>overscroll-behavior</code>, <code>touch-action: manipulation</code>, <code>theme-color</code>/<code>colorScheme</code></strong><span class="file-ref">index.html:5 · AppBar.tsx:84 · useAppTheme.ts · tailwind.css</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · ALTA MOBILE</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">23</td>
+                    <td data-label="Achado"><strong><code>PrismToaster</code> (Sonner): 17 overrides <code>!important</code> + ausência de <code>mobileOffset</code> acima da <code>AppBar</code></strong><span class="file-ref">prism/sonner.tsx:26-59 · tailwind.css:928</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · MÉDIA</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">24</td>
+                    <td data-label="Achado"><strong><code>BulkDateTimeDialog</code> mata saída do diálogo com <code>if (!open) return null</code></strong><span class="file-ref">features/bulk/BulkDateTimeDialog.tsx:78</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · QUICK WIN</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">25</td>
+                    <td data-label="Achado"><strong><code>CalendarDayCell</code>: stagger uniforme de 400 ms (0/400/800/1200ms) no <code>PrismSkeletonGroup</code></strong><span class="file-ref">CalendarDayCell.tsx:117 · prism/skeleton.tsx:58</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · QUICK WIN</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">26</td>
+                    <td data-label="Achado"><strong>7 usos de <code>window.confirm()</code> nativo (arquivar reversível sem Undo toast)</strong><span class="file-ref">ActionFormFooter:85 · ActionFormDrawer · ObservationsTab · RichTextEditor</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · MÉDIA</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">27</td>
+                    <td data-label="Achado"><strong><code>GlobalSearchCommand</code> &amp; <code>AppBar</code>: <code>@slug</code>, <code>UPhaseIcon</code> e badge em <code>absolute</code> sobrepondo texto longo</strong><span class="file-ref">GlobalSearchCommand.tsx:604,653 · AppBar.tsx:290</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · BREAK-UI</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">28</td>
+                    <td data-label="Achado"><strong><code>UAvatar</code> quebra UTF-16/vazio e <code>PrismAvatarImage</code> fica preso em <code>error</code> ao trocar <code>src</code></strong><span class="file-ref">UAvatar.tsx:80-86 · prism/avatar.tsx:24</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-solid">MANTER · BREAK-UI</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">29</td>
+                    <td data-label="Achado"><strong><code>DashboardMetrics</code>: <code>completed === 0</code> some (falsy) + falta <code>tabular-nums</code> + pluralização <code>(ões)</code></strong><span class="file-ref">DashboardMetrics.tsx:265 · BulkActionMenu:116 · PartnerDelete:78</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · BREAK-UI</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">30</td>
+                    <td data-label="Achado"><strong><code>prefers-reduced-motion</code> severo (<code>animate-none</code> + <code>scroll-behavior: smooth</code>) e falta <code>prefers-reduced-transparency</code></strong><span class="file-ref">tailwind.css:728 · dialog.tsx:49 · sheet.tsx:48</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · A11Y</span></td>
+                  </tr>
+                  <tr data-group="ours">
+                    <td class="col-num" data-label="#">31</td>
+                    <td data-label="Achado"><strong><code>HomePartnersView</code> (<code>scale-80</code> 500ms), <code>UAdminItemCard</code>/<code>Content</code> (500ms), <code>ActionContainer</code> (<code>transition-all</code>), <code>forgot-password</code> (<code>scale(0.3)</code>)</strong><span class="file-ref">HomePartnersView:59 · UAdminItemCard:30 · ActionContainer:121 · forgot-password:84</span></td>
+                    <td class="col-mark" data-label="GPT"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Opus"><span class="mark-no">—</span></td>
+                    <td class="col-mark" data-label="Nós"><span class="mark-yes">SIM</span></td>
+                    <td data-label="Decisão"><span class="tag tag-outline">MANTER · SUBTRAÇÃO</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. O QUE DESCARTAMOS / RECALIBRAMOS DO NOSSO v3 -->
+      <section class="section" id="s03">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">03 / 05</span>
+            <h2 class="section-title">Autocrítica: O Que Descartamos ou Ajustamos no Nosso v3</h2>
+            <p class="section-meta">Revisão honesta de emil-skills-v3-swiss.html</p>
+            <p class="section-summary">
+              Comparar com GPT e Opus revelou 2 erros/exageros no nosso relatório cego e 4 ajustes
+              importantes de calibragem. Tudo está listado abertamente abaixo.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table class="stackable">
+                <thead>
+                  <tr>
+                    <th>Ação</th>
+                    <th>Item no Nosso v3</th>
+                    <th>Por Que Mudamos</th>
+                    <th>Nova Posição</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-solid">DESCARTADO</span></td>
+                    <td data-label="Item"><strong>Tracking negativo em <code>h1–h5</code></strong> (<code>app/tailwind.css:701-719</code>, Seção 07 &amp; Onda 04).</td>
+                    <td data-label="Motivo">A parte final do <code>AGENTS.md:141</code> (que estava truncada no prompt inicial) registra decisão explícita do proprietário em <strong>21/11/2026</strong>: remover espaçamento negativo de todos os títulos e de <code>.lead</code>. Regra de <code>improve-animations</code>: nunca reabrir decisões já fechadas.</td>
+                    <td data-label="Nova posição"><strong>Removido totalmente do plano.</strong></td>
+                  </tr>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-solid">CORRIGIDO</span></td>
+                    <td data-label="Item"><strong><code>PrismTooltip</code> "0 ms quando aquecido"</strong> como receita pronta em CSS (Seção 03 #10 &amp; Seção 09 #05).</td>
+                    <td data-label="Motivo">Verificado em <code>node_modules/react-aria-components/dist/private/Tooltip.mjs.map</code>: <code>--trigger-anchor-point</code> existe (essa parte fica!), mas o React Aria 1.19 <strong>não</strong> expõe um atributo <code>data-instant</code> como o Base UI. Opus acertou nessa ressalva.</td>
+                    <td data-label="Nova posição">Aplicar <code>origin-(--trigger-anchor-point)</code> + <code>125ms</code>; deixar o skip de animação em 0ms como opcional (exige estado próprio de warmup).</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-outline">REBAIXADO</span></td>
+                    <td data-label="Item"><strong><code>PrismSheet</code></strong> classificado como <code>MEDIUM</code> (#11).</td>
+                    <td data-label="Motivo">Opus checou os usos reais e confirmamos via grep: <code>PrismSheet</code> só aparece na galeria <code>/ui</code> (<code>SheetSection.tsx</code>), sem uso nas rotas de trabalho.</td>
+                    <td data-label="Nova posição">Rebaixado para <strong>LOW</strong> (higiene de biblioteca).</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-outline">RECALIBRADO</span></td>
+                    <td data-label="Item"><strong><code>PrismButton</code> <code>active:scale-[0.97]</code></strong> agrupado como <code>HIGH</code> (#06) e sem exceção para <code>aria-haspopup</code>.</td>
+                    <td data-label="Motivo">Separar o que é <strong>HIGH</strong> (remover <code>transition-all</code>, que atrasa o anel de foco no Tab) do que é <strong>LOW / gosto</strong> (trocar <code>translate-y-px</code> por <code>scale(0.97)</code>). E manter cautela em triggers com <code>aria-haspopup</code> para não mexer no ponto de ancoragem do popover.</td>
+                    <td data-label="Nova posição"><code>transition-all</code> fica <strong>HIGH</strong>; <code>scale(0.97)</code> vai para <strong>LOW (decisão do proprietário)</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-outline">RECALIBRADO</span></td>
+                    <td data-label="Item"><strong>Entrada da <code>ActionDrawerPanel</code></strong> proposta como <code>translateX(100%)</code> em 280ms sem distinguir origem do disparo.</td>
+                    <td data-label="Motivo">A ideia do Opus é claramente superior para uso diário: <strong>instantânea (0 ms)</strong> quando aberta por teclado ou pela busca <code>⌘K</code>, e protótipo curto (~24–40px + opacidade, 220ms <code>--ease-drawer</code>) apenas no clique, respeitando a trava de rolagem e os dois formulários sempre montados.</td>
+                    <td data-label="Nova posição">Passa a <strong>Oportunidade condicionada a protótipo e conferência em câmera lenta</strong>.</td>
+                  </tr>
+                  <tr>
+                    <td data-label="Ação"><span class="tag tag-outline">REFINADO</span></td>
+                    <td data-label="Item"><strong><code>ActionItem</code> <code>padding</code> no hover</strong> + <strong>legibilidade do próprio HTML</strong>.</td>
+                    <td data-label="Motivo"><code>padding</code> em <code>ActionItem.tsx:153</code> só muda ao entrar em modo seleção (<code>pl-8</code>), enquanto o hover muda fundo e sombra (500ms). Além disso, nosso HTML v3 usava <code>15px</code> de base e tabelas em <code>13px</code>; estes dois HTMLs já adotam <strong>16 px</strong> de corpo e empilhamento limpo em 320 px (regra de 20/11).</td>
+                    <td data-label="Nova posição">Diagnóstico separado por evento e contratos explícitos (<code>--ease-motion-exit</code>, <code>DnD 350ms</code>, <code>text-sm</code> desktop) sinalizados como decisões para aprovação.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. O QUE INCORPORAMOS DE GPT E OPUS -->
+      <section class="section" id="s04">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">04 / 05</span>
+            <h2 class="section-title">O Que Incorporamos do GPT e do Opus</h2>
+            <p class="section-meta">10 ganhos reais somados ao diagnóstico</p>
+            <p class="section-summary">
+              Tudo abaixo foi verificado diretamente no código-fonte e eleva drasticamente a utilidade
+              do diagnóstico final.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title"><span>7 Ganhos Incorporados do GPT (Astra)</span><span class="tag tag-solid">BUGS REAIS</span></div>
+                <ul class="clean-list">
+                  <li><strong>1. Editar título pelo teclado (ALTA):</strong> <code>ActionItem.tsx:233</code> engole <code>Enter</code>/<code>Space</code> sobre o <code>&lt;button&gt;</code> de <code>ActionItemTitleInput.tsx:118</code>.</li>
+                  <li><strong>2. Notificações cortadas a 320–375 px (ALTA):</strong> <code>NotificationsPage.tsx:80</code> precisa de <code>flex-wrap</code> no cabeçalho.</li>
+                  <li><strong>3. Toque longo sem tolerância em Arquivos (ALTA):</strong> <code>FileManagerDialog.tsx:213</code> cancela no 1º pixel de <code>pointermove</code>; adicionar histerese de ~10 px.</li>
+                  <li><strong>4. Multi-ponteiro na Linha do tempo (MÉDIA):</strong> <code>TimelineBoard.tsx:319</code> precisa travar no <code>pointerId</code> inicial (junto com nosso fix de <code>transform</code> + <code>setPointerCapture</code>).</li>
+                  <li><strong>5. Nome acessível em inglês na Busca (MÉDIA):</strong> <code>prism/command.tsx:87</code> anuncia <code>"Command Palette"</code> → trocar para <code>"Busca global"</code>.</li>
+                  <li><strong>6. Progresso de IA acessível (ALTA):</strong> somar ao nosso fix de GPU em <code>UAIProgressBar.tsx:167</code> a remoção do <code>aria-valuenow</code> inventado (anunciar estado indeterminado "Gerando").</li>
+                  <li><strong>7. Carrossel duplo clique + Uso de IA 12 px (MÉDIA):</strong> corrigir race de <code>carouselIndex</code> em <code>InstagramPreview.tsx:104</code> e subir explicações de <code>profile.tsx:1252,1277,1285,1294</code> para <code>text-base</code> (16 px).</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>3 Ganhos Incorporados do Opus</span><span class="tag tag-outline">PRECISÃO</span></div>
+                <ul class="clean-list">
+                  <li><strong>1. Sintoma visível do <code>transition-all</code> no Tab:</strong> além do risco de GPU, <code>transition-all</code> nos primitivos Prism anima o próprio anel de foco de 3 px por 150 ms. Isso eleva a prioridade prática de limpar <code>button</code>, <code>checkbox</code> e <code>radio-group</code>.</li>
+                  <li><strong>2. Gatilho condicional na gaveta (clique vs. teclado):</strong> manter <code>ActionDrawerPanel</code> <code>0ms</code> quando aberto via <code>⌘K</code> ou teclado, reservando qualquer entrada sutil apenas ao clique de ponteiro.</li>
+                  <li><strong>3. Mapa de aprovações de contrato:</strong> deixar transparente quais mudanças mexem em decisões já registradas (<code>--ease-motion-exit</code> em <code>prism-details.md</code>, <code>350ms</code> comentado em <code>DnD.tsx:98</code>, <code>16px</code> só em <code>pointer: coarse</code> preservando <code>14px</code> no desktop).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. PLANO FINAL ÚNICO -->
+      <section class="section" id="s05">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">05 / 05</span>
+            <h2 class="section-title">Plano Final Consolidado (Versão Única)</h2>
+            <p class="section-meta">4 ondas ordenadas por Impacto ÷ Esforço</p>
+            <p class="section-summary">
+              Substitui os três relatórios separados por uma fila única de execução, separando o que
+              é correção objetiva do que depende de decisão visual do proprietário.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-4">
+              <div class="box">
+                <div class="box-title"><span>Onda 01</span><span class="tag tag-solid">IMEDIATO</span></div>
+                <p style="font-size:13.5px; color:var(--muted); margin-bottom:10px;">Bugs reais de uso + maiores ganhos de velocidade diária.</p>
+                <ul class="clean-list">
+                  <li><strong>[GPT]</strong> Corrigir <code>Enter</code>/<code>Space</code> no título do <code>ActionItem</code>.</li>
+                  <li><strong>[GPT]</strong> <code>flex-wrap</code> em <code>NotificationsPage.tsx:80</code> (320 px).</li>
+                  <li><strong>[GPT]</strong> Tolerância ~10 px no long-press de <code>FileManagerDialog.tsx:213</code>.</li>
+                  <li><strong>[3/3]</strong> <code>⌘K</code> instantâneo (0 ms) + nome acessível <code>"Busca global"</code>.</li>
+                  <li><strong>[2/3]</strong> Remover <code>animate-pop</code> de montagem no <code>UPhaseIcon</code> e limpar <code>animate-spin-gradient</code> órfão.</li>
+                  <li><strong>[3/3]</strong> <code>ActionItem</code> / <code>ActionLineVariant</code> / <code>HomePartnersView</code> / <code>UAdminItemCard</code> / <code>Content</code>: <code>500ms → 150ms</code> (e acesso ao horário/criar fora do hover).</li>
+                  <li><strong>[Nós]</strong> Remover <code>if (!open) return null</code> em <code>BulkDateTimeDialog</code> e <code>delay={400}</code> em <code>CalendarDayCell</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 02</span><span class="tag tag-solid">MOBILE BASE</span></div>
+                <p style="font-size:13.5px; color:var(--muted); margin-bottom:10px;">Camada de plataforma iPhone/Android (validar em aparelho real).</p>
+                <ul class="clean-list">
+                  <li><strong>[3/3]</strong> <code>@media (pointer: coarse)</code> com <code>16px</code> em inputs/selects (preserva 14 px no desktop; evita zoom em iPhone retrato/paisagem e iPad).</li>
+                  <li><strong>[2/3]</strong> Trocar os 12 usos de <code>h-screen</code> / <code>100vh</code> por <code>100dvh</code>.</li>
+                  <li><strong>[Nós]</strong> <code>index.html</code>: <code>viewport-fit=cover</code>, <code>interactive-widget=resizes-content</code>, <code>theme-color</code> + <code>color-scheme</code> sincronizados no <code>useAppTheme</code>.</li>
+                  <li><strong>[2/3]</strong> <code>-webkit-tap-highlight-color: transparent</code>, <code>touch-action: manipulation</code>, <code>overscroll-behavior: none/contain</code> e <code>safe-area-inset-bottom</code> na <code>AppBar</code>.</li>
+                  <li><strong>[GPT]</strong> Subir avisos de Uso de IA (<code>profile.tsx:1252-1294</code>) para <code>16px</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 03</span><span class="tag tag-outline">GPU &amp; A11Y</span></div>
+                <p style="font-size:13.5px; color:var(--muted); margin-bottom:10px;">Zero engasgo em 120 Hz, foco seco e gestos corretos.</p>
+                <ul class="clean-list">
+                  <li><strong>[GPT+Nós]</strong> <code>UAIProgressBar</code>: mover progresso para <code>scaleX</code> fora do React state e parar de anunciar <code>aria-valuenow</code> inventado.</li>
+                  <li><strong>[GPT+Nós]</strong> <code>TimelineBoard</code>: travar <code>pointerId</code> + <code>setPointerCapture</code> + <code>transform: translateX</code> no drag.</li>
+                  <li><strong>[Opus+Nós]</strong> Trocar os 17 <code>transition-all</code> por propriedades explícitas (foco de 3 px instantâneo no Tab).</li>
+                  <li><strong>[GPT+Nós]</strong> <code>InstagramPreview</code>: <code>targetIndexRef</code> para duplo clique + checar <code>prefers-reduced-motion</code> no <code>scrollTo</code>.</li>
+                  <li><strong>[Opus+Nós]</strong> <code>PrismTooltip</code> com <code>origin-(--trigger-anchor-point)</code> + <code>125ms</code>; suavizar <code>prefers-reduced-motion</code> para fade + adicionar <code>prefers-reduced-transparency</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 04</span><span class="tag tag-muted">DECISÕES &amp; POLISH</span></div>
+                <p style="font-size:13.5px; color:var(--muted); margin-bottom:10px;">Break-UI, Sonner e itens que pedem aprovação visual sua.</p>
+                <ul class="clean-list">
+                  <li><strong>[Aprovar]</strong> Trocar <code>--ease-motion-exit</code> (contrato Prism) para <code>cubic-bezier(0.23, 1, 0.32, 1)</code>; decidir <code>DnD 350ms → 200ms</code> e <code>Button scale(0.97)</code>.</li>
+                  <li><strong>[Aprovar]</strong> Prototipar entrada sutil (24–40px, 220ms) da <code>ActionDrawerPanel</code> só no clique.</li>
+                  <li><strong>[Nós]</strong> <code>PrismToaster</code> headless (zerar 17 <code>!important</code>) + <code>mobileOffset</code> acima da <code>AppBar</code>; trocar <code>window.confirm()</code> ao arquivar por Undo toast.</li>
+                  <li><strong>[Nós]</strong> Break-UI: colisões <code>absolute</code> na Busca/<code>AppBar</code>, <code>UAvatar</code> <code>Intl.Segmenter</code>, reset de <code>src</code> no <code>PrismAvatarImage</code>, <code>0/N</code> + <code>tabular-nums</code> em <code>DashboardMetrics</code> e <code>Intl.PluralRules</code>.</li>
+                  <li><strong>[Baixa]</strong> <code>PrismAccordion</code> (opacidade + 1 chevron girando) e <code>PrismSheet</code> (só <code>/ui</code>).</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <div class="colophon-left">
+          UZZINA · COMPARAÇÃO 3 MODELOS &amp; DIAGNÓSTICO ATUALIZADO · COMMIT 0c50b5dd
+        </div>
+        <div class="colophon-right">
+          ESTILO TIPOGRÁFICO INTERNACIONAL · #FAFAFA / #0E0E0E · 28.11.2026
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        const toggle = document.getElementById("polarityToggle");
+        if (toggle) {
+          toggle.addEventListener("click", () => {
+            const inverted = document.documentElement.getAttribute("data-polarity") === "inverted";
+            if (inverted) {
+              document.documentElement.removeAttribute("data-polarity");
+              toggle.setAttribute("aria-pressed", "false");
+              toggle.textContent = "Inverter #0E0E0E";
+            } else {
+              document.documentElement.setAttribute("data-polarity", "inverted");
+              toggle.setAttribute("aria-pressed", "true");
+              toggle.textContent = "Voltar #FAFAFA";
+            }
+          });
+        }
+
+        const buttons = document.querySelectorAll(".filter-btn");
+        const rows = document.querySelectorAll("#matrixTable tbody tr");
+        const counter = document.getElementById("matrixCount");
+        const total = rows.length;
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const group = btn.getAttribute("data-group");
+            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            let visible = 0;
+            rows.forEach((row) => {
+              const match = group === "all" || row.getAttribute("data-group") === group;
+              row.classList.toggle("hidden-row", !match);
+              if (match) visible++;
+            });
+            if (counter) {
+              counter.textContent = `Exibindo ${visible} de ${total}`;
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

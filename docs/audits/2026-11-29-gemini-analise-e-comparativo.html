@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UZZINA — Gemini, comparativo e leitura crítica · 29.11.2026</title>
+<style>
+  :root {
+    --paper: #fafafa;
+    --ink: #0e0e0e;
+    --ink-2: color-mix(in srgb, var(--ink) 60%, var(--paper));
+    --hair: color-mix(in srgb, var(--ink) 12%, var(--paper));
+    --tint: color-mix(in srgb, var(--ink) 4%, var(--paper));
+    --sans: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) { :root { --paper: #0e0e0e; --ink: #fafafa; } }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--sans); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 48px; }
+  @media (max-width: 760px) { .wrap { padding: 0 20px; } }
+
+  /* Masthead */
+  .top { display: flex; justify-content: space-between; gap: 16px; padding: 28px 0; font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); }
+  .hero { padding: 72px 0 56px; }
+  .hero h1 { font-size: clamp(44px, 7vw, 92px); line-height: 0.98; font-weight: 500; letter-spacing: -0.03em; margin: 0; max-width: 14ch; }
+  .hero p { font-size: clamp(19px, 1.8vw, 22px); line-height: 1.45; color: var(--ink-2); max-width: 46ch; margin: 28px 0 0; }
+
+  /* Tabs */
+  .tabbar { position: sticky; top: 0; z-index: 5; background: var(--paper); border-bottom: 1px solid var(--hair); }
+  [role="tablist"] { display: flex; gap: 40px; overflow-x: auto; scrollbar-width: none; }
+  [role="tablist"]::-webkit-scrollbar { display: none; }
+  [role="tab"] {
+    appearance: none; background: none; border: 0; color: var(--ink-2); cursor: pointer;
+    font: 500 16px/1 var(--sans); padding: 20px 0 18px; white-space: nowrap;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; touch-action: manipulation;
+  }
+  [role="tab"] span { font-variant-numeric: tabular-nums; margin-right: 10px; font-weight: 400; }
+  [role="tab"][aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+  @media (hover: hover) and (pointer: fine) { [role="tab"]:hover { color: var(--ink); } }
+  [role="tab"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  [role="tabpanel"] { padding: 64px 0 120px; }
+  [role="tabpanel"]:focus-visible { outline: none; }
+  html:not(.js) .tabbar { display: none; }
+
+  /* Layout */
+  .row { display: grid; grid-template-columns: 220px minmax(0, 1fr); column-gap: 48px; padding: 40px 0; border-top: 1px solid var(--hair); }
+  .row:first-child { border-top: 0; padding-top: 0; }
+  .row > .k { font-size: 13px; letter-spacing: 0.02em; color: var(--ink-2); padding-top: 6px; }
+  .row > .k b { display: block; color: var(--ink); font-size: 15px; font-weight: 500; letter-spacing: 0; margin-top: 4px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; row-gap: 12px; } }
+  h2 { font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; margin: 0 0 20px; max-width: 26ch; }
+  h3 { font-size: 21px; line-height: 1.3; font-weight: 500; margin: 0 0 8px; }
+  p { margin: 0 0 16px; max-width: 70ch; }
+  .muted { color: var(--ink-2); }
+  code, .path { font: 400 0.84em/1.4 var(--mono); overflow-wrap: anywhere; }
+  .lead { font-size: 20px; line-height: 1.5; max-width: 60ch; }
+
+  /* Figures */
+  .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0; border-top: 1px solid var(--hair); margin-top: 8px; }
+  .figs div { padding: 18px 20px 0 0; }
+  .figs b { display: block; font-size: 52px; line-height: 1; font-weight: 400; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .figs span { display: block; font-size: 14px; color: var(--ink-2); margin-top: 8px; max-width: 18ch; }
+
+  /* Lists */
+  ul.line { list-style: none; padding: 0; margin: 0; }
+  ul.line li { padding: 14px 0; border-top: 1px solid var(--hair); max-width: 74ch; }
+  ul.line li:last-child { border-bottom: 1px solid var(--hair); }
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 24px; }
+  ol.steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 12px; }
+  ol.steps li::before { content: counter(s, decimal-leading-zero); display: block; font-size: 13px; color: var(--ink-2); margin-bottom: 6px; }
+  ol.steps b { display: block; font-weight: 500; }
+  ol.steps small { display: block; font-size: 15px; color: var(--ink-2); margin-top: 4px; line-height: 1.45; }
+
+  /* Tables */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; line-height: 1.5; }
+  th { text-align: left; font-size: 13px; font-weight: 500; color: var(--ink-2); letter-spacing: 0.02em; padding: 0 20px 10px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+  td { padding: 14px 20px 14px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  td:first-child { font-weight: 500; min-width: 14ch; }
+  table.wide td { min-width: 18ch; }
+  table.matrix td:not(:first-child), table.matrix th:not(:first-child) { text-align: center; min-width: 9ch; }
+  .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+  .half { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--ink); background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); vertical-align: middle; }
+  .none { color: var(--hair); }
+
+  /* Callouts */
+  .note { background: var(--tint); padding: 20px 24px; margin: 20px 0 0; max-width: 74ch; }
+  .note b { font-weight: 500; }
+  .tag { display: inline-block; font-size: 13px; padding: 2px 10px; border: 1px solid var(--ink); border-radius: 999px; margin-right: 6px; white-space: nowrap; }
+  .tag.fill { background: var(--ink); color: var(--paper); }
+
+  .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); column-gap: 40px; }
+  .pairs > div { border-top: 1px solid var(--hair); padding: 18px 0 22px; }
+
+  footer { border-top: 1px solid var(--hair); padding: 28px 0 48px; font-size: 13px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span>UZZINA · Skills emilkowalski/skills</span><span>29.11.2026</span></div>
+  <header class="hero">
+    <h1>Três leituras do mesmo app.</h1>
+    <p>O relatório do Gemini, como ele é. Os três trabalhos lado a lado. E uma leitura crítica de como o Gemini avaliou o trabalho do GPT e o meu.</p>
+  </header>
+</div>
+
+<nav class="tabbar" aria-label="Seções">
+  <div class="wrap">
+    <div role="tablist" aria-label="Seções do documento">
+      <button role="tab" id="t1" aria-controls="p1" aria-selected="true" tabindex="0"><span>01</span>O relatório do Gemini</button>
+      <button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span>02</span>Comparativo dos três</button>
+      <button role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><span>03</span>Leitura crítica</button>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ TAB 1 ============ -->
+<section role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0">
+
+  <div class="row">
+    <div class="k">Objeto<b>Relatório do Gemini</b></div>
+    <div>
+      <h2>Uma auditoria que passa por todas as skills web</h2>
+      <p class="lead">O Gemini se apresenta como terceira opinião independente, com base no commit <code>0c50b5dd</code>. Ele aplica 12 skills do pacote (deixa de fora só as de Expo e Swift) e diz que confirmou cada achado no código, com arquivo, linha e valores exatos.</p>
+      <p class="muted">Arquivo: <span class="path">.scratch/emil-skills-v3-swiss.html</span> · 28.11.2026. Esta aba só descreve o relatório; não o avalia.</p>
+      <div class="figs">
+        <div><b>12</b><span>skills web aplicadas</span></div>
+        <div><b>19</b><span>achados de movimento e interface</span></div>
+        <div><b>9</b><span>de peso alto</span></div>
+        <div><b>9/11</b><span>sinais de “site no navegador” no celular</span></div>
+        <div><b>8</b><span>quebras com dados extremos</span></div>
+        <div><b>5</b><span>oportunidades aprovadas e 5 rejeitadas</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Veredito<b>Bloqueio</b></div>
+    <div>
+      <h2>Seis motivos para não aprovar como está</h2>
+      <p>No formato de <code>review-animations</code>, o veredito é <b>bloquear</b>. Estes são os seis gatilhos:</p>
+      <ul class="line">
+        <li>A busca global (⌘K) abre e fecha com animação.</li>
+        <li>A curva de saída dos flutuantes começa devagar (<code>cubic-bezier(0.4, 0, 1, 1)</code>).</li>
+        <li>Os ícones de fase saltam de 30% em 500 ms em todas as listas.</li>
+        <li>A barra de progresso da IA redesenha o componente a cada quadro e anima a largura.</li>
+        <li><code>transition-all</code> espalhado pelos componentes.</li>
+        <li>Campos com 14 px provocam zoom no iPhone.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Método<b>Cinco fases</b></div>
+    <div>
+      <h2>A ordem que ele diz que as skills impõem</h2>
+      <ol class="steps">
+        <li><b>Reconhecimento</b><small>Stack, tokens de tempo e curva, personalidade do app e frequência de uso.</small></li>
+        <li><b>Subtração</b><small>O que deletar ou reduzir antes de ajustar.</small></li>
+        <li><b>Auditoria e GPU</b><small>As 8 categorias e o orçamento de 8 ms por quadro.</small></li>
+        <li><b>Plataforma</b><small>Celular, toasts, gestos, princípios Apple e dados extremos.</small></li>
+        <li><b>Oportunidades</b><small>Só o que passa num portão de quatro perguntas.</small></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">01 · Reconhecimento<b>Perfil do app</b></div>
+    <div>
+      <ul class="line">
+        <li><b>Stack:</b> React 19, TanStack Router e Query, React Aria, Tailwind 4, Sonner, dnd-kit e Tiptap.</li>
+        <li><b>Movimento:</b> tudo em CSS, com dois laços em <code>requestAnimationFrame</code> (barra da IA e Linha do tempo).</li>
+        <li><b>Personalidade:</b> ferramenta operacional diária. O movimento deve ser seco, curto e previsível.</li>
+        <li><b>Tokens:</b> a curva de entrada está certa; a de saída é uma “ease-in”. Propõe três curvas-alvo: saída rápida, movimento em tela e gaveta.</li>
+        <li><b>Mapa de frequência:</b> quatro faixas, de “100+ por dia, zero animação” (busca, abas, cartões, ícones de fase) a “raro, deleite permitido” (sucesso de senha, datas comemorativas).</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">02 a 11<b>As outras seções</b></div>
+    <div>
+      <div class="scroll"><table>
+        <thead><tr><th>Seção</th><th>Skill</th><th>Principais pontos</th></tr></thead>
+        <tbody>
+          <tr><td>02 Subtração</td><td><code>remove-animations</code></td><td>Oito itens para deletar ou reduzir: busca, ícone de fase, cartão de ação, horário da linha, sigla do parceiro (encolhe 20% em 500 ms), lista com <code>transition-all</code>, hovers de 500 ms e animações sem uso. Lista também o que fica: popovers, diálogos, toasts, a barra de importação e as expansões por grid.</td></tr>
+          <tr><td>03 Auditoria</td><td><code>improve-animations</code></td><td>19 achados com antes, depois e motivo, filtráveis por peso. Inclui o arraste da Linha do tempo por <code>marginLeft</code>, o diálogo em lote que perde a saída, a tela de senha recuperada e o carregador.</td></tr>
+          <tr><td>04 Desempenho</td><td><code>animation-performance</code></td><td>Cinco custos em ordem: barra da IA (crítico), arraste da Linha do tempo, cartões de ação, <code>transition-all</code> e barras por largura. Nota positiva: nada de variável CSS no pai durante arraste nem desfoque pesado.</td></tr>
+          <tr><td>05 Celular</td><td><code>mobile-native</code></td><td>Onze sintomas: nove falham (zoom em campos, <code>100vh</code>, flash no toque, atraso de toque, puxar para atualizar, entalhe, cor da barra de status, alvos pequenos, ações só no hover), um parcial e um bom (carrossel nativo).</td></tr>
+          <tr><td>06 Toasts</td><td><code>ask-sonner</code></td><td>Montagem e tema certos. Muitas classes com <code>!important</code> (a skill manda migrar para toast próprio), colisão com a barra inferior no celular e a sugestão de “Desfazer” ao arquivar.</td></tr>
+          <tr><td>07 Gestos</td><td><code>gestures</code>, <code>apple-design</code></td><td>Gaveta sem entrada nem arraste para fechar, Linha do tempo sem captura de ponteiro, Sheet com 40 px, sete confirmações nativas do navegador, tipografia e números tabulares, e os três sinais de acessibilidade (movimento, transparência, contraste).</td></tr>
+          <tr><td>08 Coreografia</td><td><code>choreograph</code></td><td>Esqueletos do calendário com atraso de 400 ms por célula, a troca de ícones e data na linha, o diálogo em lote e a regra de uma entrada por contêiner na gaveta.</td></tr>
+          <tr><td>09 Oportunidades</td><td><code>find-animation-opportunities</code></td><td>Aprova cinco: entrada da gaveta, botão que encolhe, acordeão, “Desfazer” e segurar para excluir, e tooltip. Rejeita cinco: busca, abas, cascata nos cartões, barras de métricas e transição entre páginas.</td></tr>
+          <tr><td>10 Dados extremos</td><td><code>break-ui</code></td><td>Oito casos lidos no código: textos que sobrepõem o slug e o ícone na busca, selo na barra inferior, avatar com texto vazio ou emoji, imagem de avatar que não volta depois de erro, título longo na aba da gaveta, “0 concluídas” que some, plurais mecânicos e listas sem virtualização.</td></tr>
+          <tr><td>11 Stack e acertos</td><td><code>pick-ui-library</code></td><td>Manter React Aria, Sonner e dnd-kit; não instalar biblioteca de animação; considerar Vaul se a gaveta crescer no celular. Lista oito acertos: origem ancorada, teclado do iOS, máscara de rolagem, progresso por GPU, carrossel nativo, expansão por grid, cores OKLCH e a galeria que respeita a redução de movimento.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">12 · Plano<b>Quatro ondas</b></div>
+    <div>
+      <ol class="steps">
+        <li><b>Ganhos rápidos</b><small>Busca sem animação, curva de saída, ícone de fase, hovers de 150 ms, saída do diálogo em lote e atraso dos esqueletos.</small></li>
+        <li><b>Base do celular</b><small>Viewport, cor da barra de status, 16 px no toque, <code>dvh</code>, área segura, realce, toque e rolagem.</small></li>
+        <li><b>GPU e acabamento</b><small>Barra da IA, arraste da Linha do tempo, <code>transition-all</code>, gaveta, Sheet, tooltip e redução de movimento suave.</small></li>
+        <li><b>Polimento</b><small>Toasts próprios, “Desfazer”, dados extremos, números tabulares e espaçamento de títulos.</small></li>
+      </ol>
+      <p style="margin-top:24px">Fecha com tokens consolidados para <code>app/tailwind.css</code> e uma lista do que só se valida em aparelho: iPhone pelo IP local, Android pelo inspetor do Chrome e câmera lenta no DevTools.</p>
+      <div class="note"><b>Revisão posterior do próprio Gemini.</b> Na análise combinada, ele retirou o espaçamento negativo nos títulos, deixou como opcional o tooltip instantâneo quando aquecido, rebaixou o Sheet, separou “botão que encolhe” como gosto e adotou a entrada da gaveta só por clique.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0">
+
+  <div class="row">
+    <div class="k">Os três trabalhos<b>Sobre o app</b></div>
+    <div>
+      <h2>Três lentes diferentes, pouca sobreposição</h2>
+      <p class="lead">O GPT testou a tela e achou defeitos de uso. Eu segui o roteiro de auditoria de movimento e fiquei nas superfícies mais repetidas. O Gemini passou por todas as skills web e foi o mais abrangente. Nenhum dos três, sozinho, cobre o que os três cobrem juntos.</p>
+      <ul class="line">
+        <li><b>GPT (Astra):</b> <span class="path">docs/audits/2026-11-27-avaliacao-emil</span> .md, .html e captura · 27.11</li>
+        <li><b>Opus (eu):</b> <span class="path">docs/audits/2026-11-28-avaliacao-emil-segunda-opiniao.html</span> · 28.11</li>
+        <li><b>Gemini:</b> <span class="path">.scratch/emil-skills-v3-swiss.html</span> · 28.11</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Quadro geral<b>Dimensão por dimensão</b></div>
+    <div class="scroll"><table class="wide">
+      <thead><tr><th>Dimensão</th><th>GPT (Astra)</th><th>Opus</th><th>Gemini</th></tr></thead>
+      <tbody>
+        <tr><td>Lente</td><td>Teste de uso: teclado, toque e tela estreita</td><td>Auditoria de movimento nas superfícies mais repetidas</td><td>Varredura sistemática das 12 skills web</td></tr>
+        <tr><td>Evidência</td><td>Navegador com sessão fictícia, 19 rotas, captura de tela</td><td>Leitura do código (o navegador foi recusado)</td><td>Leitura do código; na revisão, também os pacotes instalados</td></tr>
+        <tr><td>Volume</td><td>9 achados</td><td>13 itens (3 altos, 4 médios, 5 baixos, 1 oportunidade)</td><td>19 achados e mais de 30 itens em seções próprias</td></tr>
+        <tr><td>Precisão conferida</td><td>9 de 9 confirmados no código</td><td>13 de 13 reais, com 4 imprecisões (abaixo)</td><td>Alta; poucas imprecisões de contagem e enquadramento (abaixo)</td></tr>
+        <tr><td>Formato das skills</td><td>Sem antes e depois, sem valores</td><td>Antes, depois e motivo, com valores exatos</td><td>Antes, depois e motivo, com valores exatos e portão de oportunidades</td></tr>
+        <tr><td>Regras do proprietário</td><td>“Onde abrir” em cada item; o .html usa letra pequena</td><td>Linguagem simples, 16 px, decisões registradas sinalizadas</td><td>Muita informação e termos em inglês; propôs espaçamento nos títulos contra decisão de 21.11 e depois retirou</td></tr>
+        <tr><td>Esforço de leitura</td><td>Curto</td><td>Médio</td><td>Longo: 12 seções</td></tr>
+        <tr><td>Forma do plano</td><td>Lista de tickets com aceite</td><td>Ordem curta e perguntas para decidir</td><td>Quatro ondas, tokens e roteiro de aparelho</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="row">
+    <div class="k">Quem viu o quê<b>Matriz de achados</b></div>
+    <div>
+      <p class="muted"><span class="dot"></span> viu · <span class="half"></span> viu em parte · <span class="none">—</span> não viu. Montada a partir da leitura dos três relatórios sobre o app.</p>
+      <div class="scroll"><table class="matrix">
+        <thead><tr><th>Tema</th><th>GPT</th><th>Opus</th><th>Gemini</th></tr></thead>
+        <tbody>
+          <tr><td>Busca ⌘K abre animada</td><td><span class="half"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Campos com 14 px no celular</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Hover de 500 ms nos cartões</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Ícone de fase salta ao montar</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Curva de saída lenta</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td><code>transition-all</code> e contorno de foco</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="half"></span></td></tr>
+          <tr><td>Tooltip sem origem</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td><code>100vh</code> e flash no toque</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Gaveta aparece sem transição</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Arrastar, acordeão, Sheet, botão, animação sem uso</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Barra da IA: porcentagem e quadros</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Horário e “criar” só no hover</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Carrossel e rolagem suave</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="half"></span></td></tr>
+          <tr><td>Linha do tempo: ponteiro do arraste</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="half"></span></td></tr>
+          <tr><td>Enter no título não edita</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="none">—</span></td></tr>
+          <tr><td>Notificações cortadas em 320 px</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="none">—</span></td></tr>
+          <tr><td>Toque longo cancela à toa</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="none">—</span></td></tr>
+          <tr><td>Busca anunciada em inglês</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="none">—</span></td></tr>
+          <tr><td>Texto de 12 px em Uso de IA</td><td><span class="dot"></span></td><td><span class="none">—</span></td><td><span class="none">—</span></td></tr>
+          <tr><td>Linha do tempo arrasta por <code>marginLeft</code></td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Toasts com muitos <code>!important</code></td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Diálogo em lote perde a saída</td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Confirmações nativas do navegador</td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Avatar, métricas e sobreposições com dados extremos</td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+          <tr><td>Entalhe, barra de status, puxar para atualizar</td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted" style="margin-top:16px">Um só tema aparece nos três: os campos de 14 px no celular. A busca ⌘K aparece nos três, mas o GPT só sugere comparar a abertura atual com uma instantânea.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Imprecisões<b>De cada um</b></div>
+    <div>
+      <p>Conferi cada uma no código. Nenhum dos três inventou arquivo, linha ou defeito.</p>
+      <div class="pairs">
+        <div>
+          <h3>GPT</h3>
+          <ul class="line">
+            <li>Disse começar pela auditoria de movimento e não a fez.</li>
+            <li>Deu peso alto ao gesto com dois ponteiros, que exige mouse e dedo ao mesmo tempo.</li>
+            <li>O .html perde os links para o código que o .md tem.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Opus</h3>
+          <ul class="line">
+            <li>“As animações rodam fora da thread principal” não vale para a barra da IA, que eu não vi.</li>
+            <li>Critiquei a sombra animada do cartão e a mantive na proposta.</li>
+            <li>A correção do zoom (<code>text-base sm:text-sm</code>) usa largura de tela, e a skill de celular manda não fazer isso.</li>
+            <li>“Fração de segundo até poder digitar” exagera: o campo já recebe o foco na abertura.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Gemini</h3>
+          <ul class="line">
+            <li>Propôs espaçamento negativo nos títulos contra a decisão de 21.11; depois retirou.</li>
+            <li>Lista como lacuna a Linha do tempo ignorar o toque, que é comportamento registrado no contrato.</li>
+            <li>Contagens um pouco abaixo do real: 19 <code>!important</code> no toast (disse 17) e 8 confirmações nativas (disse 7).</li>
+            <li>Diz que a caixa de texto usa <code>text-base md:text-sm</code>; ela usa só <code>text-base</code>.</li>
+            <li>Os 400 ms dos esqueletos defasam um pulso contínuo; não são uma entrada em cascata.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Uso<b>Para que serve cada um</b></div>
+    <div>
+      <ul class="line">
+        <li><b>GPT:</b> fonte dos defeitos de uso que travam tarefas. É o primeiro lote de correções.</li>
+        <li><b>Opus:</b> a menor lista que muda a sensação de velocidade, com as decisões do proprietário separadas.</li>
+        <li><b>Gemini:</b> o mapa mais completo, inclusive desempenho, celular, toasts e dados extremos. Serve de inventário e de base para tokens.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section role="tabpanel" id="p3" aria-labelledby="t3" tabindex="0">
+
+  <div class="row">
+    <div class="k">Objeto<b>As análises do Gemini sobre o GPT e o Opus</b></div>
+    <div>
+      <h2>Uma perícia sólida, com régua um pouco irregular</h2>
+      <p class="lead">O Gemini escreveu dois documentos: uma conferência factual dos relatórios do GPT e do Opus e uma comparação dos três com um plano único. O trabalho é sério e quase sempre correto. Os pontos abaixo servem para calibrar, não para desfazer.</p>
+      <p class="muted"><span class="path">.scratch/emil-skills-analise-gpt-opus.html</span> · <span class="path">.scratch/emil-skills-comparacao-consolidada.html</span> · 28.11.2026. Conferi no código e nos pacotes instalados cada ponto técnico citado.</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">O que acerta<b>Verificado</b></div>
+    <div>
+      <div class="pairs">
+        <div><h3>Desempata com prova</h3><p class="muted">Nos quatro “duelos” entre GPT e Opus, vai ao pacote instalado. Confirmei: o tooltip do React Aria 1.19 expõe <code>--trigger-anchor-point</code> e não tem atributo de “aquecido”; <code>outline-none</code> no Tailwind 4 zera o estilo do contorno, então o foco de fato cresce de 0 para 3 px.</p></div>
+        <div><h3>Pega erros meus</h3><p class="muted">As três críticas ao meu relatório procedem: a frase sobre a thread principal, a sombra mantida na proposta do cartão e a correção do zoom por largura de tela. Ele também nota, com razão, que o campo da busca já recebe o foco.</p></div>
+        <div><h3>Reconhece o que é dos outros</h3><p class="muted">Credita ao GPT os defeitos de uso que só ele achou e ao Opus a cautela com o tooltip e a gaveta só por clique.</p></div>
+        <div><h3>Revisa o próprio trabalho</h3><p class="muted">Descarta o espaçamento dos títulos, corrige o tooltip, rebaixa o Sheet e adota ideias alheias, tudo à vista. É o comportamento mais útil do conjunto.</p></div>
+        <div><h3>Cita com fidelidade</h3><p class="muted">As frases atribuídas ao parecer do GPT batem com o arquivo original.</p></div>
+        <div><h3>Fecha num plano</h3><p class="muted">Junta os três num roteiro único e marca o que depende de aprovação do proprietário.</p></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Para calibrar<b>Oito pontos</b></div>
+    <div>
+      <ul class="line">
+        <li><b>1. O placar não sai da tabela.</b> O resumo dá ao Opus “12/13 achados confirmados”, mas a própria tabela marca os 13 como reais (dois com ressalva). Vale dizer qual regra transforma uma ressalva em ponto perdido, e aplicar a mesma regra ao GPT, cujo peso do gesto com dois ponteiros ele também considera exagerado.</li>
+        <li><b>2. Intensidade acima do fato.</b> “Erro factual grave” e “FALSO” para “Tudo em CSS”: a primeira metade é verdadeira (não há biblioteca de animação em JavaScript). O problema real é a generalização e a barra da IA que ficou de fora. O rótulo “falso ou parcial”, que ele mesmo usa na tabela, é o mais preciso.</li>
+        <li><b>3. A matriz atribui o que não está lá.</b> Marca o Opus como “parcial” no horário escondido da linha e no botão de criar do calendário, que meu relatório não cobre. A linha 20 conta “verificar o escopo do Sheet” como achado, o que infla o total. Tópicos vindos do parecer do GPT entram como “achados do GPT”, misturando relatório e revisão.</li>
+        <li><b>4. Juiz e parte.</b> O documento compara três trabalhos, um deles do próprio autor, e conclui “sem pontos cegos” e “100% aderente às regras da UZZINA”. Na mesma revisão, ele descobre que tinha contrariado uma decisão de 21.11, e o relatório original ainda lista como lacuna o toque ignorado na Linha do tempo, que é comportamento registrado em contrato. Uma frase de limite trocaria certeza por confiança.</li>
+        <li><b>5. Independência não comprovada.</b> O relatório se diz “cego”, mas foi salvo depois que os relatórios do GPT e do Opus já estavam em <span class="path">docs/audits</span>. Não há como provar leitura ou não leitura pelos arquivos. Registrar a ordem de criação deixaria a afirmação verificável.</li>
+        <li><b>6. A solução vencedora também tem limite.</b> No duelo do zoom, conclui que <code>@media (pointer: coarse)</code> “resolve todos os casos”. O zoom do iOS depende do tamanho da letra, não do tipo de ponteiro; um iPad com trackpad pode informar ponteiro fino e ainda dar zoom. A frase certa é “resolve mais casos”, com teste em aparelho.</li>
+        <li><b>7. Contagens próprias.</b> O placar repete 17 <code>!important</code> e 7 confirmações nativas; contei 19 e 8. Não muda nenhuma conclusão, mas é o mesmo tipo de deslize que ele cobra dos outros.</li>
+        <li><b>8. Leitura para o proprietário.</b> “Duelos”, “Carry”, “Quick wins”, “BLOCK”, “perícia” e notas em caixa alta deixam a conclusão mais combativa e mais técnica do que precisa. A regra da casa pede que cada item diga o que se vê na tela e onde abrir; o comparativo fala sobretudo de arquivos.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="k">Balanço<b>Leitura final</b></div>
+    <div>
+      <p class="lead">A meta-análise do Gemini é confiável no essencial. Os fatos técnicos estão certos, as críticas ao GPT e a mim procedem e a autocrítica é real.</p>
+      <p>O que pede ajuste é a régua: placares que não saem das tabelas, adjetivos mais fortes que os fatos e conclusões sobre o próprio trabalho sem a mesma cautela aplicada aos outros. Com esses ajustes, o plano consolidado dele é uma boa base para escolher o que corrigir primeiro.</p>
+      <div class="note"><b>Limite desta leitura.</b> Conferi cada afirmação técnica no código e nos pacotes, sem abrir o app no navegador. Sou parte interessada: um dos trabalhos avaliados é meu. Por isso, aceitei por escrito as críticas que o Gemini fez a ele e as conferi como faria com qualquer outra.</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="wrap"><footer><span>UZZINA · Gemini, comparativo e leitura crítica</span><span>Nada no app foi alterado</span></footer></div>
+
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+      if (focus === null) return;
+      try { history.replaceState(null, '', '#' + tab.getAttribute('aria-controls')); } catch (err) {}
+      var hero = document.querySelector('.hero');
+      var y = hero.offsetTop + hero.offsetHeight;
+      if (window.scrollY > y) window.scrollTo(0, y);
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () { select(t, false); });
+      t.addEventListener('keydown', function (e) {
+        var n = null;
+        if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+        if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (e.key === 'Home') n = tabs[0];
+        if (e.key === 'End') n = tabs[tabs.length - 1];
+        if (n) { e.preventDefault(); select(n, true); }
+      });
+    });
+    document.documentElement.classList.add('js');
+    var start = tabs.filter(function (t) { return '#' + t.getAttribute('aria-controls') === location.hash; })[0];
+    select(start || tabs[0], null);
+  })();
+</script>
+</body>
+</html>

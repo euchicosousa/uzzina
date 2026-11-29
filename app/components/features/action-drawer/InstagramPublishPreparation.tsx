@@ -239,9 +239,7 @@ export function InstagramPublishPreparation({
   const [cancellingScheduleId, setCancellingScheduleId] = useState<
     string | null
   >(null);
-  const [retryingScheduleId, setRetryingScheduleId] = useState<string | null>(
-    null,
-  );
+  const [, setRetryingScheduleId] = useState<string | null>(null);
   const [uncertain, setUncertain] = useState(false);
   const [scheduleDates, setScheduleDates] = useState<(Date | null)[]>([null]);
   const sendLock = useRef(false);

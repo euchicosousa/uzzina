@@ -26,6 +26,7 @@ import {
   buildCloudinaryAuditReport,
   canAssetUnlinkFromActions,
   classifyOrigin,
+  createCloudinaryCleanupBudget,
   readCloudinarySelection,
   requestCloudinaryBackupRemoval,
   verifyCloudinaryBackupsBatch,
@@ -54,6 +55,7 @@ const deleteBodySchema = z
       .min(1)
       .max(MAX_CLOUDINARY_DELETE_BATCH),
     allowReferencedInActions: z.boolean().optional(),
+    backupOnlyWithOriginal: z.boolean().optional(),
     permanentConfirmation: z
       .literal(CLOUDINARY_PERMANENT_CONFIRMATION)
       .optional(),
@@ -514,6 +516,12 @@ async function handlePostDelete(
 
   const permanent =
     parsed.data.permanentConfirmation === CLOUDINARY_PERMANENT_CONFIRMATION;
+  const backupOnlyWithOriginal = parsed.data.backupOnlyWithOriginal === true;
+  if (backupOnlyWithOriginal && !permanent) {
+    return res.status(400).json({
+      error: "Confirme a exclusão definitiva para remover versões de backup.",
+    });
+  }
   if (
     permanent &&
     (parsed.data.items.length > MAX_CLOUDINARY_PERMANENT_BATCH ||
@@ -527,6 +535,7 @@ async function handlePostDelete(
     parsed.data.allowReferencedInActions === true;
 
   try {
+    const cleanupBudget = createCloudinaryCleanupBudget();
     const [
       { referencedKeys, knownPartnerSlugs, referencesByKey, actionRowsById },
       catalog,
@@ -538,6 +547,7 @@ async function handlePostDelete(
             parsed.data.items.flatMap(({ providerAssetId }) =>
               providerAssetId ? [providerAssetId] : [],
             ),
+            cleanupBudget.fetch,
           )
         : listCloudinaryResources(cloudinaryConfig),
     ]);
@@ -559,6 +569,7 @@ async function handlePostDelete(
             .select("files, instagram_scheduled_publications!inner(status)")
             .in("instagram_scheduled_publications.status", [
               "scheduled",
+              "preparing",
               "processing",
               "uncertain",
               "partial",
@@ -589,6 +600,7 @@ async function handlePostDelete(
       resource: CloudinaryRawResource;
       assetKey: string;
       backupOnly: boolean;
+      originalIsLive?: boolean;
     }> = [];
     const catalogByKey = new Map<string, CloudinaryRawResource>();
     for (const resource of catalog.resources) {
@@ -616,6 +628,7 @@ async function handlePostDelete(
     };
 
     for (const item of parsed.data.items) {
+      const backupOnly = backupOnlyWithOriginal || item.backupOnly;
       const expectedKey = buildCloudinaryAssetKey(
         cloudinaryConfig.cloudName,
         item.resourceType,
@@ -633,18 +646,18 @@ async function handlePostDelete(
         continue;
       }
       const backup =
-        permanent &&
-        item.backupOnly &&
-        !liveResource &&
-        item.assetKey === expectedKey
-          ? backupsById.get(item.providerAssetId)
+        permanent && backupOnly && item.assetKey === expectedKey
+          ? backupOnlyWithOriginal
+            ? liveResource
+            : liveResource
+              ? undefined
+              : backupsById.get(item.providerAssetId)
           : undefined;
       if (
         backup &&
-        !liveResource &&
+        backup.asset_id === item.providerAssetId &&
         backup.public_id === item.publicId &&
-        backup.resource_type === item.resourceType &&
-        !catalogByKey.has(expectedKey)
+        backup.resource_type === item.resourceType
       ) {
         const origin = classifyOrigin(
           backup.public_id,
@@ -659,18 +672,25 @@ async function handlePostDelete(
                 ? "unknown_origin"
                 : "now_referenced",
           });
+        } else if (
+          liveResource &&
+          (!Number.isFinite(Date.parse(liveResource.created_at)) ||
+            nowMs - Date.parse(liveResource.created_at) < graceMs)
+        ) {
+          skipped.push({ ...item, reason: "recent_upload" });
         } else {
           pendingBackups.push({
             resource: backup,
             assetKey: expectedKey,
             backupOnly: true,
+            originalIsLive: Boolean(liveResource),
           });
         }
         continue;
       }
       if (
         !liveResource ||
-        item.backupOnly ||
+        backupOnly ||
         (permanent && liveResource.asset_id !== item.providerAssetId)
       ) {
         skipped.push({ ...item, reason: "not_found" });
@@ -716,6 +736,47 @@ async function handlePostDelete(
       });
     }
 
+    if (permanent) {
+      const groups = Object.values(eligibleByType).filter(
+        (items) => items.length,
+      );
+      const originals = groups.flat().flatMap(({ assetKey }) => {
+        const resource = catalogByKey.get(assetKey);
+        return resource ? [resource] : [];
+      });
+      // One deletion and one verification per media type, plus individual checks for "+" IDs.
+      const catalogCalls =
+        2 * groups.length +
+        originals.filter((asset) => asset.public_id.includes("+")).length;
+      if (
+        originals.length &&
+        !cleanupBudget.canFinishOriginals(originals.length, catalogCalls)
+      ) {
+        const liveAssetIds = new Set(
+          originals.flatMap((asset) =>
+            asset.asset_id ? [asset.asset_id] : [],
+          ),
+        );
+        const noBackup = await verifyCloudinaryBackupsBatch(
+          cloudinaryConfig,
+          originals,
+          cleanupBudget.fetch,
+          { liveAssetIds },
+        );
+        if (
+          !cleanupBudget.canFinishOriginals(
+            originals.length - noBackup.size,
+            catalogCalls,
+          )
+        ) {
+          return res.status(429).json({
+            code: "CLOUDINARY_CLEANUP_BUDGET",
+            error:
+              "O saldo da cota é insuficiente para concluir este lote. Os originais foram preservados. Selecione menos arquivos ou aguarde a renovação da cota.",
+          });
+        }
+      }
+    }
     const deleted: CloudinaryDeleteDeletedItem[] = [];
     const failed: CloudinaryDeleteFailedItem[] = [];
     const deletedItemsByKey = new Map<
@@ -898,6 +959,35 @@ async function handlePostDelete(
     const backupVerificationPending: CloudinaryDeleteFailedItem[] = [];
     if (permanent) {
       const unlinkFailures = new Set(failed.map((item) => item.assetKey));
+      const candidates = pendingBackups.filter(
+        ({ assetKey }) => !unlinkFailures.has(assetKey),
+      );
+      const liveAssetIds = new Set(
+        candidates.flatMap(({ resource, originalIsLive }) =>
+          originalIsLive && resource.asset_id ? [resource.asset_id] : [],
+        ),
+      );
+      const backupFetch = cleanupBudget.fetch;
+      let pauseReason: string | undefined;
+      const alreadyCleared = await verifyCloudinaryBackupsBatch(
+        cloudinaryConfig,
+        candidates.map(({ resource }) => resource),
+        backupFetch,
+        {
+          liveAssetIds,
+          requireIndexedAssetIds: new Set(
+            candidates.flatMap(({ resource, backupOnly }) =>
+              backupOnly && resource.asset_id ? [resource.asset_id] : [],
+            ),
+          ),
+        },
+      ).catch((error: unknown) => {
+        pauseReason =
+          error instanceof CloudinaryAdminError
+            ? error.message
+            : "A conferência em lote ficou indisponível.";
+        return new Set<string>();
+      });
       const submitted: typeof pendingBackups = [];
       const confirmBackup = ({
         resource,
@@ -914,19 +1004,46 @@ async function handlePostDelete(
           });
         }
       };
-      for (let offset = 0; offset < pendingBackups.length; offset += 5) {
+      for (let offset = 0; offset < candidates.length; offset += 5) {
         await Promise.all(
-          pendingBackups.slice(offset, offset + 5).map(async (entry) => {
-            const { resource, assetKey } = entry;
-            if (unlinkFailures.has(assetKey)) return;
+          candidates.slice(offset, offset + 5).map(async (entry) => {
+            const { resource, assetKey, originalIsLive } = entry;
+            if (resource.asset_id && alreadyCleared.has(resource.asset_id)) {
+              confirmBackup(entry);
+              return;
+            }
+            if (pauseReason) {
+              backupVerificationPending.push({
+                publicId: resource.public_id,
+                resourceType: resource.resource_type,
+                assetKey,
+                message: pauseReason,
+              });
+              return;
+            }
             try {
               const outcome = await requestCloudinaryBackupRemoval(
                 cloudinaryConfig,
                 resource,
+                backupFetch,
+                originalIsLive,
               );
-              if (outcome === "absent") confirmBackup(entry);
+              if (outcome !== "submitted") confirmBackup(entry);
               else submitted.push(entry);
             } catch (error) {
+              if (
+                error instanceof CloudinaryAdminError &&
+                error.status === 429
+              ) {
+                pauseReason = error.message;
+                backupVerificationPending.push({
+                  publicId: resource.public_id,
+                  resourceType: resource.resource_type,
+                  assetKey,
+                  message: error.message,
+                });
+                return;
+              }
               failed.push({
                 publicId: resource.public_id,
                 resourceType: resource.resource_type,
@@ -943,18 +1060,30 @@ async function handlePostDelete(
       const verified = await verifyCloudinaryBackupsBatch(
         cloudinaryConfig,
         submitted.map(({ resource }) => resource),
-      ).catch(() => new Set<string>());
+        backupFetch,
+        { liveAssetIds },
+      ).catch((error: unknown) => {
+        pauseReason =
+          error instanceof CloudinaryAdminError
+            ? error.message
+            : "A conferência em lote ficou indisponível.";
+        return new Set<string>();
+      });
       for (const entry of submitted) {
         const { resource, assetKey } = entry;
-        if (resource.asset_id && verified.has(resource.asset_id))
+        const assetId = resource.asset_id;
+        if (assetId && verified.has(assetId)) {
           confirmBackup(entry);
-        else
-          backupVerificationPending.push({
-            publicId: resource.public_id,
-            resourceType: resource.resource_type,
-            assetKey,
-            message: "Pendente de conferência no Cloudinary.",
-          });
+          continue;
+        }
+        backupVerificationPending.push({
+          publicId: resource.public_id,
+          resourceType: resource.resource_type,
+          assetKey,
+          message:
+            pauseReason ??
+            "O índice do Cloudinary ainda não confirmou a exclusão das versões.",
+        });
       }
     }
     const result: CloudinaryDeleteResponse = {

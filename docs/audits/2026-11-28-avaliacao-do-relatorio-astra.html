@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UZZINA — Avaliação do relatório do Astra · 28.11.2026</title>
+<style>
+  :root {
+    --paper: #fafafa;
+    --ink: #0e0e0e;
+    --ink-2: color-mix(in srgb, var(--ink) 62%, var(--paper));
+    --ink-3: color-mix(in srgb, var(--ink) 14%, var(--paper));
+    --sans: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #0e0e0e; --ink: #fafafa; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.5 var(--sans);
+    font-feature-settings: "tnum" 1;
+  }
+  .page { max-width: 1280px; margin: 0 auto; padding: 48px 40px 120px; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .label { grid-column: 1 / span 3; }
+  .body { grid-column: 4 / span 9; }
+  .wide { grid-column: 1 / -1; }
+  @media (max-width: 860px) {
+    .page { padding: 32px 20px 80px; }
+    .label, .body { grid-column: 1 / -1; }
+  }
+
+  /* Masthead */
+  .mast { border-top: 8px solid var(--ink); padding-top: 16px; }
+  .mast-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mast-meta span:last-child { margin-left: auto; }
+  h1 {
+    font-size: clamp(56px, 10vw, 132px);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin: 96px 0 0;
+  }
+  .lede { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.25; font-weight: 400; margin: 40px 0 0; max-width: 30ch; }
+  .facts { margin-top: 64px; border-top: 1px solid var(--ink); }
+  .facts dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .facts dl > div { padding: 12px 24px 0 0; }
+  .facts dt { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .facts dd { margin: 4px 0 0; font-size: 16px; }
+  @media (max-width: 860px) { .facts dl { grid-template-columns: 1fr 1fr; row-gap: 16px; } }
+
+  /* Sections */
+  section { margin-top: 120px; }
+  .rule { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .num { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
+  h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 28px; }
+  h3 { font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 16px; }
+  h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin: 28px 0 6px; }
+  p { margin: 0 0 14px; max-width: 68ch; }
+  .muted { color: var(--ink-2); }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.plain li { border-top: 1px solid var(--ink-3); padding: 12px 0; max-width: 72ch; }
+  ul.plain li:last-child { border-bottom: 1px solid var(--ink-3); }
+  code { font: 500 0.86em/1.4 var(--mono); overflow-wrap: anywhere; }
+  .path { font: 500 14px/1.4 var(--mono); overflow-wrap: anywhere; }
+
+  /* Verdict numbers */
+  .tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); margin-top: 40px; }
+  .tally div { padding: 12px 16px 0 0; }
+  .tally b { display: block; font-size: 88px; line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; }
+  .tally span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  @media (max-width: 860px) { .tally { grid-template-columns: 1fr 1fr; } .tally b { font-size: 64px; } }
+
+  /* Tables */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+  thead th { text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 16px 8px 0; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+  tbody td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--ink-3); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+  td.n { font-weight: 700; white-space: nowrap; }
+  .summary td:nth-child(4) { min-width: 26ch; }
+  .ba td:nth-child(1), .ba td:nth-child(2) { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; min-width: 22ch; }
+
+  /* Severity glyphs (shape, not colour) */
+  .sev { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  .sev::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--ink); flex: none; }
+  .sev.alta::before { background: var(--ink); }
+  .sev.media::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .sev.baixa::before { background: transparent; }
+  .sev.op::before { border-radius: 50%; }
+
+  /* Finding blocks */
+  .finding { margin-top: 72px; }
+  .finding .label .id { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .finding .label .sev { margin-top: 14px; white-space: normal; align-items: flex-start; padding-right: 16px; }
+  .finding .label .sev::before { margin-top: 1px; }
+  .finding .label .where { margin-top: 14px; font-size: 14px; color: var(--ink-2); max-width: 24ch; }
+  .decide { border-left: 6px solid var(--ink); padding: 4px 0 4px 16px; margin-top: 20px; max-width: 68ch; }
+  .decide b { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; display: block; }
+
+  /* Keep list */
+  .keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .keep > div { border-top: 1px solid var(--ink); padding: 12px 0 20px; }
+  .keep b { display: block; font-size: 17px; margin-bottom: 4px; }
+  @media (max-width: 860px) { .keep { grid-template-columns: 1fr; } }
+
+  /* Order */
+  ol.order { counter-reset: o; list-style: none; padding: 0; margin: 0; }
+  ol.order li { counter-increment: o; display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid var(--ink-3); padding: 14px 0; max-width: 80ch; }
+  ol.order li::before { content: counter(o, decimal-leading-zero); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  ol.order li:last-child { border-bottom: 1px solid var(--ink); }
+
+  footer { margin-top: 120px; border-top: 8px solid var(--ink); padding-top: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  footer span:last-child { margin-left: auto; }
+  .verify td:nth-child(2), .verify td:nth-child(3) { min-width: 24ch; }
+  .verify td:nth-child(4) { white-space: nowrap; font-weight: 700; }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <header class="mast">
+    <div class="mast-meta">
+      <span>UZZINA</span><span>Avaliação de um relatório</span><span>Estudo do Astra (GPT) de 27.11.2026</span><span>28.11.2026</span>
+    </div>
+    <div class="grid">
+      <h1 class="wide">Achados certos.<br />Método trocado.</h1>
+      <p class="lede wide">Os nove problemas que o Astra aponta existem no código. O relatório, porém, não é a auditoria de movimento que ele mesmo diz ter escolhido: é um bom estudo de teclado, toque e telas estreitas.</p>
+    </div>
+    <div class="facts">
+      <dl>
+        <div><dt>Objeto</dt><dd><code>2026-11-27-avaliacao-emil</code> .md, .html e a captura .png</dd></div>
+        <div><dt>Conferência</dt><dd>Cada achado relido no código, em <code>main</code></dd></div>
+        <div><dt>Régua</dt><dd>As próprias skills emilkowalski/skills e as regras da UZZINA</dd></div>
+        <div><dt>Comparação</dt><dd>Nenhuma com outro relatório, como pedido</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <!-- 01 Verdict -->
+  <section class="grid">
+    <div class="label rule"><div class="num">01</div><div class="kicker">Veredito</div></div>
+    <div class="body rule">
+      <h2>Confiável no que afirma, incompleto no que promete</h2>
+      <p>Tudo o que o relatório afirma se sustenta. Os links apontam para as linhas certas, cada achado diz se foi reproduzido ou só lido no código, e os limites estão declarados. Pode ser usado como base de tickets sem medo de estar perseguindo um problema inexistente.</p>
+      <p>O ponto fraco é o enquadramento. O relatório diz começar por <code>improve-animations</code>, mas não faz o que essa skill pede: inventário do movimento, frequência de uso, as oito categorias e valores exatos de correção. Só três dos nove achados tratam de movimento. Quem ler esperando uma auditoria de animação no padrão Emil Kowalski não vai encontrá-la.</p>
+      <div class="scroll"><table>
+        <thead><tr><th>Dimensão</th><th>Nota</th><th>Em uma frase</th></tr></thead>
+        <tbody>
+          <tr><td class="n">Precisão</td><td><span class="sev alta">Forte</span></td><td>Os 9 achados se confirmam no código; os links de linha estão certos.</td></tr>
+          <tr><td class="n">Honestidade da evidência</td><td><span class="sev alta">Forte</span></td><td>Separa “reproduzido” de “código” e diz o que não foi testado.</td></tr>
+          <tr><td class="n">Utilidade dos achados</td><td><span class="sev alta">Forte</span></td><td>Há defeitos reais de uso, não só gosto: editar título pelo teclado, toque longo, progresso falso.</td></tr>
+          <tr><td class="n">Priorização</td><td><span class="sev media">Boa, com ressalva</span></td><td>Mistura gravidade e probabilidade sem regra explícita.</td></tr>
+          <tr><td class="n">Fidelidade às skills</td><td><span class="sev baixa">Fraca</span></td><td>Não aplica o método, o formato nem os valores das skills que cita.</td></tr>
+          <tr><td class="n">Entrega ao proprietário</td><td><span class="sev media">Parcial</span></td><td>O .md é bom; o .html perde os links de evidência e usa letra pequena.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- 02 Verification -->
+  <section class="grid">
+    <div class="label rule"><div class="num">02</div><div class="kicker">Conferência</div></div>
+    <div class="body rule">
+      <h2>Os nove achados, um por um</h2>
+      <p class="muted">Reli cada trecho citado. “Confirmado” quer dizer que o código produz o comportamento descrito. Não repeti os ensaios no navegador.</p>
+      <div class="scroll"><table class="verify">
+        <thead><tr><th>#</th><th>O que ele diz</th><th>Conferência no código</th><th>Peso dado</th><th>Leitura do peso</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>No calendário, Enter sobre o título da ação não inicia a edição; o clique inicia.</td><td><b>Confirmado.</b> O cartão captura Enter e cancela o evento antes de o botão do título reagir (<span class="path">ActionItem.tsx:232–250</span>, <span class="path">ActionItemTitleInput.tsx:118</span>).</td><td>Alta</td><td>Correto. Quem usa teclado não consegue renomear.</td></tr>
+          <tr><td class="n">2</td><td>Na Linha do tempo, um segundo ponteiro move e confirma o arraste iniciado pelo mouse.</td><td><b>Confirmado.</b> O movimento e a soltura escutam a janela inteira, sem checar qual ponteiro começou (<span class="path">TimelineBoard.tsx:157–380</span>).</td><td>Alta pelo efeito</td><td>Exagerado. A consequência é séria (muda horário), mas exige mouse e dedo ao mesmo tempo. Média.</td></tr>
+          <tr><td class="n">3</td><td>Em 320–375 px, “Marcar todas como lidas” sai da tela em Notificações.</td><td><b>Confirmado.</b> Título grande e botão sem quebra numa linha que corta o excesso (<span class="path">NotificationsPage.tsx:80–88</span>). A captura mostra.</td><td>Alta em tela estreita</td><td>Razoável. Fácil de corrigir e de aceitar.</td></tr>
+          <tr><td class="n">4</td><td>No calendário, o botão de criar fica invisível no toque, e o horário não aparece com o foco do teclado.</td><td><b>Confirmado.</b> Os dois só aparecem no hover (<span class="path">CalendarDayCell.tsx:91</span>, <span class="path">ActionLineVariant.tsx:89</span>).</td><td>Média</td><td>Correto.</td></tr>
+          <tr><td class="n">5</td><td>A busca global se anuncia em inglês, “Command Palette”.</td><td><b>Confirmado.</b> É o nome padrão do componente, e a busca não o substitui (<span class="path">command.tsx:87</span>).</td><td>Média</td><td>Correto para o nome. Sobre o movimento do ⌘K, ver problema P4.</td></tr>
+          <tr><td class="n">6</td><td>A barra da IA inventa uma porcentagem e a anuncia ao leitor de tela.</td><td><b>Confirmado.</b> O valor vem só do tempo decorrido e redesenha o componente a cada quadro (<span class="path">UAIProgressBar.tsx:55–72</span>, <span class="path">:167</span>).</td><td>Média</td><td>Correto, e é o melhor achado de desempenho do relatório.</td></tr>
+          <tr><td class="n">7</td><td>No carrossel do Instagram, dois avanços rápidos podem não chegar à terceira imagem.</td><td><b>Plausível pelo código.</b> A posição é arredondada durante a rolagem suave, que também ignora a redução de movimento (<span class="path">InstagramPreview.tsx:104–122</span>). Não foi reproduzido.</td><td>Média</td><td>Correto, desde que se confirme na tela.</td></tr>
+          <tr><td class="n">8</td><td>Campo de e-mail com 14 px no celular; o toque longo em Arquivos cancela ao menor tremor do dedo.</td><td><b>Confirmado.</b> O campo usa 14 px; qualquer movimento cancela o toque longo, sem tolerância (<span class="path">login.tsx:91</span>, <span class="path">FileManagerDialog.tsx:201–213</span>).</td><td>Média</td><td>Correto. O toque longo merece subir: falha no uso normal.</td></tr>
+          <tr><td class="n">9</td><td>Em Minha Conta → Uso de IA, frases que orientam decisão estão em 12 px.</td><td><b>Confirmado</b> (<span class="path">profile.tsx:1252</span>, <span class="path">:1277</span>). Contraria a regra de texto de 20.11.</td><td>Média</td><td>Correto.</td></tr>
+        </tbody>
+      </table></div>
+      <p class="muted">Único link impreciso: o de “posicionamento com teclado aberto” em <span class="path">dialog.tsx#L90</span> cai na tabela de larguras; a lógica está logo acima.</p>
+    </div>
+  </section>
+
+  <!-- 03 Strengths -->
+  <section class="grid">
+    <div class="label rule"><div class="num">03</div><div class="kicker">Forças</div></div>
+    <div class="body rule">
+      <h2>O que o relatório faz bem</h2>
+      <div class="keep">
+        <div><b>Evidência rotulada</b><span class="muted">Cada linha diz se foi reproduzida, medida ou só lida. É raro e evita prometer mais do que se sabe.</span></div>
+        <div><b>Medidas, não impressões</b><span class="muted">“O texto termina em x=383 num contêiner de 320” é verificável. A captura de 320 px fecha a questão.</span></div>
+        <div><b>Achados de uso real</b><span class="muted">Editar pelo teclado, gesto com dois ponteiros, toque longo e porcentagem falsa são defeitos que a pessoa sente, não detalhes de gosto.</span></div>
+        <div><b>Aceite proposto</b><span class="muted">Quase todo achado traz como conferir a correção (“Enter na linha abre a gaveta; Enter no título edita”).</span></div>
+        <div><b>Onde abrir no app</b><span class="muted">Segue a regra do proprietário: cada item começa pelo caminho na tela, não pelo arquivo.</span></div>
+        <div><b>Respeito às decisões</b><span class="muted">Trata a barra do editor e o aviso do Planejamento como escolhas do proprietário, não como erro.</span></div>
+        <div><b>Limites declarados</b><span class="muted">Diz que não testou leitor de tela, Safari em aparelho nem produção, e que a frequência é estimada.</span></div>
+        <div><b>Sem mexer no app</b><span class="muted">Ficou no papel de estudo: só três arquivos novos de documentação.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Problems -->
+  <section class="grid">
+    <div class="label rule"><div class="num">04</div><div class="kicker">Problemas</div></div>
+    <div class="body rule">
+      <h2>Onde o relatório falha</h2>
+      <p class="muted">Ordenados pelo quanto atrapalham o uso do relatório.</p>
+    </div>
+  </section>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P1</div><div class="sev alta">Método</div></div>
+    <div class="body rule">
+      <h3>Escolhe <code>improve-animations</code> e não a aplica</h3>
+      <p>Essa skill tem um roteiro fixo: primeiro o levantamento (como o app anima, quais tokens de tempo e curva existem, com que frequência cada animação é vista), depois as oito categorias (propósito, curva e duração, origem, interrupção, desempenho, acessibilidade, coerência, oportunidades), uma tabela com severidade definida e, por fim, planos com valores exatos.</p>
+      <p>Nada disso aparece. Não há inventário do movimento nem menção aos tokens <code>duration-motion-*</code> e <code>ease-motion-*</code> do Prism. Seis dos nove achados são de teclado, layout, nome acessível ou tamanho de letra. São válidos, mas pertencem a outras lentes (<code>break-ui</code>, <code>mobile-native</code>, acessibilidade).</p>
+      <div class="decide"><b>Efeito para você</b>O relatório não permite dizer se o movimento do app foi avaliado. Ele só mostra que não houve problema de movimento entre os pontos testados.</div>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P2</div><div class="sev alta">Formato</div></div>
+    <div class="body rule">
+      <h3>Propostas sem antes e depois</h3>
+      <p><code>emil-design-eng</code> exige, em revisão de interface, uma tabela Antes / Depois / Por quê com valores concretos. O relatório entrega direções: “permitir que o comando ocupe uma segunda linha”, “dar indicação visível de criação no toque”, “comparar a abertura imediata pelo atalho”.</p>
+      <p>Para layout isso basta. Para os achados de movimento, não: sem curva, duração e propriedade definidas, quem for executar precisa refazer o julgamento que o relatório deveria ter feito.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P3</div><div class="sev media">Foco</div></div>
+    <div class="body rule">
+      <h3>A maior seção é um catálogo das 20 skills</h3>
+      <p>O roteador <code>ask-emil</code> pede para recomendar <i>uma</i> skill, dizer por quê e “não devolver o mapa inteiro”. O relatório faz o contrário: lista as 20, inclusive Swift e Expo, que ele mesmo diz não se aplicarem, e discute se o catálogo tem 19 ou 20 e qual skill se chama <code>prototype</code>.</p>
+      <p>No .md, essa tabela vem antes dos achados e tem quase dois terços do tamanho deles; no .html, é a primeira seção. Nada nela ajuda o proprietário a decidir algo.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P4</div><div class="sev media">Critério</div></div>
+    <div class="body rule">
+      <h3>Hesita onde a skill é categórica</h3>
+      <p>Para algo aberto muitas vezes por dia pelo teclado, a regra das skills não deixa margem: nenhuma animação. O relatório reconhece que o ⌘K anima, mas transforma isso em “comparar a abertura imediata com a atual” e põe o nome em inglês como problema principal.</p>
+      <p>O mesmo acontece no horário da linha de ação: o relatório registra a transição de 500 ms (<span class="path">ActionLineVariant.tsx:89</span>), mas não a confronta com o teto de 300 ms que as skills dão para interface. A evidência está lá; o julgamento, não.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P5</div><div class="sev media">Prioridade</div></div>
+    <div class="body rule">
+      <h3>Gravidade e chance misturadas</h3>
+      <p>“Alta pelo efeito”, “Alta em tela estreita” e “Alta” usam a mesma palavra para coisas diferentes. O gesto com dois ponteiros sobe para alta pela consequência, embora quase nunca aconteça; o toque longo que falha a qualquer tremor fica em média, embora aconteça sempre que alguém usa o celular.</p>
+      <p>Uma regra simples resolveria: <b>consequência × chance de acontecer × frequência de uso</b>, escrita no topo da tabela.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P6</div><div class="sev media">Reprodução</div></div>
+    <div class="body rule">
+      <h3>Os ensaios não podem ser repetidos</h3>
+      <p>Os achados “reproduzidos” vieram de sessão fictícia, respostas controladas e eventos sintetizados no Chromium. Nenhum roteiro, dado fictício ou script ficou no repositório: os únicos arquivos novos são o .md, o .html e a captura.</p>
+      <p>Além disso, o checkout tinha alterações locais nos próprios arquivos citados (<span class="path">ActionItem.tsx</span> e <span class="path">TimelineBoard.tsx</span>). O relatório avisa que elas existiam, mas não diz se influenciaram os ensaios. A de <span class="path">ActionItem.tsx</span> mexe justamente no foco da variante da Linha do tempo.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P7</div><div class="sev media">Entrega</div></div>
+    <div class="body rule">
+      <h3>Duas versões que não dizem a mesma coisa</h3>
+      <p>O .md tem os links para o código; o .html tem <b>zero</b> links para o código, só âncoras internas. O .html também resume os achados com outra ênfase (o item da busca vira “nome em inglês”) e omite parte das propostas de aceite.</p>
+      <p>Não fica claro qual das duas é a oficial. Quem abrir só o .html, que é o mais agradável de ler, perde a evidência.</p>
+    </div>
+  </article>
+
+  <article class="finding grid">
+    <div class="label rule"><div class="id">P8</div><div class="sev baixa">Leitura</div></div>
+    <div class="body rule">
+      <h3>Letra pequena e termos técnicos</h3>
+      <p>No .html, as descrições das skills estão em 14 px, as evidências em 13 px e os rótulos em 11–12 px numa fonte de máquina de escrever. A regra de 20.11 do proprietário pede 16 px para texto que se lê para decidir, e ela nasceu justamente porque ele não conseguia ler o app.</p>
+      <p>Também sobra jargão para quem não decora código: “tratamento da linha”, “eventos sintetizados”, “ponteiro”, “Chromium”, “x=383”. Os títulos usam espaçamento negativo forte entre letras, que o proprietário retirou de todos os títulos do app em 21.11.</p>
+      <p class="muted">Sobre a paleta: a base #fafafa / #0e0e0e está lá, mas o .html acrescenta vermelho, marrom, cinzas e um modo escuro azulado. O vermelho combina com o estilo suíço; se o pedido foi usar só as duas cores, ele foge do pedido.</p>
+    </div>
+  </article>
+
+  <!-- 05 Use -->
+  <section class="grid">
+    <div class="label rule"><div class="num">05</div><div class="kicker">Aproveitar</div></div>
+    <div class="body rule">
+      <h2>O que vale levar adiante</h2>
+      <ol class="order">
+        <li><span><b>Editar o título pelo teclado (achado 1).</b> Defeito real, causa clara no código e aceite simples. É a melhor primeira correção do relatório, como ele mesmo diz.</span></li>
+        <li><span><b>Toque longo em Arquivos (achado 8).</b> Dar tolerância de alguns pixels antes de cancelar. Falha no uso comum do celular.</span></li>
+        <li><span><b>Progresso da IA (achado 6).</b> Parar de anunciar porcentagem inventada e de redesenhar a cada quadro.</span></li>
+        <li><span><b>Notificações em 320 px (achado 3).</b> Ajuste pequeno, com aceite objetivo pela captura.</span></li>
+        <li><span><b>Os demais (2, 4, 5, 7, 9)</b> estão corretos e podem virar tickets de menor urgência. O 7 precisa de confirmação na tela antes.</span></li>
+      </ol>
+      <p style="margin-top:20px">Para tratar o relatório como avaliação de movimento no padrão Emil Kowalski, faltaria a parte que ele não fez: o levantamento e as oito categorias de <code>improve-animations</code>, com valores exatos.</p>
+    </div>
+  </section>
+
+  <!-- 06 Limits -->
+  <section class="grid">
+    <div class="label rule"><div class="num">06</div><div class="kicker">Limites</div></div>
+    <div class="body rule">
+      <h2>Limites desta avaliação</h2>
+      <ul class="plain">
+        <li>Conferi cada afirmação lendo o código em <code>main</code>. Não repeti os ensaios no navegador nem em aparelho.</li>
+        <li>Não sei qual foi o pedido exato feito ao Astra. Julguei o relatório pelas skills que ele mesmo cita e pelas regras da UZZINA.</li>
+        <li>Por pedido do proprietário, esta avaliação não compara o relatório com nenhum outro.</li>
+        <li>Nada foi alterado no app. Este arquivo é o único criado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer><span>UZZINA</span><span>Avaliação do relatório do Astra</span><span>Skills emilkowalski/skills</span><span>28.11.2026</span></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,1977 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafafa" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0e0e" />
+    <title>UZZINA — Avaliação Completa emilkowalski/skills (3ª Opinião)</title>
+    <style>
+      :root {
+        --bg: #fafafa;
+        --fg: #0e0e0e;
+        --rule: rgba(14, 14, 14, 0.16);
+        --rule-strong: #0e0e0e;
+        --muted: rgba(14, 14, 14, 0.62);
+        --subtle: rgba(14, 14, 14, 0.045);
+        --code-bg: rgba(14, 14, 14, 0.06);
+        --font-sans: "Helvetica Neue", Helvetica, "Inter", ui-sans-serif, system-ui, -apple-system, Arial, sans-serif;
+        --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+      }
+
+      [data-polarity="inverted"] {
+        --bg: #0e0e0e;
+        --fg: #fafafa;
+        --rule: rgba(250, 250, 250, 0.18);
+        --rule-strong: #fafafa;
+        --muted: rgba(250, 250, 250, 0.64);
+        --subtle: rgba(250, 250, 250, 0.055);
+        --code-bg: rgba(250, 250, 250, 0.09);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.48;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        -webkit-tap-highlight-color: transparent;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+
+      /* Swiss utility bar */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--bg);
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .topbar-inner {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px;
+        min-height: 44px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 20px;
+      }
+
+      .brand-mark {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .nav-rail {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        gap: 14px;
+        scrollbar-width: none;
+        padding: 10px 0;
+      }
+      .nav-rail::-webkit-scrollbar {
+        display: none;
+      }
+
+      .nav-rail a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .nav-rail a:hover {
+          color: var(--fg);
+          text-decoration: underline;
+          text-underline-offset: 4px;
+        }
+      }
+
+      .polarity-btn {
+        appearance: none;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        cursor: pointer;
+        white-space: nowrap;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .polarity-btn:focus-visible,
+      .filter-btn:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--fg);
+        outline-offset: 2px;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .polarity-btn:hover {
+          background: var(--fg);
+          color: var(--bg);
+        }
+      }
+
+      /* Container & 12-column Swiss Grid */
+      .page {
+        max-width: 1440px;
+        margin: 0 auto;
+        padding: 0 24px 96px;
+      }
+
+      .grid-12 {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: 24px;
+      }
+
+      /* Hero / Masthead */
+      .masthead {
+        padding: 40px 0 36px;
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kicker-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px 24px;
+        padding-bottom: 20px;
+        margin-bottom: 28px;
+        border-bottom: 1px solid var(--rule);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .masthead-title {
+        grid-column: 1 / 10;
+        margin: 0;
+        font-size: clamp(2.8rem, 6.2vw, 6rem);
+        font-weight: 700;
+        line-height: 0.93;
+        letter-spacing: -0.042em;
+        text-transform: uppercase;
+      }
+
+      .masthead-verdict {
+        grid-column: 10 / 13;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        border-left: 2px solid var(--rule-strong);
+        padding-left: 20px;
+      }
+
+      .verdict-box {
+        background: var(--fg);
+        color: var(--bg);
+        padding: 16px 18px;
+      }
+
+      .verdict-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.72;
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .verdict-value {
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        text-transform: uppercase;
+      }
+
+      .verdict-note {
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.4;
+        opacity: 0.85;
+      }
+
+      .masthead-lead {
+        grid-column: 1 / 10;
+        margin: 28px 0 0;
+        max-width: 78ch;
+        font-size: 17px;
+        line-height: 1.45;
+        letter-spacing: -0.01em;
+      }
+
+      /* KPI strip */
+      .kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        border-bottom: 2px solid var(--rule-strong);
+      }
+
+      .kpi-cell {
+        padding: 20px 18px 20px 0;
+        border-right: 1px solid var(--rule);
+      }
+
+      .kpi-cell:not(:first-child) {
+        padding-left: 18px;
+      }
+
+      .kpi-cell:last-child {
+        border-right: none;
+        padding-right: 0;
+      }
+
+      .kpi-num {
+        font-size: clamp(2rem, 3.2vw, 3rem);
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+        display: block;
+      }
+
+      .kpi-label {
+        margin-top: 8px;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: block;
+      }
+
+      /* Section architecture: 3 cols Swiss index rail + 9 cols content */
+      .section {
+        padding: 56px 0 48px;
+        border-bottom: 1px solid var(--rule-strong);
+        scroll-margin-top: 56px;
+      }
+
+      .section-rail {
+        grid-column: 1 / 4;
+        padding-right: 16px;
+      }
+
+      .section-index {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+        display: inline-block;
+        padding: 3px 7px;
+        background: var(--fg);
+        color: var(--bg);
+        margin-bottom: 14px;
+      }
+
+      .section-title {
+        margin: 0 0 12px;
+        font-size: clamp(1.5rem, 2.2vw, 2.05rem);
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+
+      .section-skill {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        margin: 0 0 16px;
+        line-height: 1.5;
+      }
+
+      .section-summary {
+        margin: 0;
+        font-size: 13.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      .section-body {
+        grid-column: 4 / 13;
+        min-width: 0;
+      }
+
+      h3 {
+        margin: 28px 0 12px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--rule-strong);
+        padding-bottom: 6px;
+      }
+
+      .section-body > h3:first-child {
+        margin-top: 0;
+      }
+
+      p {
+        margin: 0 0 14px;
+      }
+
+      /* Swiss Tables */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        margin: 12px 0 24px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      thead th {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 10px 12px 10px 0;
+        border-top: 2px solid var(--rule-strong);
+        border-bottom: 2px solid var(--rule-strong);
+        vertical-align: bottom;
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 12px 12px 12px 0;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+
+      tbody tr:last-child td {
+        border-bottom: 1px solid var(--rule-strong);
+      }
+
+      .col-num {
+        width: 34px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Typography utilities */
+      code {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        background: var(--code-bg);
+        padding: 1px 5px;
+        word-break: break-word;
+      }
+
+      .file-ref {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        font-weight: 600;
+        display: block;
+        margin-bottom: 3px;
+        word-break: break-word;
+      }
+
+      .sub-note {
+        font-size: 12px;
+        color: var(--muted);
+        display: block;
+        margin-top: 3px;
+      }
+
+      /* Badges strictly monochrome */
+      .tag {
+        display: inline-block;
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        line-height: 1.3;
+        white-space: nowrap;
+        border: 1px solid var(--rule-strong);
+      }
+
+      .tag-solid {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .tag-outline {
+        background: transparent;
+        color: var(--fg);
+      }
+
+      .tag-muted {
+        border-color: var(--rule);
+        color: var(--muted);
+      }
+
+      /* Modular cards & strips */
+      .grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin: 14px 0 24px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 14px 0 24px;
+      }
+
+      .grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 14px 0 24px;
+      }
+
+      .box {
+        border: 1px solid var(--rule-strong);
+        padding: 16px 18px;
+        min-width: 0;
+      }
+
+      .box-subtle {
+        border: 1px solid var(--rule);
+        background: var(--subtle);
+        padding: 16px 18px;
+        min-width: 0;
+      }
+
+      .box-inverted {
+        background: var(--fg);
+        color: var(--bg);
+        padding: 18px 20px;
+        min-width: 0;
+      }
+
+      .box-title {
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin: 0 0 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+      }
+
+      .box ul,
+      .clean-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .clean-list li {
+        padding: 9px 0;
+        border-bottom: 1px solid var(--rule);
+        font-size: 13px;
+      }
+
+      .clean-list li:first-child {
+        padding-top: 0;
+      }
+
+      .clean-list li:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+      }
+
+      /* Filter bar for Section 03 */
+      .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin: 12px 0 14px;
+      }
+
+      .filter-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-right: 4px;
+      }
+
+      .filter-btn {
+        appearance: none;
+        border: 1px solid var(--rule-strong);
+        background: transparent;
+        color: var(--fg);
+        font-family: var(--font-mono);
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .filter-btn[aria-pressed="true"] {
+        background: var(--fg);
+        color: var(--bg);
+      }
+
+      .filter-count {
+        margin-left: auto;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Sequence strip */
+      .sequence-strip {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        border-top: 2px solid var(--rule-strong);
+        border-bottom: 2px solid var(--rule-strong);
+        margin: 14px 0 24px;
+      }
+
+      .seq-step {
+        padding: 14px 12px;
+        border-right: 1px solid var(--rule);
+      }
+
+      .seq-step:last-child {
+        border-right: none;
+      }
+
+      .seq-num {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+        display: block;
+        margin-bottom: 6px;
+      }
+
+      .seq-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        display: block;
+        margin-bottom: 4px;
+      }
+
+      .seq-desc {
+        font-size: 11.5px;
+        color: var(--muted);
+        line-height: 1.4;
+        display: block;
+      }
+
+      /* Code block */
+      pre {
+        margin: 10px 0 18px;
+        padding: 14px 16px;
+        border: 1px solid var(--rule-strong);
+        background: var(--subtle);
+        overflow-x: auto;
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        line-height: 1.55;
+      }
+
+      pre code {
+        background: none;
+        padding: 0;
+      }
+
+      /* Footer */
+      .colophon {
+        padding: 36px 0 16px;
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: 24px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .colophon-left {
+        grid-column: 1 / 7;
+      }
+
+      .colophon-right {
+        grid-column: 7 / 13;
+        text-align: right;
+      }
+
+      .hidden-row {
+        display: none;
+      }
+
+      @media (max-width: 1080px) {
+        .masthead-title,
+        .masthead-lead,
+        .masthead-verdict,
+        .section-rail,
+        .section-body,
+        .colophon-left,
+        .colophon-right {
+          grid-column: 1 / -1;
+        }
+        .masthead-verdict {
+          border-left: none;
+          border-top: 2px solid var(--rule-strong);
+          padding-left: 0;
+          padding-top: 20px;
+          margin-top: 24px;
+        }
+        .section-rail {
+          padding-right: 0;
+          margin-bottom: 24px;
+        }
+        .kpi-strip {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+        .kpi-cell {
+          border-bottom: 1px solid var(--rule);
+          padding: 16px 12px;
+        }
+        .sequence-strip {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .seq-step {
+          border-bottom: 1px solid var(--rule);
+        }
+        .grid-3,
+        .grid-4 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .colophon-right {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .page {
+          padding: 0 16px 72px;
+        }
+        .topbar-inner {
+          padding: 0 16px;
+        }
+        .kpi-strip,
+        .grid-2,
+        .grid-3,
+        .grid-4,
+        .sequence-strip {
+          grid-template-columns: 1fr;
+        }
+        .kpi-cell {
+          border-right: none;
+          padding-left: 0;
+          padding-right: 0;
+        }
+      }
+
+      @media print {
+        .topbar,
+        .filter-bar {
+          display: none;
+        }
+        .page {
+          max-width: none;
+          padding: 0;
+        }
+        .section {
+          break-inside: avoid-page;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-mark">UZZINA / EMIL SKILLS / 03</div>
+        <nav class="nav-rail" aria-label="Índice do relatório">
+          <a href="#s01">01 Recon</a>
+          <a href="#s02">02 Subtração</a>
+          <a href="#s03">03 Auditoria</a>
+          <a href="#s04">04 Performance</a>
+          <a href="#s05">05 Mobile-Native</a>
+          <a href="#s06">06 Sonner</a>
+          <a href="#s07">07 Gestos &amp; Apple</a>
+          <a href="#s08">08 Coreografia</a>
+          <a href="#s09">09 Oportunidades</a>
+          <a href="#s10">10 Break-UI</a>
+          <a href="#s11">11 Stack &amp; Acertos</a>
+          <a href="#s12">12 Plano &amp; Hardware</a>
+        </nav>
+        <button class="polarity-btn" id="polarityToggle" type="button" aria-pressed="false">
+          Inverter #0E0E0E
+        </button>
+      </div>
+    </header>
+
+    <main class="page">
+      <!-- MASTHEAD -->
+      <section class="masthead">
+        <div class="kicker-row">
+          <span>AUDITORIA INDEPENDENTE · 3ª OPINIÃO (ZERO LEITURA DE RELATÓRIOS ANTERIORES)</span>
+          <span>COMMIT 0c50b5dd · 28.11.2026</span>
+          <span>ESCOPO: APP WEB + PRISM + ROTAS + INDEX.HTML</span>
+        </div>
+
+        <div class="grid-12">
+          <h1 class="masthead-title">UZZINA × EMIL KOWALSKI SKILLS</h1>
+
+          <aside class="masthead-verdict" aria-label="Veredito geral">
+            <div class="verdict-box">
+              <span class="verdict-label">VEREDITO · REVIEW-ANIMATIONS</span>
+              <div class="verdict-value">BLOCK</div>
+              <p class="verdict-note">
+                Bloqueio objetivo por 6 gatilhos imediatos: <code>⌘K</code> animado,
+                <code>--ease-motion-exit</code> em <code>ease-in</code>, <code>animate-pop</code>
+                (<code>scale(0.3)</code> 500ms) em listas de alta frequência,
+                <code>rAF + setState + width</code> em <code>UAIProgressBar</code>,
+                <code>transition-all</code> sistêmico e inputs de 14px dando zoom no iOS.
+              </p>
+            </div>
+          </aside>
+
+          <p class="masthead-lead">
+            Avaliação integral do aplicativo UZZINA contra todo o repertório aplicável de
+            <strong>emilkowalski/skills</strong> (12 skills web analisadas; <code>animate-expo</code>
+            e <code>write-swift</code> excluídas por serem nativas iOS/Expo). Todo achado abaixo foi
+            confirmado diretamente em código-fonte com <code>arquivo:linha</code> e valores exatos.
+            Nenhuma linha do aplicativo foi modificada.
+          </p>
+        </div>
+      </section>
+
+      <!-- KPI STRIP -->
+      <section class="kpi-strip" aria-label="Indicadores da auditoria">
+        <div class="kpi-cell">
+          <span class="kpi-num">12</span>
+          <span class="kpi-label">Skills Web Aplicadas</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">19</span>
+          <span class="kpi-label">Achados de Movimento &amp; UI</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">09</span>
+          <span class="kpi-label">Severidade HIGH / Bloqueio</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">9/11</span>
+          <span class="kpi-label">Falhas Mobile-Native</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">08</span>
+          <span class="kpi-label">Quebras Break-UI Estáticas</span>
+        </div>
+        <div class="kpi-cell">
+          <span class="kpi-num">05</span>
+          <span class="kpi-label">Oportunidades Aprovadas</span>
+        </div>
+      </section>
+
+      <!-- 01. POR ONDE COMEÇAR + RECON -->
+      <section class="section" id="s01">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">01 / 12</span>
+            <h2 class="section-title">Por Onde Começar &amp; Reconhecimento</h2>
+            <p class="section-skill">
+              Skills: improve-animations (Phase 1) · remove-animations · emil-design-eng
+            </p>
+            <p class="section-summary">
+              As skills determinam uma ordem estrita: primeiro mapear stack, tokens, personalidade e
+              frequência (Recon); depois subtrair o excesso; só então consertar curvas, performance,
+              plataforma mobile e por último adicionar o que falta.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Sequência prescrita pelas skills</h3>
+            <div class="sequence-strip">
+              <div class="seq-step">
+                <span class="seq-num">FASE 01</span>
+                <span class="seq-name">Reconhecimento</span>
+                <span class="seq-desc">Mapear stack, tokens de curva/duração, personalidade do app e mapa de frequência.</span>
+              </div>
+              <div class="seq-step">
+                <span class="seq-num">FASE 02</span>
+                <span class="seq-name">Subtração</span>
+                <span class="seq-desc"><code>remove-animations</code>: julgar tudo o que já existe. Deletar antes de retunar.</span>
+              </div>
+              <div class="seq-step">
+                <span class="seq-num">FASE 03</span>
+                <span class="seq-name">Auditoria &amp; GPU</span>
+                <span class="seq-desc"><code>improve-animations</code> + <code>animation-performance</code> nas 8 categorias e 8ms/frame.</span>
+              </div>
+              <div class="seq-step">
+                <span class="seq-num">FASE 04</span>
+                <span class="seq-name">Plataforma &amp; Craft</span>
+                <span class="seq-desc"><code>mobile-native</code>, <code>ask-sonner</code>, <code>gestures</code>, <code>apple-design</code> e <code>break-ui</code>.</span>
+              </div>
+              <div class="seq-step">
+                <span class="seq-num">FASE 05</span>
+                <span class="seq-name">Oportunidades</span>
+                <span class="seq-desc"><code>find-animation-opportunities</code>: só adicionar o que sobrevive ao portão de 4 perguntas.</span>
+              </div>
+            </div>
+
+            <h3>Perfil técnico levantado (Recon)</h3>
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title">
+                  <span>Stack &amp; Motores de Movimento</span>
+                  <span class="tag tag-outline">SEM MOTION.DEV</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Framework:</strong> React 19.2.7 + TanStack Router SPA + TanStack Query 5 + Vite 8.</li>
+                  <li><strong>Primitivos &amp; Estilo:</strong> React Aria Components 1.19 + Tailwind CSS 4.3 + CVA + OKLCH palettes.</li>
+                  <li><strong>Bibliotecas interativas:</strong> Sonner 2.0.7 (toasts), <code>@dnd-kit</code> (drag/sort), Tiptap 3 (editor).</li>
+                  <li><strong>Motor de movimento:</strong> 100% CSS (<code>@keyframes</code> + transitions) + 2 loops manuais em <code>requestAnimationFrame</code> (<code>UAIProgressBar</code>, <code>TimelineBoard</code>).</li>
+                  <li><strong>Personalidade do produto:</strong> Ferramenta operacional diária de agência (alta densidade, uso contínuo). Exige movimento <strong>seco, curto, contido e previsível</strong> — jamais elástico ou ornamental.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title">
+                  <span>Tokens Atuais vs. Tokens-Alvo Emil</span>
+                  <span class="tag tag-solid">DESVIO NO EXIT</span>
+                </div>
+                <ul class="clean-list">
+                  <li><strong>Atual (<code>app/tailwind.css:432-436</code>):</strong><br />
+                    <code>--transition-duration-motion-fast: 150ms</code><br />
+                    <code>--transition-duration-motion-base: 200ms</code><br />
+                    <code>--transition-duration-motion-slow: 300ms</code><br />
+                    <code>--ease-motion-standard: cubic-bezier(0.2, 0, 0, 1)</code> (ok, forte ease-out)<br />
+                    <code>--ease-motion-exit: cubic-bezier(0.4, 0, 1, 1)</code> <strong>(ERRADO: é ease-in puro)</strong>
+                  </li>
+                  <li><strong>Alvo (<code>AUDIT.md</code>):</strong><br />
+                    <code>--ease-out: cubic-bezier(0.23, 1, 0.32, 1)</code> (entrada E saída)<br />
+                    <code>--ease-in-out: cubic-bezier(0.77, 0, 0.175, 1)</code> (movimento em tela)<br />
+                    <code>--ease-drawer: cubic-bezier(0.32, 0.72, 0, 1)</code> (gavetas/sheets)
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>Mapa de frequência das superfícies</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Faixa de Frequência</th>
+                    <th>Regra Emil</th>
+                    <th>Superfícies no UZZINA</th>
+                    <th>Estado Atual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>100+ vezes/dia</strong><span class="sub-note">Teclado e núcleo</span></td>
+                    <td><span class="tag tag-solid">ZERO ANIMAÇÃO</span></td>
+                    <td>Busca global (<code>⌘K</code>), troca de abas (<code>PrismTabs</code>), hover/seleção em <code>ActionItem</code>, ícones <code>UPhaseIcon</code> nas listas, navegação de rotas internas.</td>
+                    <td><strong>Violações críticas:</strong> <code>⌘K</code> anima 200/150ms; <code>UPhaseIcon</code> roda <code>animate-pop</code> 500ms; <code>ActionItem</code> faz hover de 500ms.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Dezenas de vezes/dia</strong><span class="sub-note">Interações repetidas</span></td>
+                    <td><span class="tag tag-outline">REDUZIR / ≤150MS</span></td>
+                    <td><code>PrismButton</code>, <code>PrismToggle</code>, menus/selects/comboboxes, <code>PrismTooltip</code>, <code>HomePartnersView</code>, <code>CalendarDayCell</code>.</td>
+                    <td><strong>Parcialmente lento:</strong> <code>scale-80</code> de 500ms em parceiros, <code>duration-500</code> em cards/linhas, <code>transition-all</code> em botões e checks.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ocasional</strong><span class="sub-note">Fluxos focados</span></td>
+                    <td><span class="tag tag-outline">PADRÃO 200–400MS</span></td>
+                    <td><code>ActionDrawerPanel</code>, <code>PrismDialog</code>, <code>PrismSheet</code>, <code>PrismToaster</code> (Sonner), <code>PrismAccordion</code>, <code>BulkDateTimeDialog</code>.</td>
+                    <td><strong>Inconsistente:</strong> gaveta principal (<code>ActionDrawerPanel</code>) teleporta sem transição; <code>BulkDateTimeDialog</code> corta saída no unmount.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Raro / Primeira vez</strong><span class="sub-note">Orçamento de deleite</span></td>
+                    <td><span class="tag tag-muted">DELEITE PERMITIDO</span></td>
+                    <td>Sucesso de <code>forgot-password</code>, <code>CelebrationDialog</code>, tela inicial <code>/</code>, onboarding/empty states.</td>
+                    <td><code>forgot-password</code> exagera com <code>scale(0.3)</code> no bloco inteiro; tela <code>/</code> tem <code>duration-500</code> órfão nas setas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. SUBTRAÇÃO PRIMEIRO (remove-animations) -->
+      <section class="section" id="s02">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">02 / 12</span>
+            <h2 class="section-title">Subtração: O Que Deletar ou Reduzir</h2>
+            <p class="section-skill">Skill: remove-animations</p>
+            <p class="section-summary">
+              Ônus da prova invertido: nenhuma animação fica só porque já existe. Tudo o que atrasa
+              uso diário, distrai leitura ou anima propriedades sem propósito sai primeiro.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Parte 1 — Julgamento das animações existentes (Remover / Reduzir)</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Localização</th>
+                    <th>Hoje</th>
+                    <th>Veredito</th>
+                    <th>Ramo do Portão &amp; Riscos de Remoção</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num">01</td>
+                    <td><span class="file-ref">app/components/prism/command.tsx:108</span><span class="sub-note">via dialog.tsx:49,126</span></td>
+                    <td><code>PrismCommandDialog</code> herda <code>animate-overlay-pop-in</code> (200ms) + <code>pop-out</code> (150ms) + fade do overlay ao abrir <code>⌘K</code>.</td>
+                    <td><span class="tag tag-solid">DELETAR</span></td>
+                    <td><strong>Acionado por teclado (100+/dia).</strong> Padrão Raycast: 0ms. <em>Risco:</em> verificar foco do <code>SearchField</code> sem esperar saída (já usa <code>autoFocus</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">02</td>
+                    <td><span class="file-ref">app/components/uzzina/UPhaseIcon.tsx:44,57</span><span class="sub-note">tailwind.css:1273-1286</span></td>
+                    <td><code>animate-pop</code> (<code>scale(0.3)</code> → <code>1</code>, 500ms elástico) em todo ponto colorido de fase e todo check de ação concluída.</td>
+                    <td><span class="tag tag-solid">DELETAR</span></td>
+                    <td><strong>100+/dia em listas + sem propósito.</strong> Dispara em cada montagem/re-render de listas e busca. <em>Risco:</em> nenhum (não usa estado inicial oculto).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">03</td>
+                    <td><span class="file-ref">app/components/features/ActionItem.tsx:153-155</span></td>
+                    <td><code>transition-[color,background-color,border-color,box-shadow,padding] duration-500</code> em cada card de ação.</td>
+                    <td><span class="tag tag-outline">REDUZIR</span></td>
+                    <td><strong>100+/dia hover + acima do orçamento (500ms) + layout.</strong> Reduzir para <code>transition-colors duration-150</code>; remover <code>padding</code> e <code>box-shadow</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">04</td>
+                    <td><span class="file-ref">app/components/features/ActionVariants/ActionLineVariant.tsx:63,89</span></td>
+                    <td>Metadados e data deslizam (<code>-translate-x-3</code> + opacidade) em <strong>500ms</strong> no hover de cada linha.</td>
+                    <td><span class="tag tag-outline">REDUZIR</span></td>
+                    <td><strong>100+/dia hover + >300ms.</strong> Reduzir para opacidade simples ≤150ms (ou exibir data inline sem depender de hover no touch).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">05</td>
+                    <td><span class="file-ref">app/components/features/home/HomePartnersView.tsx:59</span></td>
+                    <td><code>transition duration-500 group-hover/partner:scale-80</code> encolhendo a sigla do parceiro em 20%.</td>
+                    <td><span class="tag tag-solid">DELETAR ESCALA</span></td>
+                    <td><strong>Dezenas/dia hover com transform de 500ms.</strong> Reduzir para variação discreta de opacidade/cor em 150ms com gating de ponteiro fino.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">06</td>
+                    <td><span class="file-ref">app/components/features/ActionContainer.tsx:121</span></td>
+                    <td><code>relative transition-all duration-300</code> aplicado ao wrapper inteiro da lista rolável de ações.</td>
+                    <td><span class="tag tag-solid">DELETAR</span></td>
+                    <td><strong>Sem propósito + <code>transition-all</code>.</strong> Contêiner de rolagem não deve animar mudanças de geometria. <em>Risco:</em> nenhum.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">07</td>
+                    <td><span class="file-ref">app/components/uzzina/UAdminItemCard.tsx:30</span><span class="sub-note">Content.tsx:77 · profile.tsx:150</span></td>
+                    <td><code>duration-500</code> em hover de cards admin, thumbnails <code>Content</code> e swatches de cor no perfil.</td>
+                    <td><span class="tag tag-outline">REDUZIR</span></td>
+                    <td><strong>Dezenas/dia hover >300ms.</strong> Reduzir para <code>150ms</code> (cores/opacidade apenas, sem <code>box-shadow</code> animado).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">08</td>
+                    <td><span class="file-ref">app/tailwind.css:1177-1192</span><span class="sub-note">index.tsx:58-59</span></td>
+                    <td><code>@utility animate-spin-gradient</code>, <code>@property --gradient-angle</code> e <code>@keyframes spin-gradient</code> sem nenhum uso em <code>app/</code>; <code>duration-500</code> sem <code>transition-*</code> em <code>index.tsx</code>.</td>
+                    <td><span class="tag tag-solid">DELETAR ÓRFÃOS</span></td>
+                    <td><strong>Limpeza (Cleanup).</strong> Zero referências no código; remover para enxugar o CSS global e eliminar dead utilities.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Parte 2 — Animações mantidas (Kept)</h3>
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title"><span>Mantidas como válidas</span><span class="tag tag-outline">APROVADAS NO PORTÃO</span></div>
+                <ul class="clean-list">
+                  <li><strong><code>PrismPopover</code> / <code>PrismMenu</code> / <code>PrismSelect</code> / <code>PrismCombobox</code>:</strong> consistência espacial a partir do gatilho (<code>origin-(--trigger-anchor-point)</code>). Frequência ocasional. <em>(Exige trocar curva de saída de <code>ease-in</code> para <code>ease-out</code>.)</em></li>
+                  <li><strong><code>PrismDialog</code> (exceto Command):</strong> evita salto visual ao focar tarefa modal. Frequência ocasional. <em>(Exige suavizar reduced-motion para fade.)</em></li>
+                  <li><strong><code>PrismToaster</code> (Sonner):</strong> entrada/saída pela mesma borda, 400ms <code>ease</code> nativo. Evita teletransporte de feedback assíncrono.</li>
+                  <li><strong><code>FileUploadQueue.tsx:129</code>:</strong> <code>animate-file-import-progress</code> usa <code>scaleX</code> na GPU com fallback <code>motion-reduce:w-1/3</code>. Indica progresso contínuo sem travar thread principal.</li>
+                  <li><strong><code>BulkDateTimeDialog.tsx:104,147</code>:</strong> expansão por <code>grid-rows-[0fr]→[1fr]</code> + opacidade. Bom padrão de indicação de estado <em>(corrigir apenas <code>ease-motion-exit</code> e o early return).</em></li>
+                </ul>
+              </div>
+              <div class="box-subtle">
+                <div class="box-title"><span>Diagnóstico de excesso</span><span class="tag tag-muted">VEREDITO SUBTRAÇÃO</span></div>
+                <p style="font-size:13px; margin-bottom:10px;">
+                  O UZZINA não é um app "espetaculoso" cheio de parallax — ele é relativamente sóbrio. O
+                  problema é um <strong>arrasto silencioso</strong>: dezenas de elementos de alta
+                  frequência usam <code>duration-500</code>, <code>transition-all</code> e um
+                  <code>animate-pop</code> elástico de 500ms herdado em pontos de fase.
+                </p>
+                <p style="font-size:13px; margin:0;">
+                  Só aplicando as 8 subtrações acima, a percepção de velocidade diária no Hoje, no
+                  Calendário e na Busca Global dá um salto imediato sem escrever nenhuma animação nova.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. AUDITORIA COMPLETA (improve-animations + review-animations) -->
+      <section class="section" id="s03">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">03 / 12</span>
+            <h2 class="section-title">Auditoria Completa: Antes / Depois</h2>
+            <p class="section-skill">
+              Skills: improve-animations (8 categorias) · review-animations (10 padrões) · emil-design-eng
+            </p>
+            <p class="section-summary">
+              Todos os 19 achados confirmados no código, no formato exigido de tabela Before / After /
+              Why, com curvas exatas e filtros instantâneos por severidade.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="filter-bar" role="group" aria-label="Filtrar achados por severidade">
+              <span class="filter-label">Severidade:</span>
+              <button class="filter-btn" data-filter="all" aria-pressed="true" type="button">Todos (19)</button>
+              <button class="filter-btn" data-filter="HIGH" aria-pressed="false" type="button">HIGH (09)</button>
+              <button class="filter-btn" data-filter="MEDIUM" aria-pressed="false" type="button">MEDIUM (07)</button>
+              <button class="filter-btn" data-filter="LOW" aria-pressed="false" type="button">LOW (03)</button>
+              <span class="filter-count" id="filterCount">Exibindo 19 de 19</span>
+            </div>
+
+            <div class="table-wrap">
+              <table id="auditTable">
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Sev.</th>
+                    <th>Categoria &amp; Local</th>
+                    <th>Before (Atual)</th>
+                    <th>After (Alvo Exato)</th>
+                    <th>Why (Por quê)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">01</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Propósito / Frequência</strong><span class="file-ref">prism/command.tsx:108</span><span class="sub-note">prism/dialog.tsx:49,126</span></td>
+                    <td><code>PrismCommandDialog</code> anima abertura (200ms pop-in) e saída (150ms pop-out) via <code>PrismDialog</code>.</td>
+                    <td>Adicionar prop <code>instant</code> em <code>PrismDialog</code> (<code>animate-none</code> no overlay e modal) e ativar em <code>PrismCommandDialog</code>.</td>
+                    <td>Paleta de comandos (<code>⌘K</code>) é acionada por teclado 100+/dia. Qualquer animação lê como latência (padrão Raycast).</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">02</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Easing &amp; Tokens</strong><span class="file-ref">app/tailwind.css:436,1260,1270</span></td>
+                    <td><code>--ease-motion-exit: cubic-bezier(0.4, 0, 1, 1)</code> (<code>ease-in</code> puro em todas as saídas de overlay e collapse).</td>
+                    <td><code>--ease-motion-exit: cubic-bezier(0.23, 1, 0.32, 1)</code> (<code>ease-out</code> forte; ou unificar com <code>--ease-out</code> em 150ms).</td>
+                    <td><code>ease-in</code> atrasa o início do movimento no instante em que o usuário observa; faz menus e diálogos parecerem travados ao fechar.</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">03</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Performance (rAF+State)</strong><span class="file-ref">uzzina/UAIProgressBar.tsx:51-73,182</span></td>
+                    <td>Loop <code>requestAnimationFrame</code> chamando <code>setProgress()</code> a 60–120fps + <code>style={{ width: `${progress}%` }}</code>.</td>
+                    <td>Atualizar <code>ref.current.style.transform = `scaleX(${ratio})`</code> com <code>origin-left</code> fora do React state (ou animação CSS).</td>
+                    <td>Re-render React a cada 8–16ms + Layout/Paint de <code>width</code> estoura o orçamento de quadro em laptops médios e celulares.</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">04</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Fisicalidade &amp; Frequência</strong><span class="file-ref">uzzina/UPhaseIcon.tsx:44,57</span><span class="sub-note">tailwind.css:1273-1286</span></td>
+                    <td><code>animate-pop</code>: <code>scale(0.3)</code> → <code>1</code>, <code>500ms cubic-bezier(0.34, 1.56, 0.64, 1)</code> em pontos e checks de toda lista.</td>
+                    <td>Remover <code>animate-pop</code> das listas; usar estado estático (ou apenas em mudança explícita do usuário: <code>scale(0.92)→1</code>, 180ms <code>--ease-out</code>).</td>
+                    <td>Nada no mundo real nasce de <code>scale(0.3)</code>; 500ms com overshoot em lista 100+/dia quebra sobriedade e polui a tela.</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">05</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Performance &amp; Frequência</strong><span class="file-ref">features/ActionItem.tsx:153-155</span></td>
+                    <td><code>transition-[color,background-color,border-color,box-shadow,padding] duration-500</code> em todos os cards de ação.</td>
+                    <td><code>transition-[color,background-color,border-color] duration-150 ease</code> (sem <code>padding</code> nem <code>box-shadow</code>).</td>
+                    <td><code>500ms</code> excede o teto de 300ms (e 150ms para hover frequente); animar <code>padding</code> gera Layout+Paint e <code>box-shadow</code> repinta todo quadro.</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">06</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Performance &amp; Press</strong><span class="file-ref">prism/button.tsx:55</span></td>
+                    <td><code>transition-all active:not-aria-[haspopup]:translate-y-px</code> (anima todas as propriedades; pula botões com popover/menu).</td>
+                    <td><code>transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]</code> (aplicar também em <code>PrismToggle</code>).</td>
+                    <td><code>transition-all</code> vaza para layout/padding; <code>scale(0.97)</code> em 100–160ms dá resposta tátil imediata em qualquer botão (incluindo triggers).</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">07</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Performance (Drag Layout)</strong><span class="file-ref">layout/TimelineBoard.tsx:235,453-456</span></td>
+                    <td><code>setPreview()</code> em <code>pointermove</code> aplicando <code>style={{ marginLeft, width }}</code> durante arraste/redimensionamento.</td>
+                    <td>Mover a barra durante arraste via <code>transform: translateX(${dx}px)</code> em ref (com <code>setPointerCapture</code>) e commitar no <code>pointerup</code>.</td>
+                    <td><code>marginLeft</code> + <code>width</code> disparam Layout+Paint no grid inteiro durante manipulação direta; <code>transform</code> fica no compositor.</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">08</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Performance (<code>transition-all</code>)</strong><span class="file-ref">prism/checkbox.tsx:26 · radio-group.tsx:25 · badge.tsx:7 · accordion.tsx:80,108 · LeadCard.tsx:21 · RichTextEditor.tsx:575 · UAIAllowanceMeter.tsx:29 · UPhaseIcon.tsx:85,93</span></td>
+                    <td><code>transition-all</code> (em 10+ componentes críticos, alguns com <code>duration-500</code>).</td>
+                    <td>Listar propriedades exatas (ex.: <code>transition-[background-color,border-color,color] duration-150</code> ou <code>transition-transform</code>).</td>
+                    <td>Regra rígida: <code>transition: all</code> anima qualquer propriedade futura inesperadamente fora da GPU (<code>width</code>, <code>height</code>, <code>padding</code>).</td>
+                  </tr>
+                  <tr data-sev="HIGH">
+                    <td class="col-num">09</td>
+                    <td><span class="tag tag-solid">HIGH</span></td>
+                    <td><strong>Duração &amp; Hover</strong><span class="file-ref">ActionLineVariant.tsx:63,89 · HomePartnersView.tsx:59 · UAdminItemCard.tsx:30 · Content.tsx:77</span></td>
+                    <td>Hovers de alta frequência com <code>duration-500</code> e <code>scale-80</code> / <code>-translate-x-3</code> sem <code>motion-reduce</code>.</td>
+                    <td>Reduzir para <code>duration-150</code> (apenas <code>opacity</code>/<code>background-color</code>); remover <code>scale-80</code>; tornar data legível sem depender de hover no touch.</td>
+                    <td>500ms em hover diário cria sensação arrastada ("app pesado") e esconde metadados em telas touch.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">10</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Origem &amp; Tooltip</strong><span class="file-ref">prism/tooltip.tsx:29-39</span></td>
+                    <td>Sem <code>origin-(--trigger-anchor-point)</code> (escala do centro); anima 200ms mesmo em hovers consecutivos na mesma barra.</td>
+                    <td>Adicionar <code>origin-(--trigger-anchor-point)</code>; duração <code>125–150ms</code> com <code>--ease-out</code>; zerar animação (<code>0ms</code>) quando outro tooltip já está aquecido.</td>
+                    <td>Tooltips são ancorados ao gatilho (<code>Popover</code> já faz isso certo) e barras de ícones parecem 2× mais rápidas quando tooltips subsequentes são instantâneos.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">11</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Sheet / Easing / A11y</strong><span class="file-ref">prism/sheet.tsx:48,76</span></td>
+                    <td><code>transition duration-200 ease-in-out</code> + deslocamento fixo <code>translate-x-10</code> (40px) + sem <code>motion-reduce</code>.</td>
+                    <td><code>transition-[transform,opacity] duration-300 ease-(--ease-drawer)</code> com <code>translate-x-full</code> (<code>100%</code>) e <code>motion-reduce:translate-x-0</code> (fade).</td>
+                    <td>Sheet ancorada na borda deve entrar <code>100%</code> da própria largura (não 40px fixos) usando curva de gaveta (<code>0.32, 0.72, 0, 1</code>) e respeitar reduced-motion.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">12</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Acessibilidade (A11y)</strong><span class="file-ref">prism/dialog.tsx:49,126 · popover.tsx:76 · select.tsx:139 · combobox.tsx:132 · dropdown-menu.tsx:46 · tailwind.css:728</span></td>
+                    <td><code>motion-reduce:animate-none</code> zera tudo abruptamente; <code>html { scroll-behavior: smooth }</code> e <code>InstagramPreview.tsx:107</code> ignoram <code>prefers-reduced-motion</code>.</td>
+                    <td>Em <code>@media (prefers-reduced-motion: reduce)</code>: trocar <code>pop-in/out</code> por fade curto (150ms <code>opacity</code> sem <code>scale</code>) e forçar <code>scroll-behavior: auto</code>.</td>
+                    <td>Reduced motion significa menos movimento vestibular, <strong>não zero feedback</strong>: manter opacidade ajuda compreensão sem causar desconforto.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">13</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Interruptibilidade / Exit</strong><span class="file-ref">features/bulk/BulkDateTimeDialog.tsx:78</span></td>
+                    <td><code>if (!open) return null;</code> antes de renderizar <code>&lt;PrismDialog isOpen={open}&gt;</code>.</td>
+                    <td>Remover o early return (deixar <code>PrismDialog</code> controlar a montagem via <code>isOpen</code> do React Aria).</td>
+                    <td>O early return desmonta o DOM instantaneamente ao fechar, matando a animação de saída do diálogo e do backdrop.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">14</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Fisicalidade (<code>scale(0.3)</code>)</strong><span class="file-ref">routes/forgot-password.tsx:84</span></td>
+                    <td><code>className="flex animate-pop flex-col..."</code> escalando o card inteiro de sucesso a partir de <code>scale(0.3)</code> em 500ms elástico.</td>
+                    <td>Entrar o bloco em <code>scale(0.96) + opacity: 0</code> (220ms <code>--ease-out</code>) e aplicar destaque sutil apenas no círculo do ícone de e-mail.</td>
+                    <td>Escalar texto e layout inteiro a partir de 30% distorce tipografia e viola o piso físico de <code>scale(0.9–0.97)</code>.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">15</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Cohesion &amp; DnD</strong><span class="file-ref">DnD.tsx:100 · KanbanPhasesBoard.tsx:103 · PriorityBoard.tsx:136 · CalendarWithDnd.tsx:93 · HomeSprintView.tsx:144</span></td>
+                    <td><code>SortableItem</code> usa <code>350ms cubic-bezier(0.25,1,0.5,1)</code>; 4 boards duplicam <code>dropAnimation: 150ms ease-in-out</code>.</td>
+                    <td>Centralizar constante compartilhada: sort em <code>220ms cubic-bezier(0.23, 1, 0.32, 1)</code>; drop em <code>180ms cubic-bezier(0.23, 1, 0.32, 1)</code>.</td>
+                    <td>350ms passa do teto de 300ms; <code>ease-in-out</code> nativo no drop perde punch; consolidar elimina 4 duplicações.</td>
+                  </tr>
+                  <tr data-sev="MEDIUM">
+                    <td class="col-num">16</td>
+                    <td><span class="tag tag-outline">MEDIUM</span></td>
+                    <td><strong>Accordion / Opacidade</strong><span class="file-ref">prism/accordion.tsx:80,91-98,142</span></td>
+                    <td><code>transition-[height]</code> sem transição de opacidade nem <code>motion-reduce</code>; chevrons alternam via <code>hidden</code>/<code>inline</code> sem rotação.</td>
+                    <td>Combinar <code>height</code> + <code>opacity</code> em <code>200ms var(--ease-out)</code> (<code>motion-reduce:transition-none</code>) e rotacionar 1 único <code>ChevronDownIcon</code> (<code>rotate-180</code>).</td>
+                    <td>Altura seca sem opacidade e troca abrupta de dois SVGs desconectam o indicador visual da expansão do conteúdo.</td>
+                  </tr>
+                  <tr data-sev="LOW">
+                    <td class="col-num">17</td>
+                    <td><span class="tag tag-muted">LOW</span></td>
+                    <td><strong>CSS Morto / Tokens</strong><span class="file-ref">prism/dropdown-menu.tsx:191 · routes/index.tsx:58-59</span></td>
+                    <td><code>duration-100</code> em <code>DropdownMenuSubContent</code> (que usa <code>@keyframes</code>); <code>duration-500</code> sem <code>transition-*</code> nas setas da home.</td>
+                    <td>Remover <code>duration-100</code> morto (ou definir <code>[animation-duration:120ms]</code>); usar <code>transition-colors duration-150</code> em <code>index.tsx</code>.</td>
+                    <td>Classes de duração sem propriedade alvo não têm efeito visual e enganam quem lê o código.</td>
+                  </tr>
+                  <tr data-sev="LOW">
+                    <td class="col-num">18</td>
+                    <td><span class="tag tag-muted">LOW</span></td>
+                    <td><strong>Perceived Performance</strong><span class="file-ref">uzzina/ULoader.tsx:44 · routes/app.tsx:259</span></td>
+                    <td><code>ULoader</code> usa <code>animate-spin</code> padrão (1000ms); splash usa <code>scale-down</code> de 1s sem <code>motion-reduce</code>.</td>
+                    <td>Acelerar <code>ULoader</code> para <code>700ms linear infinite</code> (<code>motion-reduce:animate-none</code> ou pulso lento); adicionar <code>motion-reduce:animate-none</code> ao splash.</td>
+                    <td>Spinner levemente mais rápido (~700ms) melhora a percepção de velocidade de carregamento com o mesmo tempo real.</td>
+                  </tr>
+                  <tr data-sev="LOW">
+                    <td class="col-num">19</td>
+                    <td><span class="tag tag-muted">LOW</span></td>
+                    <td><strong>Layout Animation em Preview</strong><span class="file-ref">routes/app/profile.tsx:274 · DashboardMetrics.tsx:226 · UAIAllowanceMeter.tsx:29</span></td>
+                    <td>Animação de <code>width</code> com <code>transition-all</code> no mockup de sidebar do perfil e nas barras de progresso/métricas.</td>
+                    <td>Usar <code>transform: scaleX(...)</code> com <code>origin-left</code> nas barras e <code>transform: translateX</code> no mockup (com <code>motion-reduce:transition-none</code>).</td>
+                    <td>Troca Layout+Paint por camada composta na GPU mantendo visual idêntico.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04. PERFORMANCE DE QUADRO (animation-performance) -->
+      <section class="section" id="s04">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">04 / 12</span>
+            <h2 class="section-title">Performance &amp; Orçamento de 8ms</h2>
+            <p class="section-skill">Skill: animation-performance</p>
+            <p class="section-summary">
+              Em telas de 120Hz (iPhones Pro e MacBooks atuais), cada quadro tem apenas 8ms. Ordenado
+              por custo real de pipeline: Layout + JS/frame → Paint → Composite.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Custo</th>
+                    <th>Componente &amp; Linha</th>
+                    <th>Causa Diagnosticada</th>
+                    <th>Correção de Pipeline</th>
+                    <th>Verificação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="tag tag-solid">1 · CRÍTICO</span></td>
+                    <td><span class="file-ref">UAIProgressBar.tsx:51-73,182</span></td>
+                    <td><strong>React re-render por quadro + Layout:</strong> <code>requestAnimationFrame</code> chama <code>setProgress()</code> continuamente por 30s enquanto escreve <code>width: ${progress}%</code>.</td>
+                    <td>Usar <code>useRef</code> no elemento interno da barra escrevendo <code>barRef.current.style.transform = `scaleX(${p})`</code> (ou CSS <code>@keyframes</code> igual ao <code>FileUploadQueue.tsx:129</code>).</td>
+                    <td>Confirmado em código; validar em DevTools Performance (0 React commits durante geração).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag tag-solid">2 · ALTO</span></td>
+                    <td><span class="file-ref">TimelineBoard.tsx:235,453-456</span></td>
+                    <td><strong>Layout durante drag:</strong> <code>pointermove</code> atualiza React state (<code>setPreview</code>) e altera <code>marginLeft</code> + <code>width</code> em pixels no grid da timeline.</td>
+                    <td>No modo <code>move</code>, traduzir a barra com <code>transform: translateX(${dx}px)</code> via ref; atualizar o rótulo flutuante apenas quando o slot de minutos mudar.</td>
+                    <td>Confirmado em código; gravar em tela 120Hz com 30+ barras visíveis.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag tag-solid">3 · ALTO</span></td>
+                    <td><span class="file-ref">ActionItem.tsx:153-155</span></td>
+                    <td><strong>Layout + Paint em massa:</strong> <code>padding</code> (ao entrar em seleção <code>pl-8</code>) e <code>box-shadow</code> (em cada hover) animam por 500ms em dezenas de cards simultâneos.</td>
+                    <td>Remover <code>padding</code> e <code>box-shadow</code> da transição; aplicar transição somente em cor/fundo/borda por 150ms (ou elevar sombra instantaneamente).</td>
+                    <td>Confirmado em código; medir Paint Flashing no Chrome DevTools ao varrer o mouse no Kanban.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag tag-outline">4 · MÉDIO</span></td>
+                    <td><span class="file-ref">10+ arquivos com transition-all</span><span class="sub-note">button, checkbox, radio, badge, accordion, LeadCard, ActionContainer, RichTextEditor</span></td>
+                    <td><strong>Propriedades não delimitadas:</strong> <code>transition-all</code> captura qualquer mutação acidental de geometria, padding ou borda durante resize/layout.</td>
+                    <td>Substituir cada <code>transition-all</code> por propriedades explícitas (<code>transition-colors</code>, <code>transition-transform</code> ou lista fechada).</td>
+                    <td>Confirmado em código via grep global.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="tag tag-muted">5 · BAIXO</span></td>
+                    <td><span class="file-ref">profile.tsx:274 · DashboardMetrics.tsx:226 · UAIAllowanceMeter.tsx:29 · FileUploadQueue.tsx:98</span></td>
+                    <td><strong>Paint/Layout em barras:</strong> transição de <code>width</code> em barras de progresso e preview lateral.</td>
+                    <td>Migrar barras de progresso para <code>scaleX</code> (<code>origin-left</code>) com <code>transition-transform</code>.</td>
+                    <td>Confirmado em código.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="sub-note">
+              Nota positiva verificada: não foram encontrados loops de <code>setProperty("--var", ...)</code>
+              em containers pai durante arraste (a armadilha do Vaul) nem <code>filter: blur()</code>
+              animado acima de 20px. Também não há <code>will-change</code> espalhado indevidamente.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05. MOBILE-NATIVE -->
+      <section class="section" id="s05">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">05 / 12</span>
+            <h2 class="section-title">Camada Mobile Nativa</h2>
+            <p class="section-skill">Skill: mobile-native (11 sintomas do baseline)</p>
+            <p class="section-summary">
+              A maior lacuna invisível do UZZINA. Em desktop parece polido; no iPhone/Android real,
+              9 dos 11 sinais clássicos de "site no navegador" estão presentes hoje.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Sintoma Mobile-Native</th>
+                    <th>Status</th>
+                    <th>Evidência no Código</th>
+                    <th>Correção Exata</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num">01</td>
+                    <td><strong>Zoom automático em inputs no iOS Safari</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>PrismInput</code> (<code>input.tsx:9</code>), <code>CommandInput</code> (<code>command.tsx:157</code>), <code>SelectTrigger</code> (<code>select.tsx:84</code>), <code>TimeField</code> (<code>time-field.tsx:14</code>) e <code>ColorField</code> (<code>color-field.tsx:10</code>) usam <code>text-sm</code> (14px). Apenas <code>Textarea</code> usa <code>text-base md:text-sm</code>!</td>
+                    <td>Aplicar <code>@media (pointer: coarse) { input, textarea, select { font-size: 16px; } }</code> ou <code>text-base md:text-sm</code> nos primitivos. Nunca usar <code>maximum-scale=1</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">02</td>
+                    <td><strong>Bug do <code>100vh</code> sob a barra do navegador</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>app.tsx:258,269</code>, <code>dash.tsx:141,154,192</code>, <code>login.tsx:60</code>, <code>forgot-password.tsx:60</code>, <code>reset-password.tsx:144</code>, <code>dash/login.tsx:68</code> usam <code>h-screen</code> (<code>100vh</code>); <code>tailwind.css:737</code>, <code>instagram.tsx:156</code>, <code>celebrations.tsx:191</code> usam <code>100vh</code>.</td>
+                    <td>Trocar <code>h-screen</code> / <code>100vh</code> por <code>h-dvh</code> / <code>100dvh</code> nos shells do app (como <code>themes.tsx:323</code> já faz).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">03</td>
+                    <td><strong>Flash cinza/azul no toque</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td>Zero ocorrências de <code>-webkit-tap-highlight-color: transparent</code> em <code>app/tailwind.css</code>.</td>
+                    <td>Adicionar em <code>html</code>: <code>-webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;</code> e garantir <code>:active</code> em controles.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">04</td>
+                    <td><strong>Atraso de toque / double-tap</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>touch-action: manipulation</code> só existe dentro de <code>DnD.tsx:47,108</code>; ausente em <code>button, a, [role="button"]</code> globais.</td>
+                    <td>Declarar globalmente em <code>@layer base</code>: <code>button, a, [role="button"] { touch-action: manipulation; }</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">05</td>
+                    <td><strong>Pull-to-refresh sequestrando rolagem</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>overscroll-behavior: none</code> ausente em <code>html, body</code>; contêineres como <code>ActionContainer.tsx:122</code> e <code>Header.tsx:474</code> também não definem <code>overscroll-contain</code>.</td>
+                    <td><code>html, body { overscroll-behavior: none; }</code> + <code>overscroll-contain</code> em todas as áreas roláveis internas.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">06</td>
+                    <td><strong>Notch, Dynamic Island &amp; Home Indicator</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>index.html:5</code> não tem <code>viewport-fit=cover</code> nem <code>interactive-widget=resizes-content</code>; <code>AppBar.tsx:84</code> fixa em <code>bottom-4</code> sem <code>env(safe-area-inset-bottom)</code>.</td>
+                    <td>Atualizar meta viewport + aplicar <code>bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]</code> na <code>AppBar</code> e padding inferior em sheets/toasts.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">07</td>
+                    <td><strong>Barra de status desalinhada com tema/paleta</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td><code>index.html</code> não declara <code>theme-color</code> nem <code>color-scheme</code>; <code>useAppTheme.ts</code> troca classe <code>.dark</code> mas não sincroniza <code>meta[name="theme-color"]</code> nem <code>root.style.colorScheme</code>.</td>
+                    <td>Adicionar metas <code>theme-color</code> light/dark + <code>color-scheme</code> e sincronizar no <code>useAppTheme</code> com o fundo resolvido da paleta ativa.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">08</td>
+                    <td><strong>Alvos de toque &lt; 44×44px e ações só no hover</strong></td>
+                    <td><span class="tag tag-solid">FALHA</span></td>
+                    <td>Dots do <code>InstagramPreview.tsx:186</code> têm <code>6×6px</code>; itens de menu/select/command têm <code>min-h-7</code> (28px); data de <code>ActionLineVariant.tsx:89</code> e botão <code>+</code> de <code>CalendarDayCell.tsx:91</code> ficam em <code>opacity-0</code> até o hover.</td>
+                    <td>Usar hitbox invisível <code>::before</code> (≥44px) em controles pequenos; em <code>(hover: none)</code>, manter ações essenciais acessíveis sem hover.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">09</td>
+                    <td><strong>Long-press selecionando texto em controles</strong></td>
+                    <td><span class="tag tag-outline">PARCIAL</span></td>
+                    <td><code>PrismButton</code> usa <code>select-none</code>, mas <code>PrismToggle</code> (<code>toggle.tsx:44</code>), <code>PrismTabs</code> (<code>tabs.tsx:29</code>) e <code>ActionItem</code> não aplicam <code>select-none</code> nem <code>-webkit-touch-callout: none</code>.</td>
+                    <td>Adicionar <code>select-none</code> + <code>-webkit-touch-callout: none</code> em toggles, tabs e triggers de controle (nunca no <code>body</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">10</td>
+                    <td><strong>Hover grudado após toque</strong></td>
+                    <td><span class="tag tag-outline">PARCIAL</span></td>
+                    <td>Tailwind v4 compila <code>hover:</code> com <code>@media (hover: hover)</code> (bom), mas não restringe <code>(pointer: fine)</code> (alguns Androids reportam hover com dedo) e <code>tailwind.css:1087</code> (<code>phase-vivid &:hover</code>) é CSS cru sem media query.</td>
+                    <td>Envolver <code>&:hover</code> manual em <code>@media (hover: hover) and (pointer: fine)</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">11</td>
+                    <td><strong>Carrossel brigando com rolagem vertical</strong></td>
+                    <td><span class="tag tag-muted">BOM</span></td>
+                    <td><code>InstagramPreview.tsx:133</code> usa rolagem nativa <code>snap-x snap-mandatory</code> + <code>overscroll-x-contain</code> (melhor que gesto JS artesanal).</td>
+                    <td>Remover redundância <code>touch-pan-x touch-pan-y</code> e respeitar <code>prefers-reduced-motion</code> no <code>scrollTo</code> (linha 107).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06. ASK-SONNER -->
+      <section class="section" id="s06">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">06 / 12</span>
+            <h2 class="section-title">Auditoria de Toasts (Sonner)</h2>
+            <p class="section-skill">Skill: ask-sonner</p>
+            <p class="section-summary">
+              A montagem na raiz está certa, mas a camada de estilo escalou para 17 overrides com
+              <code>!important</code> — o limite exato em que o autor do Sonner manda migrar para
+              headless.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title"><span>O que está correto</span><span class="tag tag-outline">FUNDAÇÃO OK</span></div>
+                <ul class="clean-list">
+                  <li><strong>Montagem única na raiz:</strong> <code>app/routes/__root.tsx:24</code> monta um único <code>&lt;PrismToaster richColors /&gt;</code> fora de diálogos e portais (evita duplicação e clipping de z-index).</li>
+                  <li><strong>Tema conectado:</strong> <code>prism/sonner.tsx:15</code> passa <code>theme={theme}</code> resolvido (<code>light</code>/<code>dark</code>) via <code>useAppThemeContext</code>.</li>
+                  <li><strong>Ícones consistentes:</strong> substitui os ícones padrão pelos Lucide do sistema e pelo <code>ULoader</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Violações da escada Sonner</span><span class="tag tag-solid">REFATORAR ESTILO</span></div>
+                <ul class="clean-list">
+                  <li><strong>17 classes <code>!important</code> + duplicidade:</strong> <code>prism/sonner.tsx:48-54</code> sobrescreve padding, border, bg, text e shadow com <code>!</code>, <em>além</em> de definir 16 CSS variables em <code>style</code> (linhas 26-42) e mais um <code>!important</code> em <code>tailwind.css:928</code>. Regra <code>ask-sonner</code>: acima de poucos <code>!important</code>, vá para <strong>headless</strong> (<code>toast.custom()</code> encapsulado no wrapper <code>toast</code> do Prism).</li>
+                  <li><strong>Colisão com <code>AppBar</code> no mobile:</strong> posição padrão (<code>bottom-right</code> / <code>bottom</code> no mobile) não passa <code>mobileOffset</code> acima da <code>AppBar</code> fixa em <code>bottom-4</code> (altura 66px + safe area). Em <code>BulkActionMenu.tsx:109</code> o código já contorna manualmente com <code>position: "top-center"</code>.</li>
+                  <li><strong>Oportunidade de perdão (Undo):</strong> substituir <code>window.confirm()</code> ao arquivar ação (<code>ActionFormFooter.tsx:85</code>) por execução otimista + <code>toast("Ação arquivada", { action: { label: "Desfazer", onClick } })</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. GESTOS, FÍSICA & APPLE DESIGN -->
+      <section class="section" id="s07">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">07 / 12</span>
+            <h2 class="section-title">Gestos, Física &amp; Princípios Apple</h2>
+            <p class="section-skill">Skills: gestures · apple-design</p>
+            <p class="section-summary">
+              Manipulação direta, agência do usuário, hierarquia tipográfica, materiais translúcidos e
+              os 3 sinais de acessibilidade visual/vestibular.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title"><span>1. Gestos &amp; Manipulação Direta</span><span class="tag tag-solid">4 LACUNAS</span></div>
+                <ul class="clean-list">
+                  <li><strong><code>ActionDrawerPanel.tsx:80-168</code>:</strong> principal gaveta do app abre/fecha sem transição espacial e sem gesto de arraste (swipe-to-dismiss) no mobile.</li>
+                  <li><strong><code>TimelineBoard.tsx:157-386</code>:</strong> gesto de mover/redimensionar usa listeners em <code>window</code> sem <code>setPointerCapture</code> e bloqueia touch (<code>pointerType === "touch"</code>).</li>
+                  <li><strong><code>PrismSheet.tsx:76</code>:</strong> desliza apenas <code>40px</code> (<code>translate-x-10</code>) com <code>ease-in-out</code> em vez de <code>100%</code> com <code>--ease-drawer</code>, e não suporta arraste com velocidade (<code>v &gt; 0.11</code>) nem rubber-banding.</li>
+                  <li><strong><code>AppBar.tsx:114,162</code> &amp; <code>ActionFormFooter.tsx:70,82,227</code>:</strong> misturam <code>onClick</code> e <code>onPress</code> no mesmo <code>PrismButton</code> (React Aria), perdendo a consistência de resposta imediata no toque/teclado.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>2. Agência &amp; Perdão (7 <code>confirm()</code> nativos)</span><span class="tag tag-solid">QUEBRA DE FLUXO</span></div>
+                <p style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
+                  <code>apple-design</code> §2: confirmações bloqueantes só para ações destrutivas
+                  irreversíveis — e jamais com <code>window.confirm()</code> nativo do browser que
+                  congela a thread e quebra a linguagem visual:
+                </p>
+                <ul class="clean-list">
+                  <li><code>ActionFormFooter.tsx:85</code> — arquivar/desarquivar (reversível → <strong>Undo toast</strong>)</li>
+                  <li><code>ActionFormDrawer.tsx:664, 951, 964</code> — descartar rascunho / sair (→ <code>PrismDialog</code>)</li>
+                  <li><code>ObservationsTab.tsx:201</code> &amp; <code>dash/action/$id.tsx:502</code> — excluir observação</li>
+                  <li><code>RichTextEditor.tsx:564</code> — excluir tabela inteira</li>
+                  <li><code>admin/client/$userId.tsx:307</code> — ocultar cliente (reversível → <strong>Undo toast</strong>)</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>3. Tipografia (Tracking, Leading &amp; Números)</span><span class="tag tag-outline">AJUSTE FINO</span></div>
+                <ul class="clean-list">
+                  <li><strong>Títulos sem tracking negativo (<code>tailwind.css:701-719</code>):</strong> <code>h1</code> (<code>text-5xl</code>) a <code>h5</code> (<code>text-xl</code>) definem <code>leading-none</code> mas deixam <code>letter-spacing: 0</code>. Títulos grandes precisam de tracking negativo progressivo (<code>-0.03em</code> em <code>h1</code>, <code>-0.02em</code> em <code>h2/h3</code>) e <code>font-optical-sizing: auto</code>.</li>
+                  <li><strong><code>tabular-nums</code> incompleto:</strong> já presente no <code>TimelineBoard</code> e em <code>cloudinary.tsx</code>, mas ausente em contadores dinâmicos de <code>DashboardMetrics.tsx:262</code>, <code>GlobalSearchCommand.tsx:647</code>, <code>InstagramPreview.tsx:194</code> e <code>UAIAllowanceMeter.tsx:17</code>.</li>
+                  <li><strong>Fonte do sistema:</strong> ótimo alinhamento com <code>apple-design</code> §15 (uso intencional de <code>ui-sans-serif, system-ui</code> com tabela óptica nativa).</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>4. Materiais &amp; 3 Sinais de Acessibilidade</span><span class="tag tag-outline">1 DE 3 PARCIAL</span></div>
+                <ul class="clean-list">
+                  <li><strong><code>prefers-reduced-motion</code>:</strong> cobertura parcial e severa (<code>animate-none</code> zera feedback em vez de fade suave; ausente em <code>Sheet</code>, <code>ActionLineVariant</code>, <code>UPhaseIcon</code>, <code>scroll-behavior: smooth</code> e <code>InstagramPreview.scrollTo</code>).</li>
+                  <li><strong><code>prefers-reduced-transparency</code>:</strong> ausente nos overlays com <code>backdrop-blur-sm</code> (<code>dialog.tsx:49</code>, <code>sheet.tsx:48</code>). Deveria elevar opacidade do scrim e remover blur.</li>
+                  <li><strong><code>prefers-contrast: more</code>:</strong> nenhuma adaptação nas bordas sutis/alphas de <code>tailwind.css</code>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 08. COREOGRAFIA -->
+      <section class="section" id="s08">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">08 / 12</span>
+            <h2 class="section-title">Coreografia de Movimento</h2>
+            <p class="section-skill">Skill: choreograph</p>
+            <p class="section-summary">
+              Quando dois ou mais elementos se movem juntos, ordem sem significado vira atraso. Uma
+              entrada por contêiner; stagger uniforme é proibido.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Superfície</th>
+                    <th>Problema de Coreografia</th>
+                    <th>Regra Violada &amp; Relação Correta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="file-ref">CalendarDayCell.tsx:114-119</span><span class="sub-note">prism/skeleton.tsx:54-62</span></td>
+                    <td><code>&lt;PrismSkeletonGroup delay={400} /&gt;</code> aplica <code>delay * i</code> = <code>0ms, 400ms, 800ms, 1200ms</code> em cada célula do calendário.</td>
+                    <td><strong>Stagger uniforme proibido + fora do teto (30–80ms).</strong> Skeletons de carregamento diário devem pulsar juntos (<code>delay={0}</code>) ou ter atraso não-uniforme ≤40ms no total ≤150ms.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-ref">ActionLineVariant.tsx:63,89</span></td>
+                    <td>Ao passar o mouse na linha, ícones saem à esquerda (500ms) enquanto a data entra pela direita (500ms) com <code>transition</code> genérico.</td>
+                    <td><strong>Sobreposição lenta em item 100+/dia.</strong> Se manter troca, rodar em paralelo em <code>120–150ms var(--ease-out)</code> somente em <code>transform, opacity</code>; melhor ainda: não esconder a data.</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-ref">BulkDateTimeDialog.tsx:78,104,147</span></td>
+                    <td>Diálogo desmonta sem exit; seções internas expandem com <code>duration-motion-base</code> (200ms) mas retraem com <code>ease-motion-exit</code> (<code>ease-in</code>).</td>
+                    <td><strong>Família de timing quebrada.</strong> Manter o diálogo montado para exit simétrico e unificar entrada/saída interna na mesma família <code>ease-out</code> (200ms abre / 150ms fecha).</td>
+                  </tr>
+                  <tr>
+                    <td><span class="file-ref">ActionDrawerPanel.tsx:94-166</span></td>
+                    <td>Quando ganhar animação de entrada, há risco de animar também o conteúdo interno ou as abas ao abrir.</td>
+                    <td><strong>Uma entrada por contêiner (Carry).</strong> Somente o painel desliza da direita; cabeçalho, abas e campos já nascem montados e imóveis dentro dele.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 09. OPORTUNIDADES & REJEITADOS (find-animation-opportunities) -->
+      <section class="section" id="s09">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">09 / 12</span>
+            <h2 class="section-title">Oportunidades Aprovadas &amp; Rejeitadas</h2>
+            <p class="section-skill">Skill: find-animation-opportunities (Portão de 4 perguntas)</p>
+            <p class="section-summary">
+              Contenção radical: apenas 5 pontos realmente merecem movimento novo — e 5 candidatos
+              tentadores foram explicitamente rejeitados pelo portão.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Parte 1 — Oportunidades que passaram nas 4 perguntas do Portão</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Local</th>
+                    <th>Hoje</th>
+                    <th>Propósito</th>
+                    <th>Frequência</th>
+                    <th>Receita Exata</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num">01</td>
+                    <td><span class="file-ref">ActionDrawerPanel.tsx:83-107</span></td>
+                    <td>Gaveta de ação e backdrop teleportam instantaneamente (<code>if (!hasActions) return null</code>).</td>
+                    <td>Consistência espacial &amp; evitar salto</td>
+                    <td>Ocasional</td>
+                    <td>Entrada via <code>@starting-style</code> (ou estado de presença): painel <code>translateX(100%) → 0</code> em <code>280ms cubic-bezier(0.32, 0.72, 0, 1)</code>; saída <code>200ms</code> mesma borda; backdrop <code>opacity 0 → 1</code> em <code>200ms</code>; <code>prefers-reduced-motion</code>: fade <code>150ms</code> sem deslocamento.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">02</td>
+                    <td><span class="file-ref">prism/button.tsx:55 · prism/toggle.tsx:44</span></td>
+                    <td>Botões deslocam 1px para baixo (e pulam triggers <code>aria-haspopup</code>); toggles não têm feedback de toque.</td>
+                    <td>Feedback</td>
+                    <td>Dezenas/dia</td>
+                    <td><code>:active</code> / <code>data-pressed</code>: <code>transform: scale(0.97)</code> com <code>transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1)</code> (incluindo triggers de menu/popover). Reduz para troca de fundo sob <code>reduced-motion</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">03</td>
+                    <td><span class="file-ref">prism/accordion.tsx:91,142</span></td>
+                    <td>Painel anima só <code>height</code> sem opacidade; dois chevrons somem/aparecem sem transição.</td>
+                    <td>Indicação de estado</td>
+                    <td>Ocasional</td>
+                    <td>1 <code>ChevronDownIcon</code> com <code>transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1)</code> (<code>rotate-180</code> aberto) + conteúdo combinando <code>height</code> e <code>opacity</code> em <code>200ms</code> (<code>motion-reduce:transition-none</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">04</td>
+                    <td><span class="file-ref">ActionFormFooter.tsx:85 · PartnerDeleteConfirmDialog.tsx:132</span></td>
+                    <td>Arquivar dispara <code>window.confirm()</code>; excluir definitivamente é clique simples após digitar slug.</td>
+                    <td>Feedback &amp; Agência</td>
+                    <td>Raro / Ocasional</td>
+                    <td>Arquivar: execução imediata + toast Sonner com <strong>Desfazer</strong>. Exclusão destrutiva em listas/observações: padrão <em>hold-to-delete</em> com <code>clip-path: inset(0 100% 0 0)</code> → <code>inset(0 0 0 0)</code> em <code>1.5–2s linear</code> ao segurar e retorno <code>200ms var(--ease-out)</code> ao soltar.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">05</td>
+                    <td><span class="file-ref">prism/tooltip.tsx:29-41</span></td>
+                    <td>Tooltips subsequentes na mesma barra ainda rodam animação de 200ms a partir do centro.</td>
+                    <td>Consistência espacial</td>
+                    <td>Dezenas/dia</td>
+                    <td><code>origin-(--trigger-anchor-point)</code>, entrada <code>scale(0.97) + opacity: 0</code> em <code>125ms var(--ease-out)</code>; ao mover entre controles aquecidos, <code>transition-duration: 0ms</code> instantâneo.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Parte 2 — Candidatos deliberadamente rejeitados (obrigatório)</h3>
+            <div class="box-subtle">
+              <ul class="clean-list">
+                <li><strong><code>GlobalSearchCommand.tsx:84</code> (Paleta <code>⌘K</code>):</strong> <em>Rejeitado — acionado por teclado, 100+/dia. Nunca animar.</em></li>
+                <li><strong><code>prism/tabs.tsx:96</code> (Troca de abas Essencial / Instagram / Observações e Perfil):</strong> <em>Rejeitado — 100+/dia; crossfade ou indicador deslizante aqui adiciona latência sem ganho espacial.</em></li>
+                <li><strong><code>ActionContainer.tsx:128</code> (Stagger na entrada dos cards de ação):</strong> <em>Rejeitado — lista operacional carregada centenas de vezes por dia; atrasa leitura e interação.</em></li>
+                <li><strong><code>DashboardMetrics.tsx:218</code> (Animação de crescimento das barras de métrica no mount):</strong> <em>Rejeitado — dado funcional de leitura rápida; reanimar a cada navegação é decoração pura.</em></li>
+                <li><strong><code>app/routes/app.tsx:292</code> (Transições de página entre <code>/app</code>, <code>/app/today</code>, <code>/app/partner/$slug</code>):</strong> <em>Rejeitado — navegação interna 100+/dia; deve permanecer instantânea.</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. BREAK-UI -->
+      <section class="section" id="s10">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">10 / 12</span>
+            <h2 class="section-title">Resiliência a Dados Extremos</h2>
+            <p class="section-skill">Skill: break-ui (análise estática de pior caso)</p>
+            <p class="section-summary">
+              Levantamento por leitura de CSS e JSX de pontos onde dados reais extremos (nomes longos,
+              emojis, contagem zero/1, erro de imagem, listas grandes) quebram ou colidem na UI.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th class="col-num">#</th>
+                    <th>Sev.</th>
+                    <th>Componente &amp; Campo</th>
+                    <th>Cenário de Pior Caso</th>
+                    <th>O Que Acontece</th>
+                    <th>Correção</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="col-num">01</td>
+                    <td><span class="tag tag-solid">BROKEN</span></td>
+                    <td><span class="file-ref">GlobalSearchCommand.tsx:603-606,643-655</span><span class="sub-note">partner.title · action.title</span></td>
+                    <td>Parceiro com nome de 45+ chars; ação com título longo + data.</td>
+                    <td><code>@{partner.slug}</code> e <code>&lt;UPhaseIcon /&gt;</code> estão em <code>position: absolute right-4</code>; o texto flui por baixo e sobrepõe o slug/ícone.</td>
+                    <td>Trocar <code>absolute</code> por flex real com <code>min-w-0 flex-1 truncate</code> no texto e <code>shrink-0</code> nos metadados à direita.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">02</td>
+                    <td><span class="tag tag-solid">BROKEN</span></td>
+                    <td><span class="file-ref">layout/AppBar.tsx:288-299</span><span class="sub-note">partner.title + lateActionCount</span></td>
+                    <td>Parceiro com título longo + contagem de atrasadas + selecionado.</td>
+                    <td><code>&lt;PrismBadge className="absolute right-10"&gt;</code> sobrepõe o título truncado sem <code>pr-16</code> reservado.</td>
+                    <td>Colocar o badge no fluxo flex com <code>ml-auto shrink-0</code> antes do ícone de check.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">03</td>
+                    <td><span class="tag tag-solid">BROKEN</span></td>
+                    <td><span class="file-ref">uzzina/UAvatar.tsx:80-86</span><span class="sub-note">fallback</span></td>
+                    <td><code>fallback=""</code> em <code>size="xs"</code> ou iniciais com emoji (ex.: <code>"🚀..."</code>).</td>
+                    <td><code>fallback[0].toUpperCase()</code> lança <code>TypeError</code> se vazio; <code>.substring(0, 2)</code> fatia surrogate pairs gerando caractere quebrado <code></code>.</td>
+                    <td>Usar <code>Intl.Segmenter</code> (grapheme clusters) com guard para string vazia e ícone/placeholder seguro.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">04</td>
+                    <td><span class="tag tag-solid">BROKEN</span></td>
+                    <td><span class="file-ref">prism/avatar.tsx:23-39</span><span class="sub-note">PrismAvatarImage src</span></td>
+                    <td>Avatar falha ao carregar (<code>error</code>) e depois recebe nova URL válida (ex.: upload ou troca de parceiro).</td>
+                    <td><code>useState</code> inicial nunca reseta quando <code>props.src</code> muda; a nova imagem válida permanece presa em <code>data-state="error"</code> (<code>hidden</code>).</td>
+                    <td>Resetar estado em <code>useEffect</code> ao mudar <code>props.src</code> (ou derivar por chave <code>src</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">05</td>
+                    <td><span class="tag tag-outline">UGLY</span></td>
+                    <td><span class="file-ref">ActionDrawerPanel.tsx:131-147</span><span class="sub-note">Duas ações abertas (abas)</span></td>
+                    <td>Ação com título de 90 chars na aba do topo da gaveta.</td>
+                    <td><code>&lt;span className="block truncate"&gt;</code> dentro de flex column <code>items-start</code> sem <code>w-full max-w-full</code> pode expandir além da aba.</td>
+                    <td>Adicionar <code>w-full max-w-full</code> nos dois <code>&lt;span&gt;</code> de título e parceiro.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">06</td>
+                    <td><span class="tag tag-outline">UGLY</span></td>
+                    <td><span class="file-ref">DashboardMetrics.tsx:262-266</span><span class="sub-note">completed === 0</span></td>
+                    <td>12 ações na semana, 0 concluídas (<code>completed: 0</code>).</td>
+                    <td><code>completed ? `${completed}/${total}` : total</code> avalia <code>0</code> como falsy e exibe <code>12</code> em vez de <code>0/12</code>, confundindo com "Atrasadas"; sem <code>tabular-nums</code>.</td>
+                    <td>Trocar por <code>completed !== undefined ? `${completed}/${total}` : total</code> + <code>tabular-nums</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">07</td>
+                    <td><span class="tag tag-outline">UGLY</span></td>
+                    <td><span class="file-ref">BulkActionMenu.tsx:116,132 · PartnerDeleteConfirmDialog.tsx:78-93</span></td>
+                    <td>Contagem = <code>1</code> ou <code>0</code>.</td>
+                    <td>Strings mecânicas <code>"1 ação(ões) atualizada(s)!"</code>, <code>"0 tópico(s)"</code>, <code>"1 conta(s)"</code>.</td>
+                    <td>Criar helper leve com <code>Intl.PluralRules("pt-BR")</code> (<code>1 ação atualizada</code> / <code>3 ações atualizadas</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="col-num">08</td>
+                    <td><span class="tag tag-muted">FRAGILE</span></td>
+                    <td><span class="file-ref">ActionContainer.tsx:128</span></td>
+                    <td>Visão mensal ou parceiro com 300–1.000+ ações simultâneas.</td>
+                    <td>Renderiza 100% dos cards no DOM sem virtualização nem paginação.</td>
+                    <td>Avaliar virtualização (<code>react-virtuoso</code>) caso listas ultrapassem ~150 cards em telas densas.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="sub-note">
+              Nota de método: todos os 8 itens acima foram inferidos diretamente do código-fonte;
+              validar visualmente em 320px, desktop largo, zoom 200% e modo escuro antes de fechar.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. PICK-UI-LIBRARY & ACERTOS -->
+      <section class="section" id="s11">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">11 / 12</span>
+            <h2 class="section-title">Stack vs. Curadoria &amp; O Que Já Está Bom</h2>
+            <p class="section-skill">Skill: pick-ui-library · Reconhecimento técnico</p>
+            <p class="section-summary">
+              Sem dogmatismo nem troca gratuita de dependências: onde a stack já bate com o padrão
+              Emil, onde diverge com bom motivo, e os 8 acertos de craft que o UZZINA já tem.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <div class="grid-2">
+              <div class="box">
+                <div class="box-title"><span>Alinhamento de Stack (<code>pick-ui-library</code>)</span><span class="tag tag-outline">PRAGMÁTICO</span></div>
+                <ul class="clean-list">
+                  <li><strong>Alinhado 100%:</strong> <code>sonner</code> (toasts), <code>@dnd-kit</code> (drag &amp; drop), <code>class-variance-authority</code> (variantes), Tailwind CSS v4.</li>
+                  <li><strong>Divergência saudável (manter):</strong> <code>react-aria-components</code> em vez de <code>base-ui</code>. Excelente acessibilidade e teclado — não trocar; apenas aplicar os mesmos princípios (<code>origin-(--trigger-anchor-point)</code>, saída em <code>ease-out</code>, reduced-motion suave).</li>
+                  <li><strong>Artesanal que exige atenção:</strong> <code>PrismSheet</code> e <code>ActionDrawerPanel</code> no mobile (vs. <code>vaul</code>, que resolve swipe com velocidade, rubber-band e foco). Se o uso mobile da gaveta crescer, <code>vaul</code> economiza semanas de edge cases.</li>
+                  <li><strong>Sem <code>motion</code> (correto hoje):</strong> não instalar <code>motion</code> só para fades/slides. Quase todas as correções deste relatório se resolvem em CSS puro mais rápido e leve.</li>
+                </ul>
+              </div>
+
+              <div class="box-inverted">
+                <div class="box-title"><span>8 Acertos Reais de Craft Já no UZZINA</span><span class="tag" style="border-color:var(--bg);color:var(--bg);">PRESERVAR</span></div>
+                <ul class="clean-list">
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>1. Origem ancorada ao gatilho:</strong> <code>Popover</code>, <code>Menu</code>, <code>Select</code> e <code>Combobox</code> já usam <code>origin-(--trigger-anchor-point)</code>.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>2. Respeito ao teclado iOS:</strong> <code>useVisibleViewport</code> e <code>getVisibleTargetRect</code> evitam diálogos/popovers escondidos sob o teclado virtual.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>3. Scroll-edge fade (Apple §12):</strong> <code>ActionContainer</code> e <code>ActionFormFooter</code> já aplicam <code>maskImage</code> nas bordas com conteúdo oculto.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>4. Progresso GPU no upload:</strong> <code>FileUploadQueue.tsx:129</code> já usa <code>scaleX</code> + <code>motion-reduce:w-1/3</code>.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>5. Carrossel nativo:</strong> <code>InstagramPreview</code> usa <code>scroll-snap</code> nativo com <code>overscroll-x-contain</code>.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>6. Expansão sem <code>max-height</code>:</strong> <code>BulkDateTimeDialog</code> usa <code>grid-rows-[0fr]→[1fr]</code>.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>7. Sistema de cores OKLCH &amp; <code>in oklab</code>:</strong> misturas sem acinzentamento e sombras tintadas por paleta.</li>
+                  <li style="border-color:rgba(250,250,250,0.2);"><strong>8. Galeria <code>/ui</code> respeita <code>reduced-motion</code>:</strong> <code>ui.tsx:612,860</code> alternam <code>behavior: "auto"</code> no scroll.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. PLANO DE AÇÃO & HARDWARE -->
+      <section class="section" id="s12">
+        <div class="grid-12">
+          <div class="section-rail">
+            <span class="section-index">12 / 12</span>
+            <h2 class="section-title">Plano Priorizado &amp; Validação em Hardware</h2>
+            <p class="section-skill">Ordenado por alavancagem: Impacto ÷ Esforço</p>
+            <p class="section-summary">
+              Quatro ondas independentes e incrementais. Nenhum ajuste abaixo é tratado como concluído
+              apenas por parecer bom em um MacBook em 60Hz ou emulação do Chrome.
+            </p>
+          </div>
+
+          <div class="section-body">
+            <h3>Roteiro de execução sugerido</h3>
+            <div class="grid-4">
+              <div class="box">
+                <div class="box-title"><span>Onda 01</span><span class="tag tag-solid">QUICK WINS</span></div>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Maior ganho de fluidez percebida com risco mínimo.</p>
+                <ul class="clean-list">
+                  <li>Zerar animação do <code>PrismCommandDialog</code> (<code>⌘K</code>).</li>
+                  <li>Trocar <code>--ease-motion-exit</code> para <code>cubic-bezier(0.23, 1, 0.32, 1)</code>.</li>
+                  <li>Remover <code>animate-pop</code> de <code>UPhaseIcon</code> e limpar <code>animate-spin-gradient</code> órfão.</li>
+                  <li>Reduzir <code>duration-500</code> → <code>150ms</code> em <code>ActionItem</code>, <code>ActionLineVariant</code>, <code>HomePartnersView</code>, <code>UAdminItemCard</code> e <code>Content</code>.</li>
+                  <li>Remover <code>if (!open) return null</code> em <code>BulkDateTimeDialog</code> e <code>delay={400}</code> em <code>CalendarDayCell</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 02</span><span class="tag tag-solid">MOBILE BASE</span></div>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Elimina 9/11 sinais de "site no browser" no celular.</p>
+                <ul class="clean-list">
+                  <li><code>index.html</code>: <code>viewport-fit=cover</code>, <code>interactive-widget=resizes-content</code>, <code>theme-color</code> + <code>color-scheme</code>.</li>
+                  <li>Sincronizar <code>theme-color</code> e <code>colorScheme</code> no <code>useAppTheme</code>.</li>
+                  <li><code>16px</code> em inputs no <code>(pointer: coarse)</code> (fim do auto-zoom iOS).</li>
+                  <li>Trocar <code>h-screen</code>/<code>100vh</code> por <code>h-dvh</code>/<code>100dvh</code> nos shells + <code>safe-area-inset-bottom</code> na <code>AppBar</code>.</li>
+                  <li><code>-webkit-tap-highlight-color: transparent</code>, <code>touch-action: manipulation</code> e <code>overscroll-behavior: none/contain</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 03</span><span class="tag tag-outline">GPU &amp; CRAFT</span></div>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Quadros estáveis em 120Hz e física coerente nos primitivos.</p>
+                <ul class="clean-list">
+                  <li>Refatorar <code>UAIProgressBar</code> para <code>scaleX</code> fora do React state.</li>
+                  <li>Mover drag do <code>TimelineBoard</code> para <code>transform</code> + <code>setPointerCapture</code>.</li>
+                  <li>Trocar <code>transition-all</code> por propriedades explícitas + unificar <code>scale(0.97)</code> em <code>Button</code> e <code>Toggle</code>.</li>
+                  <li>Entrada/saída espacial no <code>ActionDrawerPanel</code> (<code>--ease-drawer</code>) e corrigir <code>PrismSheet</code> (<code>100%</code>) + <code>PrismTooltip</code> (origem + instantâneo).</li>
+                  <li>Suavizar <code>prefers-reduced-motion</code> para fade curto + adicionar <code>prefers-reduced-transparency</code>.</li>
+                </ul>
+              </div>
+
+              <div class="box">
+                <div class="box-title"><span>Onda 04</span><span class="tag tag-muted">POLIMENTO</span></div>
+                <p style="font-size:12px; color:var(--muted); margin-bottom:10px;">Elimina quebras de dados extremos e fricções residuais.</p>
+                <ul class="clean-list">
+                  <li>Migrar <code>PrismToaster</code> para headless <code>toast.custom()</code> (zerar os 17 <code>!important</code>) + <code>mobileOffset</code> acima da <code>AppBar</code>.</li>
+                  <li>Trocar <code>window.confirm()</code> por Undo toast (arquivar) e <code>PrismDialog</code> / hold-to-delete.</li>
+                  <li>Corrigir colisões <code>absolute</code> em <code>GlobalSearchCommand</code> e <code>AppBar</code>, <code>Intl.Segmenter</code> em <code>UAvatar</code>, reset de <code>src</code> em <code>PrismAvatarImage</code> e <code>Intl.PluralRules</code>.</li>
+                  <li><code>tabular-nums</code> faltantes + tracking negativo em <code>h1–h5</code>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>Tokens-alvo consolidados (proposta para <code>app/tailwind.css</code>)</h3>
+            <pre><code>@theme inline {
+  --transition-duration-motion-fast: 150ms;
+  --transition-duration-motion-base: 200ms;
+  --transition-duration-motion-slow: 300ms;
+  --ease-motion-standard: cubic-bezier(0.23, 1, 0.32, 1); /* entrada e saída */
+  --ease-motion-in-out:   cubic-bezier(0.77, 0, 0.175, 1); /* movimento em tela */
+  --ease-motion-drawer:   cubic-bezier(0.32, 0.72, 0, 1);  /* gavetas e sheets */
+}</code></pre>
+
+            <h3>O que exige validação em hardware real (não confiável em emulação)</h3>
+            <div class="box-subtle">
+              <ul class="clean-list">
+                <li><strong>iPhone real (Safari) via IP local:</strong> foco em <code>PrismInput</code> e <code>CommandInput</code> sem zoom; altura <code>100dvh</code> com barra de endereço expandida/colapsada; folga da <code>AppBar</code> sobre o Home Indicator; ausência de flash cinza no toque; cor da status bar ao trocar claro/escuro/paleta.</li>
+                <li><strong>Android real (Chrome) via <code>chrome://inspect</code>:</strong> pull-to-refresh bloqueado em quadros/gaveta (<code>overscroll-behavior: none</code>); software keyboard redimensionando layout (<code>interactive-widget=resizes-content</code>); ausência de hover grudado após toque.</li>
+                <li><strong>Inspeção em câmera lenta (DevTools Animations a 25% / 4×):</strong> sincronia entre opacidade e escala nos overlays após corrigir <code>--ease-motion-exit</code>; fluidez da entrada do <code>ActionDrawerPanel</code>; zero Paint Flashing ao varrer o mouse sobre cards de ação; zero React commits por frame durante geração de IA em <code>UAIProgressBar</code>.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="colophon">
+        <div class="colophon-left">
+          UZZINA · AVALIAÇÃO COMPLETA EMILKOWALSKI/SKILLS (3ª OPINIÃO INDEPENDENTE) · COMMIT 0c50b5dd
+        </div>
+        <div class="colophon-right">
+          ESTILO TIPOGRÁFICO INTERNACIONAL · PALETA #FAFAFA / #0E0E0E · 28.11.2026
+        </div>
+      </footer>
+    </main>
+
+    <script>
+      (() => {
+        // Instant polarity toggle (0ms — no animation on utility toggle)
+        const toggle = document.getElementById("polarityToggle");
+        if (toggle) {
+          toggle.addEventListener("click", () => {
+            const inverted = document.documentElement.getAttribute("data-polarity") === "inverted";
+            if (inverted) {
+              document.documentElement.removeAttribute("data-polarity");
+              toggle.setAttribute("aria-pressed", "false");
+              toggle.textContent = "Inverter #0E0E0E";
+            } else {
+              document.documentElement.setAttribute("data-polarity", "inverted");
+              toggle.setAttribute("aria-pressed", "true");
+              toggle.textContent = "Voltar #FAFAFA";
+            }
+          });
+        }
+
+        // Instant severity filter for Section 03 table
+        const buttons = document.querySelectorAll(".filter-btn");
+        const rows = document.querySelectorAll("#auditTable tbody tr");
+        const counter = document.getElementById("filterCount");
+        const total = rows.length;
+
+        buttons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const selected = btn.getAttribute("data-filter");
+            buttons.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+            let visible = 0;
+            rows.forEach((row) => {
+              const match = selected === "all" || row.getAttribute("data-sev") === selected;
+              row.classList.toggle("hidden-row", !match);
+              if (match) visible++;
+            });
+            if (counter) {
+              counter.textContent = `Exibindo ${visible} de ${total}`;
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

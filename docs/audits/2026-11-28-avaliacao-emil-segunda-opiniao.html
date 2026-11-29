@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>UZZINA — Movimento e interação · Segunda opinião · 28.11.2026</title>
+<style>
+  :root {
+    --paper: #fafafa;
+    --ink: #0e0e0e;
+    --ink-2: color-mix(in srgb, var(--ink) 62%, var(--paper));
+    --ink-3: color-mix(in srgb, var(--ink) 14%, var(--paper));
+    --sans: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #0e0e0e; --ink: #fafafa; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 17px/1.5 var(--sans);
+    font-feature-settings: "tnum" 1;
+  }
+  .page { max-width: 1280px; margin: 0 auto; padding: 48px 40px 120px; }
+  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .label { grid-column: 1 / span 3; }
+  .body { grid-column: 4 / span 9; }
+  .wide { grid-column: 1 / -1; }
+  @media (max-width: 860px) {
+    .page { padding: 32px 20px 80px; }
+    .label, .body { grid-column: 1 / -1; }
+  }
+
+  /* Masthead */
+  .mast { border-top: 8px solid var(--ink); padding-top: 16px; }
+  .mast-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .mast-meta span:last-child { margin-left: auto; }
+  h1 {
+    font-size: clamp(56px, 10vw, 132px);
+    line-height: 0.9;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin: 96px 0 0;
+  }
+  .lede { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.25; font-weight: 400; margin: 40px 0 0; max-width: 30ch; }
+  .facts { margin-top: 64px; border-top: 1px solid var(--ink); }
+  .facts dl { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .facts dl > div { padding: 12px 24px 0 0; }
+  .facts dt { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  .facts dd { margin: 4px 0 0; font-size: 16px; }
+  @media (max-width: 860px) { .facts dl { grid-template-columns: 1fr 1fr; row-gap: 16px; } }
+
+  /* Sections */
+  section { margin-top: 120px; }
+  .rule { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .num { font-size: 56px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .kicker { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-top: 10px; }
+  h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.05; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 28px; }
+  h3 { font-size: 26px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 16px; }
+  h4 { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin: 28px 0 6px; }
+  p { margin: 0 0 14px; max-width: 68ch; }
+  .muted { color: var(--ink-2); }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.plain li { border-top: 1px solid var(--ink-3); padding: 12px 0; max-width: 72ch; }
+  ul.plain li:last-child { border-bottom: 1px solid var(--ink-3); }
+  code { font: 500 0.86em/1.4 var(--mono); overflow-wrap: anywhere; }
+  .path { font: 500 14px/1.4 var(--mono); overflow-wrap: anywhere; }
+
+  /* Verdict numbers */
+  .tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink); margin-top: 40px; }
+  .tally div { padding: 12px 16px 0 0; }
+  .tally b { display: block; font-size: 88px; line-height: 0.95; font-weight: 700; letter-spacing: -0.04em; }
+  .tally span { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+  @media (max-width: 860px) { .tally { grid-template-columns: 1fr 1fr; } .tally b { font-size: 64px; } }
+
+  /* Tables */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+  thead th { text-align: left; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0 16px 8px 0; border-bottom: 2px solid var(--ink); vertical-align: bottom; }
+  tbody td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--ink-3); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+  td.n { font-weight: 700; white-space: nowrap; }
+  .summary td:nth-child(4) { min-width: 26ch; }
+  .ba td:nth-child(1), .ba td:nth-child(2) { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; min-width: 22ch; }
+
+  /* Severity glyphs (shape, not colour) */
+  .sev { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+  .sev::before { content: ""; width: 12px; height: 12px; border: 2px solid var(--ink); flex: none; }
+  .sev.alta::before { background: var(--ink); }
+  .sev.media::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .sev.baixa::before { background: transparent; }
+  .sev.op::before { border-radius: 50%; }
+
+  /* Finding blocks */
+  .finding { margin-top: 72px; }
+  .finding .label .id { font-size: 40px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; }
+  .finding .label .sev { margin-top: 14px; white-space: normal; align-items: flex-start; padding-right: 16px; }
+  .finding .label .sev::before { margin-top: 1px; }
+  .finding .label .where { margin-top: 14px; font-size: 14px; color: var(--ink-2); max-width: 24ch; }
+  .decide { border-left: 6px solid var(--ink); padding: 4px 0 4px 16px; margin-top: 20px; max-width: 68ch; }
+  .decide b { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; display: block; }
+
+  /* Keep list */
+  .keep { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .keep > div { border-top: 1px solid var(--ink); padding: 12px 0 20px; }
+  .keep b { display: block; font-size: 17px; margin-bottom: 4px; }
+  @media (max-width: 860px) { .keep { grid-template-columns: 1fr; } }
+
+  /* Order */
+  ol.order { counter-reset: o; list-style: none; padding: 0; margin: 0; }
+  ol.order li { counter-increment: o; display: grid; grid-template-columns: 64px 1fr; border-top: 1px solid var(--ink-3); padding: 14px 0; max-width: 80ch; }
+  ol.order li::before { content: counter(o, decimal-leading-zero); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  ol.order li:last-child { border-bottom: 1px solid var(--ink); }
+
+  footer { margin-top: 120px; border-top: 8px solid var(--ink); padding-top: 14px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  footer span:last-child { margin-left: auto; }
+</style>
+</head>
+<body>
+<main class="page">
+
+  <!-- 00 Masthead -->
+  <header class="mast">
+    <div class="mast-meta">
+      <span>UZZINA</span><span>Avaliação de movimento e interação</span><span>Segunda opinião independente</span><span>28.11.2026</span>
+    </div>
+    <div class="grid">
+      <h1 class="wide">Rápido onde se repete.<br />Calmo onde se decide.</h1>
+      <p class="lede wide">O alicerce de movimento do app está certo. Os problemas se concentram nas três superfícies que a equipe toca o dia inteiro: a busca, a lista de ações e o ícone de fase.</p>
+    </div>
+    <div class="facts">
+      <dl>
+        <div><dt>Base</dt><dd>Skills emilkowalski/skills</dd></div>
+        <div><dt>Código</dt><dd><code>main</code> · commit <code>0c50b5dd</code></dd></div>
+        <div><dt>Alcance</dt><dd>Prism, gaveta, listas, arrastar, busca, celular</dd></div>
+        <div><dt>Situação</dt><dd>Só relatório. Nada foi alterado.</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <!-- 01 Method -->
+  <section class="grid">
+    <div class="label rule"><div class="num">01</div><div class="kicker">Por onde começar</div></div>
+    <div class="body rule">
+      <h2>O roteiro que as próprias skills indicam</h2>
+      <p>O pacote tem um roteador, <code>ask-emil</code>. Para um app que já existe e precisa “parecer melhor”, ele manda começar pela manutenção, não pela construção: <b>improve-animations</b>. Essa skill faz o levantamento (onde mora o movimento, com que frequência cada coisa é vista) e audita oito categorias: propósito e frequência, curva e duração, origem física, interrupção, desempenho, acessibilidade, coerência e oportunidades perdidas.</p>
+      <p>Por baixo dela usei <b>emil-design-eng</b> como régua de acabamento dos componentes (resposta ao toque, origem dos popovers, tooltips, foco) e <b>mobile-native</b> para o comportamento no celular. As tabelas Antes / Depois / Por quê seguem o formato que a skill exige.</p>
+      <ul class="plain">
+        <li><b>Usadas:</b> ask-emil (roteiro) → improve-animations (auditoria) · emil-design-eng (acabamento) · mobile-native (celular). As perguntas de remove-animations e find-animation-opportunities já estão dentro das categorias 1 e 8.</li>
+        <li><b>Fora desta rodada:</b> break-ui (precisa alterar os dados de demonstração), review-animations (revisa uma mudança específica, e não havia nenhuma), prototype e animate (constroem, não avaliam).</li>
+        <li><b>Independência:</b> não abri o levantamento do Astra nem o CURRENT, para não ser influenciado. A comparação fica com você.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 02 Verdict -->
+  <section class="grid">
+    <div class="label rule"><div class="num">02</div><div class="kicker">Veredito</div></div>
+    <div class="body rule">
+      <h2>A base é boa. A frequência é que está errada.</h2>
+      <p>O app tem tokens de movimento próprios, uma curva de entrada forte, popovers que nascem do botão que os abriu, saídas mais curtas que entradas e respeito à redução de movimento nos flutuantes. Isso é mais do que a maioria dos apps tem.</p>
+      <p>O que falta é aplicar a primeira pergunta das skills: <i>quantas vezes por dia a pessoa vê isso?</i> A busca do ⌘K, o realce dos cartões ao passar o mouse e o ícone de fase animam como se fossem raros. São as coisas mais repetidas do app. Corrigir esses três pontos muda a sensação de velocidade mais do que qualquer animação nova.</p>
+      <div class="tally">
+        <div><b>3</b><span class="sev alta">Alta</span></div>
+        <div><b>4</b><span class="sev media">Média</span></div>
+        <div><b>5</b><span class="sev baixa">Baixa</span></div>
+        <div><b>1</b><span class="sev op">Oportunidade</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Keep -->
+  <section class="grid">
+    <div class="label rule"><div class="num">03</div><div class="kicker">Manter</div></div>
+    <div class="body rule">
+      <h2>O que já está certo</h2>
+      <div class="keep">
+        <div><b>Curva de entrada forte</b><span class="muted"><code>--ease-motion-standard: cubic-bezier(0.2, 0, 0, 1)</code> começa rápido e assenta. É a família certa para entradas.</span></div>
+        <div><b>Saída mais curta que entrada</b><span class="muted">Flutuantes entram em 200 ms e saem em 150 ms. Exatamente a assimetria recomendada.</span></div>
+        <div><b>Popovers nascem do gatilho</b><span class="muted">Menu, seleção, combobox e popover usam <code>origin-(--trigger-anchor-point)</code>. Diálogos ficam centrados, como deve ser.</span></div>
+        <div><b>Nada nasce do zero</b><span class="muted">Flutuantes partem de 96% do tamanho com transparência, nunca de <code>scale(0)</code>.</span></div>
+        <div><b>Redução de movimento nos flutuantes</b><span class="muted">Todos têm <code>motion-reduce:animate-none</code>, e a fila de arquivos troca a barra animada por uma barra estática.</span></div>
+        <div><b>Hover só onde há mouse</b><span class="muted">O Tailwind 4 só aplica <code>hover:</code> em aparelhos com ponteiro. Toque não fica com realce preso.</span></div>
+        <div><b>Progresso que parece rápido</b><span class="muted">A importação por link enche rápido e desacelera até 90% em 8 s, sem porcentagem falsa. É percepção de desempenho bem feita.</span></div>
+        <div><b>Tudo em CSS</b><span class="muted">Não há biblioteca de animação em JavaScript. As animações rodam fora da thread principal e não travam quando a página está carregando.</span></div>
+        <div><b>Expansão por grid</b><span class="muted">Painéis abrem com <code>grid-rows-[0fr]→[1fr]</code> em vez de <code>max-height</code>. Correto.</span></div>
+        <div><b>Tooltip com aquecimento</b><span class="muted">O primeiro espera 400 ms; os seguintes abrem na hora e fecham sem atraso.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Summary table -->
+  <section class="grid">
+    <div class="label rule"><div class="num">04</div><div class="kicker">Achados</div></div>
+    <div class="body rule">
+      <h2>Por ordem de retorno: efeito ÷ esforço</h2>
+      <div class="scroll">
+        <table class="summary">
+          <thead><tr><th>#</th><th>Peso</th><th>Onde se vê</th><th>Achado</th><th>Correção</th></tr></thead>
+          <tbody>
+            <tr><td class="n">A1</td><td><span class="sev alta">Alta</span></td><td>⌘K em qualquer tela</td><td>A busca global abre e fecha com animação e desfoque</td><td>Abrir e fechar seco, só na busca</td></tr>
+            <tr><td class="n">A2</td><td><span class="sev alta">Alta</span></td><td>Hoje, Kanban, Calendário</td><td>O realce dos cartões leva 500 ms e anima sombra e espaçamento</td><td>150 ms, só fundo e sombra</td></tr>
+            <tr><td class="n">A3</td><td><span class="sev alta">Alta</span></td><td>Toda lista de ações</td><td>Os ícones de fase saltam toda vez que a lista aparece</td><td>Animar só quando a fase muda</td></tr>
+            <tr><td class="n">M1</td><td><span class="sev media">Média</span></td><td>Navegar com Tab</td><td>O contorno de foco aparece com atraso de 150 ms</td><td>Listar as propriedades e deixar o contorno fora</td></tr>
+            <tr><td class="n">M2</td><td><span class="sev media">Média</span></td><td>Fechar menus e diálogos</td><td>A saída usa uma curva que começa devagar</td><td>Saída com curva rápida, mesmos 150 ms</td></tr>
+            <tr><td class="n">M3</td><td><span class="sev media">Média</span></td><td>Botões só com ícone</td><td>O tooltip cresce do centro e anima mesmo quando já está aquecido</td><td>Origem no botão, 125 ms</td></tr>
+            <tr><td class="n">M4</td><td><span class="sev media">Média</span></td><td>iPhone e Android</td><td>Zoom ao tocar em campos, flash cinza no toque, altura errada</td><td>16 px no celular, <code>dvh</code>, sem realce</td></tr>
+            <tr><td class="n">B1</td><td><span class="sev baixa">Baixa</span></td><td>Arrastar para reordenar</td><td>Os vizinhos deslizam em 350 ms</td><td>200 ms</td></tr>
+            <tr><td class="n">B2</td><td><span class="sev baixa">Baixa</span></td><td>Todo botão Prism</td><td>Ao clicar, o botão desce 1 px em vez de encolher</td><td><code>scale(0.97)</code></td></tr>
+            <tr><td class="n">B3</td><td><span class="sev baixa">Baixa</span></td><td>Gaveta → Instagram → estratégias</td><td>O acordeão usa a curva genérica, sem redução de movimento; a seta troca de repente</td><td>200 ms, curva do app, seta gira</td></tr>
+            <tr><td class="n">B4</td><td><span class="sev baixa">Baixa</span></td><td>Galeria <code>/ui</code> → Sheet</td><td>O painel lateral entra com curva simétrica e sem redução de movimento</td><td>Curva de gaveta</td></tr>
+            <tr><td class="n">B5</td><td><span class="sev baixa">Baixa</span></td><td>Métricas, cota de IA</td><td>Barras animam largura; há uma animação sem uso</td><td>Limpeza</td></tr>
+            <tr><td class="n">O1</td><td><span class="sev op">Oport.</span></td><td>Abrir uma ação</td><td>A gaveta da ação aparece e some de repente</td><td>Deslizar 24 px ao abrir por clique</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Details -->
+  <section class="grid">
+    <div class="label rule"><div class="num">05</div><div class="kicker">Detalhe</div></div>
+    <div class="body rule">
+      <h2>Cada achado, com o antes e o depois</h2>
+      <p class="muted">Em cada item: o que se vê na tela, onde abrir, o código e o que você precisa decidir. Os valores do “Depois” saem das skills e não foram aproximados.</p>
+    </div>
+  </section>
+
+  <!-- A1 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">A1</div><div class="sev alta">Alta · Propósito e frequência</div><div class="where">Qualquer tela do app → ⌘K</div></div>
+    <div class="body rule">
+      <h3>A busca global abre com animação</h3>
+      <p><b>O que se vê:</b> ao apertar ⌘K, a caixa da busca cresce de 96% para 100% e o fundo escurece com desfoque durante 200 ms. Ao fechar, mais 150 ms.</p>
+      <p><b>Por que importa:</b> é o atalho mais repetido do app. A regra das skills para algo usado 100 vezes por dia é direta: nenhuma animação. O Raycast não anima por isso. Animação em ação de teclado faz o app parecer atrasado em relação à mão. O desfoque em tela inteira também é a operação mais cara de pintar, e é justamente a que a busca dispara.</p>
+      <h4>Código</h4>
+      <p class="path">app/components/prism/command.tsx:108 → app/components/prism/dialog.tsx:49 e :126</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>PrismCommandDialog herda <code>data-entering:animate-overlay-pop-in</code> do PrismDialog</td><td>Na busca: <code>data-entering:animate-none data-exiting:animate-none</code> no conteúdo e no fundo</td><td>Atalho de teclado não anima. Os outros diálogos continuam animados.</td></tr>
+        <tr><td>Fundo <code>backdrop-blur-sm</code> com fade de 200 ms</td><td>Fundo aparece já pronto (com ou sem desfoque, sem transição)</td><td>Some a fração de segundo entre apertar e poder digitar.</td></tr>
+      </tbody></table></div>
+      <div class="decide"><b>Para decidir</b>A busca deve abrir “seca”, sem nenhum movimento? Antes de aprovar, abra a busca dez vezes seguidas e compare com o Spotlight do Mac.</div>
+    </div>
+  </article>
+
+  <!-- A2 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">A2</div><div class="sev alta">Alta · Frequência e desempenho</div><div class="where">Hoje, Kanban, Prioridade, Calendário → passar o mouse pelos cartões</div></div>
+    <div class="body rule">
+      <h3>O realce dos cartões de ação é lento</h3>
+      <p><b>O que se vê:</b> passando o mouse por uma coluna de ações, fundo, borda e sombra levam meio segundo para acender e apagar. O realce fica atrás do cursor, e três ou quatro cartões ficam meio acesos ao mesmo tempo.</p>
+      <p><b>Por que importa:</b> hover acontece dezenas a centenas de vezes por dia, e as skills pedem tirar ou reduzir muito. 500 ms está acima até do teto de 300 ms para elementos de interface comuns. Animar <code>box-shadow</code> repinta cada cartão a cada quadro, e <code>padding</code> recalcula o layout da lista.</p>
+      <h4>Código</h4>
+      <p class="path">app/components/features/ActionItem.tsx:150–163 (o espelho na galeria fica em ui-sections/TokensFocusSection.tsx:377)</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>transition-[color,background-color,border-color,box-shadow,padding] duration-500</td><td>transition-[background-color,box-shadow] duration-150 ease-motion-standard</td><td>Só o que muda no hover, em tempo de resposta.</td></tr>
+        <tr><td>padding animado</td><td>padding sem transição</td><td>Mudança de espaçamento (modo seleção) deve ser imediata. Animar layout custa quadros.</td></tr>
+      </tbody></table></div>
+      <div class="decide"><b>Para decidir</b>Se o realce em 150 ms ainda parecer “mole”, a alternativa é sem transição nenhuma. Antes de aprovar, passe o mouse rápido de cima a baixo numa coluna cheia do Kanban.</div>
+    </div>
+  </article>
+
+  <!-- A3 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">A3</div><div class="sev alta">Alta · Propósito e origem</div><div class="where">Hoje, Calendário (trocar de mês), filtros, resultados da busca</div></div>
+    <div class="body rule">
+      <h3>Os ícones de fase saltam toda vez que a lista aparece</h3>
+      <p><b>O que se vê:</b> ao abrir Hoje, trocar o mês ou mudar um filtro, todos os pontinhos de fase e os círculos de “concluído” nascem com 30% do tamanho, passam do ponto como uma mola e assentam em meio segundo. São dezenas ao mesmo tempo. Na busca é provável que aconteça a cada letra digitada, porque os resultados novos montam de novo (não confirmei na tela).</p>
+      <p><b>Por que importa:</b> o salto tem um propósito legítimo, que é mostrar que a fase mudou. Mas hoje ele roda na montagem, quando nada mudou, e por isso vira ruído. Partir de 30% está perto do “nascer do nada” que as skills proíbem. Também não há redução de movimento.</p>
+      <h4>Código</h4>
+      <p class="path">app/components/uzzina/UPhaseIcon.tsx:44 (ponto) e :57 (concluído) · app/tailwind.css:1273–1286</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>animate-pop em toda montagem</td><td>Classe aplicada só quando a fase de um item já visível muda</td><td>Animação de estado só quando o estado muda.</td></tr>
+        <tr><td>scale(0.3) → 1, 500ms cubic-bezier(0.34, 1.56, 0.64, 1)</td><td>scale(0.9) + opacity 0 → 1, 200ms cubic-bezier(0.23, 1, 0.32, 1)</td><td>Nada nasce do quase zero. Interface fica abaixo de 300 ms.</td></tr>
+        <tr><td>sem redução de movimento</td><td>motion-reduce:animate-none</td><td>Quem pede menos movimento não vê dezenas de saltos.</td></tr>
+      </tbody></table></div>
+      <div class="decide"><b>Para decidir</b>O “concluído” pode manter uma mola leve (bounce até 0,2) por ser o momento de recompensa. Os pontinhos das outras fases não deveriam ter mola. Antes de aprovar, troque a fase de uma ação na gaveta e veja só aquele ícone reagir.</div>
+    </div>
+  </article>
+
+  <!-- M1 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">M1</div><div class="sev media">Média · Teclado</div><div class="where">Qualquer tela → navegar com Tab pelos botões</div></div>
+    <div class="body rule">
+      <h3>O contorno de foco aparece com atraso</h3>
+      <p><b>O que se vê:</b> com Tab, o contorno de 3 px nos botões, checkboxes, rádios, selos e acordeões aparece crescendo durante 150 ms, em vez de surgir na hora.</p>
+      <p><b>Por que importa:</b> <code>transition-all</code> anima todas as propriedades, incluindo a cor, a espessura e o afastamento do contorno. Foco por teclado é a ação que as skills mandam nunca animar. Há 17 usos de <code>transition-all</code> no app; os do Prism são os que mais pesam.</p>
+      <h4>Código</h4>
+      <p class="path">prism/button.tsx:55 · prism/checkbox.tsx:26 · prism/radio-group.tsx:25 · prism/badge.tsx:7 · prism/accordion.tsx:80 e :108</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>transition-all</td><td>transition-[color,background-color,border-color,box-shadow,transform]</td><td>Propriedades explícitas. O contorno de foco fica fora e aparece na hora.</td></tr>
+      </tbody></table></div>
+      <p class="muted">Limite: confirmado pela regra do CSS, não medido no navegador nesta rodada.</p>
+    </div>
+  </article>
+
+  <!-- M2 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">M2</div><div class="sev media">Média · Curva</div><div class="where">Fechar qualquer menu, seleção, popover ou diálogo</div></div>
+    <div class="body rule">
+      <h3>A saída começa devagar</h3>
+      <p><b>O que se vê:</b> ao fechar um menu, ele hesita por uma fração e depois some acelerando. Com 150 ms é sutil, mas acontece em todo flutuante do app.</p>
+      <p><b>Por que importa:</b> <code>cubic-bezier(0.4, 0, 1, 1)</code> é uma curva “ease-in”. As skills não abrem exceção: em interface, entrada e saída usam curva que começa rápido, porque o primeiro instante é o que o olho acompanha.</p>
+      <h4>Código</h4>
+      <p class="path">app/tailwind.css:436 (token) · :1259 e :1269 (saídas)</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>--ease-motion-exit: cubic-bezier(0.4, 0, 1, 1)</td><td>--ease-motion-exit: cubic-bezier(0.23, 1, 0.32, 1)</td><td>Saída responde na hora. Mantém os 150 ms.</td></tr>
+      </tbody></table></div>
+      <div class="decide"><b>Para decidir</b>Essa curva está registrada no contrato do Prism (seção Movimento), por isso só muda com sua aprovação. Antes de aprovar, abra e feche o menu de um botão várias vezes, depressa.</div>
+    </div>
+  </article>
+
+  <!-- M3 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">M3</div><div class="sev media">Média · Origem e tempo</div><div class="where">Barra de botões só com ícone (cabeçalho, gaveta, editor)</div></div>
+    <div class="body rule">
+      <h3>O tooltip cresce do centro e anima mesmo aquecido</h3>
+      <p><b>O que se vê:</b> o balão de dica cresce a partir do próprio meio, não do botão. Depois do primeiro, os seguintes abrem sem espera (correto), mas ainda tocam 200 ms de animação, o que faz a barra parecer mais lenta do que é.</p>
+      <h4>Código</h4>
+      <p class="path">app/components/prism/tooltip.tsx:33</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>sem origin, crescimento do centro</td><td>origin-(--trigger-anchor-point), igual ao popover</td><td>Flutuante ancorado nasce do gatilho.</td></tr>
+        <tr><td>pop 200 ms em todo tooltip</td><td>125 ms; e 0 ms quando outro tooltip acabou de fechar</td><td>Dicas seguidas devem ser instantâneas.</td></tr>
+      </tbody></table></div>
+      <p class="muted">Incerteza: o React Aria não parece expor um atributo de “aquecido”. Se não expuser, a parte possível é a origem e os 125 ms. Precisa de verificação antes de prometer o resto.</p>
+    </div>
+  </article>
+
+  <!-- M4 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">M4</div><div class="sev media">Média · Celular</div><div class="where">Qualquer campo de texto no iPhone; qualquer toque em botão</div></div>
+    <div class="body rule">
+      <h3>No celular, o app ainda parece um site</h3>
+      <p><b>Zoom ao tocar em campos.</b> O iPhone amplia a página quando o campo tem letra menor que 16 px e não volta sozinho. O <code>PrismInput</code> usa 14 px (<span class="path">prism/input.tsx:9</span>). A correção nunca é travar o zoom com <code>maximum-scale</code>; é a letra.</p>
+      <p><b>Flash cinza no toque.</b> Não há <code>-webkit-tap-highlight-color: transparent</code> global, então cada toque pisca um retângulo cinza por cima do estado do Prism.</p>
+      <p><b>Altura de tela.</b> <code>.page-height</code> usa <code>100vh</code> (<span class="path">app/tailwind.css:737</span>), e há 11 usos de <code>h-screen</code>/<code>100vh</code> em componentes. No celular essa altura inclui a barra do navegador escondida, e o rodapé fica cortado.</p>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>text-sm no campo</td><td>text-base sm:text-sm</td><td>16 px só em tela pequena; o desktop continua igual.</td></tr>
+        <tr><td>sem regra de toque</td><td>html { -webkit-tap-highlight-color: transparent }</td><td>O feedback fica com o estado pressionado do próprio botão.</td></tr>
+        <tr><td>h-[calc(100vh-68px)]</td><td>h-[calc(100dvh-68px)]</td><td>Acompanha a área realmente visível.</td></tr>
+      </tbody></table></div>
+      <div class="decide"><b>Para decidir</b>A regra de texto do app diz “campos em 14 px”. Os 16 px no celular seriam uma exceção a ela. Antes de aprovar, teste num iPhone de verdade: o simulador não reproduz o zoom nem a barra do navegador.</div>
+    </div>
+  </article>
+
+  <!-- B1–B5 -->
+  <article class="finding grid">
+    <div class="label rule"><div class="id">B1–B5</div><div class="sev baixa">Baixa · Acabamento</div><div class="where">Itens menores, juntos</div></div>
+    <div class="body rule">
+      <h3>Acabamento</h3>
+      <div class="scroll"><table class="ba"><thead><tr><th>Antes</th><th>Depois</th><th>Por quê</th></tr></thead><tbody>
+        <tr><td>B1 · DnD.tsx:99–102 — vizinhos deslizam em 350ms cubic-bezier(0.25, 1, 0.5, 1)</td><td>200ms cubic-bezier(0.23, 1, 0.32, 1)</td><td>Reordenar acontece dezenas de vezes por dia. O comentário no código diz que o tempo foi aumentado de propósito; só mude se concordar.</td></tr>
+        <tr><td>B2 · button.tsx:55 — active:translate-y-px</td><td>active:scale-[0.97] com transform 160ms ease-motion-standard</td><td>Encolher 3% confirma o clique de forma mais clara. Manter a exceção para botões que abrem menu, que já está certa.</td></tr>
+        <tr><td>B3 · accordion.tsx:142 — transition-[height] com tempo e curva padrão; :92–99 troca seta ↓ por ↑</td><td>duration-200 ease-motion-standard motion-reduce:transition-none; uma seta só, rotate-180 em 200 ms</td><td>Altura medida é exceção aceita; falta a curva do app e a redução de movimento. A seta girando explica o que aconteceu.</td></tr>
+        <tr><td>B4 · sheet.tsx:76 — transition duration-200 ease-in-out, 40 px</td><td>cubic-bezier(0.32, 0.72, 0, 1), 250 ms entrada / 200 ms saída, motion-reduce</td><td>Painel lateral usa curva de gaveta. Hoje só aparece na galeria /ui.</td></tr>
+        <tr><td>B5 · tailwind.css:1177–1192 spin-gradient sem uso; DashboardMetrics.tsx:226 e UAIAllowanceMeter.tsx:29 animam width (300 e 500 ms); UPhaseIcon.tsx:85 e :93 transition-all 500</td><td>Apagar a animação sem uso; transições só da propriedade que muda; barras sem animação ou por scaleX</td><td>Dado funcional lê melhor sem movimento. Largura recalcula layout.</td></tr>
+      </tbody></table></div>
+    </div>
+  </article>
+
+  <!-- 06 Opportunity -->
+  <section class="grid">
+    <div class="label rule"><div class="num">06</div><div class="kicker">Oportunidade</div></div>
+    <div class="body rule">
+      <h2>A gaveta da ação aparece do nada</h2>
+      <p><b>O que se vê:</b> ao clicar numa ação, a gaveta e o fundo escuro surgem prontos à direita; ao fechar, somem de uma vez. É o único painel grande do app sem nenhuma explicação espacial de onde veio.</p>
+      <p><b>Proposta:</b> só quando aberta por clique, a gaveta entra deslizando 24 px com transparência, em 220 ms <code>cubic-bezier(0.32, 0.72, 0, 1)</code>; o fundo escurece em 150 ms; a saída leva 150 ms. Aberta pela busca ou por teclado, continua instantânea. O foco não espera a animação.</p>
+      <p class="path">app/components/features/action-drawer/ActionDrawerPanel.tsx:80–107</p>
+      <p class="muted">Incerteza honesta: a saída exige manter o painel montado por 150 ms, e a gaveta tem regras próprias de formulários sempre montados e trava de rolagem. O esforço é médio, e a sensação só se julga na tela, em câmera lenta. Procurei outras oportunidades; nenhuma se sustentou com evidência no código.</p>
+    </div>
+  </section>
+
+  <!-- 07 Order -->
+  <section class="grid">
+    <div class="label rule"><div class="num">07</div><div class="kicker">Próximos passos</div></div>
+    <div class="body rule">
+      <h2>Ordem sugerida</h2>
+      <ol class="order">
+        <li><span><b>A1, A3, A2.</b> Três mudanças pequenas nas superfícies mais repetidas. É onde está quase todo o ganho.</span></li>
+        <li><span><b>M1.</b> Trocar <code>transition-all</code> por propriedades explícitas no Prism. Mecânico e sem risco visual.</span></li>
+        <li><span><b>Decisões suas:</b> curva de saída (M2), 16 px no celular (M4), tempo do arrastar (B1), botão que encolhe (B2).</span></li>
+        <li><span><b>M3, B3–B5.</b> Acabamento e limpeza.</span></li>
+        <li><span><b>O1.</b> Só depois de A1–A3, com protótipo e teste em câmera lenta.</span></li>
+        <li><span><b>Fora daqui:</b> rodar <code>break-ui</code> nos cartões de ação, com nomes longos, muitos parceiros e listas vazias. Exige mexer nos dados de demonstração e precisa da sua autorização.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 08 Limits -->
+  <section class="grid">
+    <div class="label rule"><div class="num">08</div><div class="kicker">Limites</div></div>
+    <div class="body rule">
+      <h2>O que esta avaliação não comprova</h2>
+      <ul class="plain">
+        <li>Tudo foi confirmado lendo o código no commit <code>0c50b5dd</code>, linha por linha. A medição no navegador não foi feita: o servidor local subiu, mas a navegação do painel foi recusada.</li>
+        <li>Nenhum teste em aparelho real. As skills exigem isso para M4 e para qualquer gesto.</li>
+        <li>Sensação de curva e de mola não se julga só pelo código. Os itens A2, A3 e O1 pedem conferência visual em câmera lenta.</li>
+        <li>Não li o levantamento do Astra nem o CURRENT. Divergências entre os dois relatórios são esperadas e úteis.</li>
+        <li>Nada foi alterado no app. Este arquivo é o único criado.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer><span>UZZINA</span><span>Movimento e interação</span><span>Skills emilkowalski/skills</span><span>28.11.2026</span></footer>
+</main>
+</body>
+</html>

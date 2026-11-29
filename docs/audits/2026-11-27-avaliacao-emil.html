@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fafafa">
+  <title>Avaliação da UZZINA · Design engineering</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #fafafa;
+      --ink: #0e0e0e;
+      --muted: #646464;
+      --line: #dedede;
+      --surface: #f4f4f4;
+      --accent: #c92e19;
+      --high: #b3261e;
+      --medium: #785a12;
+      --grid: 8px;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: oklch(0.2 0.01 250);
+        --ink: oklch(0.94 0 0);
+        --muted: oklch(0.73 0 0);
+        --line: oklch(0.35 0 0);
+        --surface: oklch(0.25 0.01 250);
+        --accent: #ff7461;
+        --high: #ff8a80;
+        --medium: #e8ca74;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; background: var(--page); }
+    body { margin: 0; background: var(--page); color: var(--ink); font-size: 16px; line-height: 1.55; }
+    a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { color: var(--accent); }
+    a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-height: 100vh; }
+    .rail { position: sticky; top: 0; display: flex; height: 100vh; flex-direction: column; border-right: 1px solid var(--line); padding: 28px 20px; }
+    .wordmark { font-size: 13px; font-weight: 700; letter-spacing: .13em; }
+    .rail-note { margin-top: auto; color: var(--muted); font-size: 12px; }
+    nav { display: grid; gap: 8px; margin-top: 64px; }
+    nav a { color: var(--muted); font-size: 13px; text-decoration: none; }
+    main { width: min(100%, 1060px); padding: 52px clamp(24px, 6vw, 88px) 96px; }
+    .eyebrow, .meta { font: 12px/1.4 "Courier New", monospace; letter-spacing: .04em; color: var(--muted); }
+    .eyebrow { color: var(--accent); text-transform: uppercase; }
+    h1 { max-width: 820px; margin: 24px 0; font-size: clamp(42px, 8vw, 94px); font-weight: 600; letter-spacing: -.065em; line-height: .91; }
+    h2 { margin: 0 0 24px; font-size: clamp(27px, 4vw, 42px); font-weight: 550; letter-spacing: -.045em; line-height: 1.08; }
+    h3 { margin: 0 0 10px; font-size: 19px; font-weight: 600; letter-spacing: -.025em; }
+    p { max-width: 70ch; margin: 0 0 18px; }
+    .intro { max-width: 62ch; font-size: 20px; line-height: 1.48; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 30px 0 64px; }
+    section { scroll-margin-top: 32px; padding: 58px 0; border-top: 1px solid var(--line); }
+    .section-index { display: block; margin-bottom: 14px; color: var(--accent); font: 12px "Courier New", monospace; }
+    .skills { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+    .skill { min-height: 112px; padding: 17px 14px 18px 0; border-bottom: 1px solid var(--line); }
+    .skill:nth-child(odd) { padding-right: 22px; }
+    .skill:nth-child(even) { padding-left: 18px; border-left: 1px solid var(--line); }
+    .skill b { font-size: 14px; }
+    .skill p { margin: 5px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .finding { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 20px; padding: 23px 0; border-top: 1px solid var(--line); }
+    .finding:first-of-type { border-top: 0; }
+    .rank { padding-top: 4px; font: 11px "Courier New", monospace; text-transform: uppercase; }
+    .rank.high { color: var(--high); }
+    .rank.medium { color: var(--medium); }
+    .evidence { color: var(--muted); font-size: 13px; }
+    .evidence a { text-decoration: none; border-bottom: 1px solid var(--line); }
+    .capture { display: block; width: min(100%, 480px); height: auto; margin: 22px 0; border: 1px solid var(--line); }
+    figure { margin: 28px 0 0; }
+    figcaption { color: var(--muted); font: 12px "Courier New", monospace; }
+    .preserve { display: grid; grid-template-columns: repeat(2,1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+    .preserve article { padding: 20px; background: var(--page); }
+    .preserve p { margin: 0; color: var(--muted); font-size: 14px; }
+    .decision { padding: 25px; background: var(--surface); border-left: 3px solid var(--accent); }
+    .decision p { margin: 0; font-size: 18px; }
+    footer { padding-top: 25px; color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .rail { position: relative; height: auto; padding: 17px 22px; border-right: 0; border-bottom: 1px solid var(--line); }
+      nav { display: flex; gap: 18px; overflow-x: auto; margin-top: 15px; padding: 3px 0; white-space: nowrap; }
+      .rail-note { display: none; }
+      main { padding: 35px 22px 65px; }
+      .hero-meta { margin-bottom: 42px; }
+      section { padding: 42px 0; }
+      .finding { grid-template-columns: 1fr; gap: 5px; }
+    }
+    @media (max-width: 430px) {
+      .skills { grid-template-columns: 1fr; }
+      .skill:nth-child(even) { padding-left: 0; border-left: 0; }
+      .preserve { grid-template-columns: 1fr; }
+      .intro { font-size: 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <div class="wordmark">UZZINA <span style="color:var(--accent)">/</span> ESTUDO</div>
+    <nav aria-label="Índice">
+      <a href="#direcao">Por onde começar</a>
+      <a href="#skills">20 skills</a>
+      <a href="#achados">Achados</a>
+      <a href="#preservar">Preservar</a>
+      <a href="#cobertura">Cobertura</a>
+    </nav>
+    <div class="rail-note">INTERFACE · INTERAÇÃO · 2026</div>
+  </aside>
+  <main>
+    <header id="direcao">
+      <div class="eyebrow">Avaliação de produto · 27 nov 2026</div>
+      <h1>O app<br>sob exame.</h1>
+      <p class="intro">Uma leitura da interface da UZZINA pelas skills de design engineering de Emil Kowalski, com testes locais de teclado, toque e telas estreitas.</p>
+      <div class="hero-meta meta"><span>WEB APP</span><span>20 SKILLS MAPEADAS</span><span>CHROMIUM · 320–1440 PX</span></div>
+      <h2>Começar pelo caminho de uma ação.</h2>
+      <p>Eu começaria com <strong>improve-animations</strong> em Hoje → ação → gaveta, usando <strong>emil-design-eng</strong> como critério. Esse fluxo ajuda a distinguir abrir, editar e reposicionar uma ação. A avaliação já mostrou diferenças entre clique e teclado e entre dois ponteiros no mesmo gesto.</p>
+      <p>Em seguida, usaria <strong>break-ui</strong> em larguras estreitas e <strong>mobile-native</strong> para conferir teclado e toque em um aparelho físico.</p>
+    </header>
+    <section id="skills">
+      <span class="section-index">01 / MÉTODO</span>
+      <h2>As 20 skills<br>e seu papel aqui.</h2>
+      <div class="skills">
+        <article class="skill"><b>ask-emil</b><p>Escolher o processo adequado ao problema.</p></article>
+        <article class="skill"><b>emil-design-eng</b><p>Critérios para acabamento, movimento e interação.</p></article>
+        <article class="skill"><b>improve-animations</b><p>Mapear animações e ordenar correções.</p></article>
+        <article class="skill"><b>break-ui</b><p>Estressar o layout com conteúdo e estados extremos.</p></article>
+        <article class="skill"><b>mobile-native</b><p>Revisar teclado, toque e viewport no celular.</p></article>
+        <article class="skill"><b>gestures</b><p>Examinar arraste, cancelamento e entrega de velocidade.</p></article>
+        <article class="skill"><b>apple-design</b><p>Princípios de resposta física e continuidade.</p></article>
+        <article class="skill"><b>animation-performance</b><p>Medir quadros e trabalho do navegador.</p></article>
+        <article class="skill"><b>remove-animations</b><p>Localizar movimento que atrasa tarefas frequentes.</p></article>
+        <article class="skill"><b>find-animation-opportunities</b><p>Encontrar mudanças de estado que precisam de clareza.</p></article>
+        <article class="skill"><b>choreograph</b><p>Coordenar vários elementos em transição.</p></article>
+        <article class="skill"><b>ask-sonner</b><p>Resolver questões específicas de toasts.</p></article>
+        <article class="skill"><b>animation-vocabulary</b><p>Nomear com precisão um comportamento visual.</p></article>
+        <article class="skill"><b>prototype</b><p>Comparar modelos interativos antes de implementar.</p></article>
+        <article class="skill"><b>emil-prototype</b><p>Versão local do prototipador do autor; comparar alternativas.</p></article>
+        <article class="skill"><b>animate</b><p>Construir um efeito aprovado para a interface web.</p></article>
+        <article class="skill"><b>pick-ui-library</b><p>Escolher biblioteca quando a necessidade justificar.</p></article>
+        <article class="skill"><b>review-animations</b><p>Revisar o movimento em uma alteração concluída.</p></article>
+        <article class="skill"><b>learn-taste</b><p>Registrar princípios que o proprietário aprovou.</p></article>
+        <article class="skill"><b>animate-expo · write-swift</b><p>Construção nativa para Expo ou Swift; a UZZINA examinada é uma SPA web.</p></article>
+      </div>
+      <p class="evidence" style="margin-top:18px">O catálogo público enumera 19 skills. O registro de instalação local inclui 20 e lista <code>write-swift</code> no guia ask-emil. A skill local <code>emil-prototype</code> corresponde ao prototipador do autor; <code>prototype</code> também existe em outra origem.</p>
+    </section>
+    <section id="achados">
+      <span class="section-index">02 / EVIDÊNCIA</span>
+      <h2>O que interfere<br>no uso cotidiano.</h2>
+      <p class="evidence">“Reproduzido” indica ensaio local em Chromium com dados fictícios. O código foi inspecionado para achados sem reprodução dedicada.</p>
+      <article class="finding"><div class="rank high">01 · Alta</div><div><h3>Editar o título pelo teclado</h3><p>Em Calendário → ação, Tab alcança o título. Enter abre o tratamento da linha e não inicia a edição. Clique inicia. Testado a 390 e 1440 px.</p><p class="evidence"><strong>Próximo passo:</strong> conferir Tab, Enter, Espaço e clique, inclusive no modo de seleção. Separar ativação da linha e do título.</p></div></article>
+      <article class="finding"><div class="rank high">02 · Alta consequência</div><div><h3>Dois ponteiros na Linha do tempo</h3><p>Um arraste fictício iniciado com mouse foi deslocado e confirmado por um segundo ponteiro de toque. A barra mudou dez minutos em eventos sintetizados.</p><p class="evidence"><strong>Próximo passo:</strong> validar em equipamento híbrido que apenas o ponteiro inicial move ou confirma o horário.</p></div></article>
+      <article class="finding"><div class="rank high">03 · 320–375 px</div><div><h3>Comando cortado em Notificações</h3><p>“Marcar todas como lidas” ultrapassa o contêiner estreito e perde o fim do texto.</p><figure><img class="capture" src="2026-11-27-notificacoes-320.png" alt="Notificações da UZZINA em 320 pixels, com o final do comando cortado"><figcaption>ESTADO VAZIO · LARGURA DE 320 PX</figcaption></figure><p class="evidence"><strong>Próximo passo:</strong> permitir que o comando passe para uma segunda linha. O título e o botão devem continuar inteiros.</p></div></article>
+      <article class="finding"><div class="rank medium">04 · Médio</div><div><h3>Calendário esconde horário e criação</h3><p>Em toque simulado, o botão de criar ação mede 24 × 24 px, mas fica invisível em repouso. O horário da ação também não aparece ao focar o título com teclado.</p><p class="evidence"><strong>Próximo passo:</strong> dar uma indicação visível no toque e conferir acesso pelo foco. Avaliar horário fixo em uma semana cheia.</p></div></article>
+      <article class="finding"><div class="rank medium">05 · Média</div><div><h3>A busca global traz um nome em inglês</h3><p>⌘K abre a busca com o nome acessível “Command Palette”. Digitação, duas pressões de Escape e preferência por movimento reduzido foram exercitadas.</p><p class="evidence"><strong>Próximo passo:</strong> nomear o diálogo “Busca global” e comparar a abertura pelo atalho com o uso frequente desse comando.</p></div></article>
+      <article class="finding"><div class="rank medium">06 · Média</div><div><h3>O progresso da IA estima uma porcentagem</h3><p>A barra avança por tempo e informa o valor como porcentagem. A atualização linear escreve no estado React durante a geração.</p><p class="evidence"><strong>Próximo passo:</strong> avaliar se “Gerando” descreve melhor o trabalho até que haja progresso real do provedor. Medir o custo antes de otimizar.</p></div></article>
+      <article class="finding"><div class="rank medium">07 · Média</div><div><h3>Avanços rápidos no carrossel</h3><p>A navegação solicita rolagem suave. O destino do avanço seguinte pode ser calculado antes da primeira rolagem alcançar o próximo slide.</p><p class="evidence"><strong>Próximo passo:</strong> experimentar dois avanços rápidos em três imagens e repetir com redução de movimento.</p></div></article>
+      <article class="finding"><div class="rank medium">08 · Média</div><div><h3>Teclado do celular e toque prolongado</h3><p>O campo de e-mail da equipe mede 14 px. O zoom automático depende da reprodução em Safari/iPhone. Em Gerenciar arquivos, qualquer movimento cancela a seleção por toque longo.</p><p class="evidence"><strong>Próximo passo:</strong> testar o formulário no telefone e diferenciar pequenos desvios de toque da rolagem intencional.</p></div></article>
+      <article class="finding"><div class="rank medium">09 · Média</div><div><h3>Mensagens de Uso de IA pequenas</h3><p>Explicações de falha e saldo reservado usam 12 px em Minha Conta → Uso de IA.</p><p class="evidence"><strong>Próximo passo:</strong> usar 16 px nas frases que orientam a decisão, mantendo os metadados curtos mais discretos.</p></div></article>
+    </section>
+    <section id="preservar">
+      <span class="section-index">03 / ACERTOS</span>
+      <h2>Há bons padrões<br>dentro do app.</h2>
+      <div class="preserve">
+        <article><h3>Importação</h3><p>Progresso sem porcentagem inventada, alternativa imóvel com movimento reduzido e contagem de arquivos confirmados.</p></article>
+        <article><h3>Prism</h3><p>Os diálogos têm movimento reduzido e duração compartilhada. O posicionamento considera a área visível quando o teclado abre.</p></article>
+        <article><h3>Cloudinary</h3><p>Toasts distinguem resultado parcial e remoção confirmada.</p></article>
+        <article><h3>Leads</h3><p>O detalhe permite quebra de textos longos.</p></article>
+      </div>
+      <p style="margin-top:22px">Planejamento informa que precisa de tela ampla. A barra completa do editor horizontal é uma decisão já documentada pelo proprietário.</p>
+    </section>
+    <section id="cobertura">
+      <span class="section-index">04 / LIMITES</span>
+      <h2>O que foi visto.</h2>
+      <p>O Chromium abriu 19 endereços a 320 e 1440 px, cobrindo entrada, equipe, portal, Hoje, Publicações, Planejamento, perfil, parceiro, Notificações, Ajuda, Leads, administração e galeria Prism. A varredura mediu largura do documento e controles fora da janela. Um estado vazio de notificações e dados fictícios foram usados nos ensaios.</p>
+      <p>Leitor de tela, Safari em aparelho, desempenho em celular físico e validação em produção permanecem pendentes. A frequência mencionada é estimativa de uso, sem telemetria.</p>
+      <div class="decision"><p><strong>Por onde agir:</strong> primeiro corrigir a edição do título por teclado. Em paralelo, validar o gesto da Linha do tempo em um dispositivo híbrido. O corte de Notificações tem aceitação visual objetiva e é o ajuste mais simples de conferir.</p></div>
+      <footer>Estudo local · checkout main, base 0c50b5dd · sem mudanças funcionais ou publicação</footer>
+    </section>
+  </main>
+</div>
+</body>
+</html>

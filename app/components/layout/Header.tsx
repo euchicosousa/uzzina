@@ -410,9 +410,10 @@ export function Header({
       className="border_after mx-2 flex items-center justify-between border-x border-transparent lg:mx-8"
       style={{ paddingRight: scrollbarWidth }}
     >
-      <div className="flex items-center gap-2 py-4">
+      <div className="flex items-center gap-2 py-3">
         {/* Logo */}
         <Link
+          className="rounded-2xl px-2 py-1 squircle"
           aria-label="Ir para o início da UZZINA"
           onClick={guardLinkClick("/app")}
           to="/app"

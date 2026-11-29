@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Parecer sobre a avaliação do Opus · UZZINA</title>
+  <style>
+    :root {
+      /* Neutros de Ônix. Fundo e texto usam os hexadecimais pedidos no modo claro. */
+      --page: #fafafa;
+      --ink: #0e0e0e;
+      --muted: oklch(.448 .001 200);
+      --line: oklch(.87 .002 200);
+      --panel: oklch(.94 .002 200);
+      font: 100%/1.55 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --page: oklch(.2 .01 250); --ink: #fafafa; --muted: oklch(.749 .01 250); --line: oklch(.35 .01 250); --panel: oklch(.25 .01 250); }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--page); color: var(--ink); }
+    main { max-width: 1160px; margin: auto; padding: clamp(20px, 5vw, 72px); }
+    header { border-top: 6px solid var(--ink); padding-top: 14px; }
+    .meta { color: var(--muted); font-size: .8125rem; font-weight: 600; }
+    h1 { max-width: 16ch; margin: 40px 0 24px; font-size: clamp(2.5rem, 7vw, 5.5rem); line-height: 1; }
+    h2 { margin: 0 0 16px; font-size: clamp(1.6rem, 4vw, 2.7rem); line-height: 1.1; }
+    h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    p { max-width: 68ch; margin: 0 0 12px; }
+    .lede { font-size: clamp(1.15rem, 2.3vw, 1.6rem); line-height: 1.35; }
+    a { color: inherit; text-underline-offset: .2em; }
+    a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+    nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 24px 0 42px; }
+    nav a { padding: 6px 0; }
+    section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 16px 40px; border-top: 2px solid var(--ink); padding: 24px 0 42px; }
+    article { border-top: 1px solid var(--line); padding: 16px 0; }
+    article:first-child { border-top: 0; padding-top: 0; }
+    .sources { color: var(--muted); font-size: .875rem; }
+    .verdict { padding: 18px; background: var(--panel); }
+    code { overflow-wrap: anywhere; }
+    footer { border-top: 1px solid var(--line); padding-top: 16px; }
+    @media (max-width: 690px) { section { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="meta">UZZINA · Revisão documental · <time datetime="2026-11-28">28 nov 2026</time></p>
+    <h1>Parecer sobre a avaliação do Opus</h1>
+    <p class="lede">O relatório identifica onde o movimento se repete e liga propostas a componentes concretos. A ordem de execução ainda depende de validar os efeitos percebidos e de separar preferências de acabamento de problemas de uso.</p>
+    <p><a href="2026-11-28-avaliacao-emil-segunda-opiniao.html">Abrir o relatório avaliado</a></p>
+  </header>
+  <nav aria-label="Índice do parecer">
+    <a href="#documento">Design do documento</a>
+    <a href="#evidencias">Achados e evidências</a>
+    <a href="#decisao">Decisão</a>
+  </nav>
+
+  <section id="documento">
+    <h2>Design do documento</h2>
+    <div>
+      <article>
+        <h3>A linguagem suíça funciona</h3>
+        <p>Grade de 12 colunas, Helvetica, alinhamento à esquerda e contraste forte dão unidade ao relatório. A severidade tem texto e forma, e a composição mantém a leitura em desktop. A capa estabelece o tema, mas seu título de quatro linhas a 1440 px e seis a 320 px empurra a recomendação prática para longe da abertura. Vale antecipar a síntese e reduzir a margem de 96 px antes do título em telas estreitas.</p>
+      </article>
+      <article>
+        <h3>A consulta aos achados custa rolagem</h3>
+        <p>O documento não tem índice clicável, e os identificadores do quadro de resumo não levam ao detalhe. Em Chromium a 320 px, as nove tabelas rolam dentro de uma área de 280 px, e a tabela de resumo ocupa 537 px. O mesmo ocorre a 390 px, com área de 350 px. Em 768 e 1440 px, as tabelas cabem. A página inteira ficou dentro da largura nas quatro medições.</p>
+        <p>Dar links aos achados e empilhar os campos “Antes”, “Depois” e “Por quê” no celular mantém o contexto de cada proposta. Se o resumo continuar como tabela rolável, convém sinalizar a rolagem e garantir acesso pelo teclado. Referências de código clicáveis também ajudariam a conferir o diagnóstico.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="evidencias">
+    <h2>Achados e evidências</h2>
+    <div>
+      <article>
+        <h3>Busca global</h3>
+        <p>O código sustenta a escala de entrada, o fade do fundo e o desfoque. A ideia de abertura instantânea por atalho tem um escopo claro. A afirmação de que a animação cria uma espera até poder digitar fica sem demonstração. O campo já declara <code>autoFocus</code>. Meça a primeira tecla, o retorno do foco ao fechar e as diferenças entre abrir por atalho e pelo botão.</p>
+        <p class="sources"><a href="../../app/components/prism/dialog.tsx#L49">Fundo do diálogo</a> · <a href="../../app/components/prism/command.tsx#L141">Foco automático da busca</a></p>
+      </article>
+      <article>
+        <h3>Cartões de ação e ícones de fase</h3>
+        <p>O componente declara 500 ms para fundo, sombra e outras propriedades. O relatório acerta ao apontar o custo potencial, mas o espaçamento extra vem do modo de seleção, enquanto o ponteiro muda fundo e sombra. Separe os dois eventos ao avaliar o efeito e reserve afirmações sobre quadros perdidos para uma medição. Os ícones de ponto e conclusão recebem <code>animate-pop</code> sem condição de fase alterada. Esse achado sustenta observar a montagem. A hipótese de repetir a cada tecla na busca continua aberta.</p>
+        <p class="sources"><a href="../../app/components/features/ActionItem.tsx#L150">Transição do cartão</a> · <a href="../../app/components/features/ActionItem.tsx#L209">Espaçamento da seleção</a> · <a href="../../app/components/uzzina/UPhaseIcon.tsx#L44">Ícones de fase</a></p>
+      </article>
+      <article>
+        <h3>Foco, saída dos flutuantes e dicas</h3>
+        <p>O uso de <code>transition-all</code> recomenda uma inspeção por controle. O contorno global entra como <code>3px solid</code>, então a regra CSS sozinha não prova que o anel cresce visivelmente por 150 ms em cada componente citado. A curva de saída é verificável e mudar seu token tem efeito compartilhado. Já o tooltip carece de uma origem explícita na classe. Antes de propor a variável do popover, confira se ela realmente existe no tooltip renderizado.</p>
+        <p class="sources"><a href="../../app/tailwind.css#L665">Contorno global</a> · <a href="../../app/tailwind.css#L436">Curva de saída</a> · <a href="../../app/components/prism/tooltip.tsx#L33">Movimento do tooltip</a></p>
+      </article>
+      <article>
+        <h3>Uso no celular</h3>
+        <p>O relatório identifica campos de 14 px e usos de <code>100vh</code>. Zoom, realce cinza e rodapé cortado são hipóteses por navegador e rota. Vale localizar a tela específica e conferir em hardware. A proposta de <code>text-base sm:text-sm</code> usa largura, então volta a 14 px em iPhone na horizontal ou em tablet acima do ponto de corte. Trocar <code>vh</code> por <code>dvh</code> trata a barra do navegador em casos pertinentes. A abertura do teclado merece um ensaio separado, inclusive porque o diálogo já usa a área visível do navegador.</p>
+        <p class="sources"><a href="../../app/tailwind.css#L736">Altura de página</a> · <a href="../../app/components/prism/input.tsx#L9">Tamanho do campo</a> · <a href="../../app/components/prism/dialog.tsx#L114">Altura do diálogo</a></p>
+      </article>
+      <article>
+        <h3>Acabamento e desempenho</h3>
+        <p>Os 350 ms de reordenação e a transição de altura do acordeão são bons pontos de inspeção. Trocar a resposta do botão de 1 px por escala é uma preferência a validar, e um Sheet restrito à galeria tem alcance menor. As barras que animam largura podem provocar layout mesmo em CSS. A barra de IA e a rolagem da Linha do tempo ainda usam <code>requestAnimationFrame</code>. Por isso, a frase “Tudo em CSS” e a garantia de que o carregamento não afeta o movimento excedem a evidência.</p>
+        <p class="sources"><a href="../../app/components/features/DnD.tsx#L99">Reordenação</a> · <a href="../../app/components/uzzina/UAIProgressBar.tsx#L70">Progresso da IA</a> · <a href="../../app/components/layout/TimelineBoard.tsx#L279">Rolagem da Linha do tempo</a></p>
+      </article>
+      <article>
+        <h3>Deslizar a gaveta</h3>
+        <p>É uma hipótese de orientação espacial. O próprio relatório identifica o custo de preservar a saída com o painel montado. O primeiro ensaio deve observar abertura por clique, fechamento e reabertura rápida, foco, rolagem e dois formulários abertos. Os 24 px e 220 ms são parâmetros de protótipo. A prioridade depende de observar dificuldade real para localizar a gaveta.</p>
+        <p class="sources"><a href="../../app/components/features/action-drawer/ActionDrawerPanel.tsx#L80">Montagem do painel</a> · <a href="../contracts/action-drawer.md">Contrato da gaveta</a></p>
+      </article>
+    </div>
+  </section>
+  <section id="decisao">
+    <h2>Decisão</h2>
+    <div>
+      <p class="verdict">Usaria o relatório para selecionar três ensaios pequenos. Primeiro, busca por atalho e foco imediato. Depois, remontagem de ícones ao trocar de visão e realce em uma coluna cheia. Os resultados permitem decidir quais mudanças aplicar e qual severidade manter.</p>
+      <p>A ficha técnica identifica o commit, mas deveria dizer se o exame incluiu alterações locais e quais trechos foram lidos na árvore de trabalho. O parecer mediu o HTML do Opus e conferiu referências no código local. A experiência no app, a navegação com leitor de tela e a resposta em aparelho físico seguem sem medição nesta revisão.</p>
+    </div>
+  </section>
+  <footer class="meta">HTML local · Parecer sobre o relatório de movimento e interação</footer>
+</main>
+</body>
+</html>

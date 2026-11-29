@@ -131,6 +131,10 @@ separada. Nenhuma alteração de código nesta análise.
 
 **Decisão em 26/11/2026.** O proprietário manteve uma única operação para original, derivados e backups.
 
+### Proposta de limpeza direta de arquivos sem vínculo
+
+Em 26/11/2026, o proprietário pediu um comando **Apagar arquivos sem vínculo**, com uma confirmação. Quando acionado, o servidor lista o catálogo do Cloudinary uma vez, cruza com as referências atuais da UZZINA e encaminha só os candidatos elegíveis ao fluxo de exclusão definitivo já existente. Original, derivados e backups fazem parte do mesmo comando. O contador persistido, a seleção manual e a fila automática saíram da proposta. Se a cota interromper a execução, o painel mostra o resultado parcial. Uma próxima execução refaz o cruzamento para pegar o que restou. A consulta de versões continua consumindo cota e o Cloudinary recebe um asset ID por pedido de exclusão de backup. [Referência da Admin API](https://cloudinary.com/documentation/admin_api#usage_limits).
+
 ## Cruzamento das pastas com os parceiros atuais — 26/11/2026
 
 A leitura após 16h confirmou as 22 pastas raiz da captura, cruzadas com 16 parceiros ativos e com as referências às mídias. “Só backup” conta arquivos sem original ativo, não as versões de backup dos originais ativos.
@@ -174,3 +178,8 @@ da Clínica Dengo; os do outro prefixo aparecem em ações com o identificador
 histórico `ochicosousa`. Backups remanescentes: 9, 12, 47 e 112,
 respectivamente. Consulta somente de leitura. O proprietário dispensou a restauração
 desses ativos nessa rodada.
+
+
+## Teste do painel em 27/11/2026
+
+Às 12h35, dois lotes confirmaram a exclusão de 20 e 15 originais com seus derivados. Às 12h36, a rodada de backups não removeu originais e registrou zero limpezas de backup confirmadas. O painel acumulou 55 backups pendentes de conferência. Os avisos registraram indisponibilidade da conferência em lote e pausa para preservar a cota. As capturas deixam em aberto o estado dos backups no provedor.

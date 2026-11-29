@@ -41,6 +41,7 @@ import {
   PrismAccordionTrigger,
   PrismAccordionContent,
 } from "~/components/prism";
+import { LinkButton } from "~/components/prism/button";
 import { UComboboxTrigger } from "~/components/uzzina/UComboboxTrigger";
 import { RichTextEditor } from "~/components/features/RichTextEditor";
 import {
@@ -177,7 +178,7 @@ export function TokensFocusSection() {
     <div id="tokens-focus">
       <GallerySection>
         <GallerySectionHeader
-          description="Formas de foco usadas no app hoje, agrupadas por família. Use Tab (e Shift+Tab, setas) para ver cada foco. Vitrine de referência; nada aqui altera os componentes."
+          description="Demonstrações interativas de foco nos controles Prism e nos componentes compostos. Use Tab, Shift+Tab e setas para conferir o comportamento real; campos inválidos e exceções ficam identificados."
           title="Foco"
         />
         <GallerySectionContent className="flex flex-col divide-y">
@@ -185,8 +186,8 @@ export function TokensFocusSection() {
           <FocusFamily
             id="focus-outer"
             title="Foco nos controles"
-            rule="O foco usa anel primário sólido de 3 px sem afastamento. Campos compostos aplicam o indicador ao alvo visível."
-            classes="outline: 3px solid var(--primary); outline-offset: 0;"
+            rule="Foco padrão: contorno primário de 3 px, offset zero; PrismButton default tem offset 2 px e campos inválidos usam contorno de erro."
+            classes="outline: 3px solid var(--primary); outline-offset: 0; aria-invalid: outline-color var(--color-error);"
             usedBy={[
               "features/ComboboxTrigger.tsx (ghost icon-lg no rodapé da gaveta: anel padrão do PrismButton)",
               "features/action-drawer/ActionDatePicker.tsx (data da gaveta: ghost sm com anel padrão do PrismButton)",
@@ -195,8 +196,20 @@ export function TokensFocusSection() {
               "routes/app/admin/partner/$slug.tsx (editores de texto: focus-within)",
             ]}
           >
-            <Example label="Botão" source="Prism real">
+            <Example
+              label="PrismButton default · offset 2 px"
+              source="Prism real"
+            >
               <PrismButton>Botão</PrismButton>
+            </Example>
+            <Example label="PrismButton ghost · offset 0" source="Prism real">
+              <PrismButton variant="ghost">Botão ghost</PrismButton>
+            </Example>
+            <Example
+              label="LinkButton default · offset 2 px"
+              source="Prism real"
+            >
+              <LinkButton href="#focus-outer">Link para o catálogo</LinkButton>
             </Example>
             <Example
               hint="Arquivos fictícios"
@@ -217,6 +230,17 @@ export function TokensFocusSection() {
                 aria-label="Exemplo de textarea"
                 className="w-56"
                 placeholder="Digite aqui"
+              />
+            </Example>
+            <Example
+              label="Textarea inválido · anel de erro"
+              source="Prism real"
+            >
+              <PrismTextarea
+                aria-invalid
+                aria-label="Exemplo de textarea inválido"
+                className="w-56"
+                defaultValue="Valor inválido"
               />
             </Example>
             <Example label="Select" source="Prism real">
@@ -654,7 +678,7 @@ export function TokensFocusSection() {
           <FocusFamily
             id="focus-global"
             title="Regra global"
-            rule="O CSS aplica o anel primário sólido de 3 px com offset zero ao receber foco visível."
+            rule="Contorno primário de 3 px e offset zero. Campos inválidos mudam a cor para erro; PrismButton default usa offset 2 px."
             classes="outline: 3px solid var(--primary); outline-offset: 0;"
             usedBy={["app/tailwind.css (camada base, todos os elementos)"]}
           >

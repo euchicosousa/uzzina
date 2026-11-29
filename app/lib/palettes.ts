@@ -344,7 +344,7 @@ export const PALLETE: PaletteConfig[] = [
         l: 0.98,
       },
       fgLDelta: -0.98,
-      popoverLDelta: 0.02,
+      popoverLDelta: 0.01,
       popoverBorderLDelta: -0.05,
       cardLDelta: -0.02,
       inputLDelta: -0.04,
