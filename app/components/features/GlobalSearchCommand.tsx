@@ -388,10 +388,10 @@ function GlobalSearchContent({
           to: "/app/admin/celebrations",
         },
         {
-          id: "manage-themes",
-          label: "Cores dos temas",
+          id: "design-system",
+          label: "Design System",
           Icon: PaletteIcon,
-          to: "/app/admin/themes",
+          to: "/design-system",
         },
         {
           id: "manage-cloudinary",

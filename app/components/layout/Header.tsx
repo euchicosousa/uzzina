@@ -677,9 +677,9 @@ export const HeaderMenu = ({
                 <CalendarRangeIcon className="size-4" />
                 Planejamento
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => onNavigate("/app/admin/themes")}>
+              <DropdownMenuItem onClick={() => onNavigate("/design-system")}>
                 <PaletteIcon className="size-4" />
-                Cores dos temas
+                Design System
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => onNavigate("/app/admin/cloudinary")}

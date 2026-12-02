@@ -139,8 +139,8 @@ import {
 } from "~/components/ui/tooltip";
 import { UAppearancePanel } from "~/components/uzzina/UAppearancePanel";
 
-export const Route = createFileRoute("/ui")({
-  component: UIPlaygroundPage,
+export const Route = createFileRoute("/design-system")({
+  component: DesignSystemPage,
 });
 
 const SAMPLE_ACTIONS = [
@@ -182,7 +182,7 @@ const CHART_SWATCHES = [
   { name: "Chart 5", token: "--chart-5", value: 74 },
 ] as const;
 
-function UIPlaygroundPage() {
+function DesignSystemPage() {
   const [selectedRole, setSelectedRole] = useState("editor");
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [termsAccepted, setTermsAccepted] = useState(true);

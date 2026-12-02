@@ -9,10 +9,10 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as UiRouteImport } from './routes/ui'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as DesignSystemRouteImport } from './routes/design-system'
 import { Route as DashRouteImport } from './routes/dash'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
@@ -29,7 +29,6 @@ import { Route as AppHelpRouteImport } from './routes/app/help'
 import { Route as DashActionIdRouteImport } from './routes/dash/action/$id'
 import { Route as AppPartnerSlugRouteImport } from './routes/app/partner/$slug'
 import { Route as AppAdminUsersRouteImport } from './routes/app/admin/users'
-import { Route as AppAdminThemesRouteImport } from './routes/app/admin/themes'
 import { Route as AppAdminPartnersRouteImport } from './routes/app/admin/partners'
 import { Route as AppAdminCloudinaryRouteImport } from './routes/app/admin/cloudinary'
 import { Route as AppAdminClientsRouteImport } from './routes/app/admin/clients'
@@ -39,11 +38,6 @@ import { Route as AppAdminPartnerSlugRouteImport } from './routes/app/admin/part
 import { Route as AppAdminClientUserIdRouteImport } from './routes/app/admin/client/$userId'
 import { Route as AppAdminPartnerSlugDeleteRouteImport } from './routes/app/admin/partner/$slug_.delete'
 
-const UiRoute = UiRouteImport.update({
-  id: '/ui',
-  path: '/ui',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -57,6 +51,11 @@ const LoginRoute = LoginRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignSystemRoute = DesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashRoute = DashRouteImport.update({
@@ -139,11 +138,6 @@ const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminThemesRoute = AppAdminThemesRouteImport.update({
-  id: '/admin/themes',
-  path: '/admin/themes',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppAdminPartnersRoute = AppAdminPartnersRouteImport.update({
   id: '/admin/partners',
   path: '/admin/partners',
@@ -190,10 +184,10 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/dash': typeof DashRouteWithChildren
+  '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/ui': typeof UiRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
   '/app/leads': typeof AppLeadsRoute
@@ -208,7 +202,6 @@ export interface FileRoutesByFullPath {
   '/app/admin/clients': typeof AppAdminClientsRoute
   '/app/admin/cloudinary': typeof AppAdminCloudinaryRoute
   '/app/admin/partners': typeof AppAdminPartnersRoute
-  '/app/admin/themes': typeof AppAdminThemesRoute
   '/app/admin/users': typeof AppAdminUsersRoute
   '/app/partner/$slug': typeof AppPartnerSlugRoute
   '/dash/action/$id': typeof DashActionIdRoute
@@ -219,10 +212,10 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/ui': typeof UiRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
   '/app/leads': typeof AppLeadsRoute
@@ -237,7 +230,6 @@ export interface FileRoutesByTo {
   '/app/admin/clients': typeof AppAdminClientsRoute
   '/app/admin/cloudinary': typeof AppAdminCloudinaryRoute
   '/app/admin/partners': typeof AppAdminPartnersRoute
-  '/app/admin/themes': typeof AppAdminThemesRoute
   '/app/admin/users': typeof AppAdminUsersRoute
   '/app/partner/$slug': typeof AppPartnerSlugRoute
   '/dash/action/$id': typeof DashActionIdRoute
@@ -251,10 +243,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/app': typeof AppRouteWithChildren
   '/dash': typeof DashRouteWithChildren
+  '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
-  '/ui': typeof UiRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
   '/app/leads': typeof AppLeadsRoute
@@ -269,7 +261,6 @@ export interface FileRoutesById {
   '/app/admin/clients': typeof AppAdminClientsRoute
   '/app/admin/cloudinary': typeof AppAdminCloudinaryRoute
   '/app/admin/partners': typeof AppAdminPartnersRoute
-  '/app/admin/themes': typeof AppAdminThemesRoute
   '/app/admin/users': typeof AppAdminUsersRoute
   '/app/partner/$slug': typeof AppPartnerSlugRoute
   '/dash/action/$id': typeof DashActionIdRoute
@@ -284,10 +275,10 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/dash'
+    | '/design-system'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/ui'
     | '/app/help'
     | '/app/instagram'
     | '/app/leads'
@@ -302,7 +293,6 @@ export interface FileRouteTypes {
     | '/app/admin/clients'
     | '/app/admin/cloudinary'
     | '/app/admin/partners'
-    | '/app/admin/themes'
     | '/app/admin/users'
     | '/app/partner/$slug'
     | '/dash/action/$id'
@@ -313,10 +303,10 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/design-system'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/ui'
     | '/app/help'
     | '/app/instagram'
     | '/app/leads'
@@ -331,7 +321,6 @@ export interface FileRouteTypes {
     | '/app/admin/clients'
     | '/app/admin/cloudinary'
     | '/app/admin/partners'
-    | '/app/admin/themes'
     | '/app/admin/users'
     | '/app/partner/$slug'
     | '/dash/action/$id'
@@ -344,10 +333,10 @@ export interface FileRouteTypes {
     | '/'
     | '/app'
     | '/dash'
+    | '/design-system'
     | '/forgot-password'
     | '/login'
     | '/reset-password'
-    | '/ui'
     | '/app/help'
     | '/app/instagram'
     | '/app/leads'
@@ -362,7 +351,6 @@ export interface FileRouteTypes {
     | '/app/admin/clients'
     | '/app/admin/cloudinary'
     | '/app/admin/partners'
-    | '/app/admin/themes'
     | '/app/admin/users'
     | '/app/partner/$slug'
     | '/dash/action/$id'
@@ -376,21 +364,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   DashRoute: typeof DashRouteWithChildren
+  DesignSystemRoute: typeof DesignSystemRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
-  UiRoute: typeof UiRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/ui': {
-      id: '/ui'
-      path: '/ui'
-      fullPath: '/ui'
-      preLoaderRoute: typeof UiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -410,6 +391,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-system': {
+      id: '/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof DesignSystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dash': {
@@ -524,13 +512,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminUsersRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/themes': {
-      id: '/app/admin/themes'
-      path: '/admin/themes'
-      fullPath: '/app/admin/themes'
-      preLoaderRoute: typeof AppAdminThemesRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/app/admin/partners': {
       id: '/app/admin/partners'
       path: '/admin/partners'
@@ -603,7 +584,6 @@ interface AppRouteChildren {
   AppAdminClientsRoute: typeof AppAdminClientsRoute
   AppAdminCloudinaryRoute: typeof AppAdminCloudinaryRoute
   AppAdminPartnersRoute: typeof AppAdminPartnersRoute
-  AppAdminThemesRoute: typeof AppAdminThemesRoute
   AppAdminUsersRoute: typeof AppAdminUsersRoute
   AppPartnerSlugRoute: typeof AppPartnerSlugRoute
   AppAdminClientUserIdRoute: typeof AppAdminClientUserIdRoute
@@ -625,7 +605,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppAdminClientsRoute: AppAdminClientsRoute,
   AppAdminCloudinaryRoute: AppAdminCloudinaryRoute,
   AppAdminPartnersRoute: AppAdminPartnersRoute,
-  AppAdminThemesRoute: AppAdminThemesRoute,
   AppAdminUsersRoute: AppAdminUsersRoute,
   AppPartnerSlugRoute: AppPartnerSlugRoute,
   AppAdminClientUserIdRoute: AppAdminClientUserIdRoute,
@@ -654,10 +633,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   DashRoute: DashRouteWithChildren,
+  DesignSystemRoute: DesignSystemRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
-  UiRoute: UiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

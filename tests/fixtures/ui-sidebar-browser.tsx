@@ -7,7 +7,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { Route as GalleryRoute } from "~/routes/ui";
+import { Route as GalleryRoute } from "~/routes/design-system";
 import { AppearanceProvider } from "~/contexts/AppearanceContext";
 import { Toaster } from "~/components/ui/sonner";
 import "~/styles/shadcn.css";
@@ -22,7 +22,7 @@ const rootRoute = createRootRoute({
 });
 const uiRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/ui",
+  path: "/design-system",
   component: GalleryRoute.options.component,
 });
 // Browser history and restoration are essential to reproduce competing hash scrolls.
