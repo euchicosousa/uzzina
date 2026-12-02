@@ -334,10 +334,10 @@ export function BulkActionMenu() {
               {Object.values(PRIORITIES).map((priority) => {
                 const className =
                   priority.slug === "low"
-                    ? "text-info"
+                    ? "text-sky-700 dark:text-sky-400"
                     : priority.slug === "high"
-                      ? "text-error"
-                      : "text-warning";
+                      ? "text-destructive"
+                      : "text-amber-700 dark:text-amber-400";
                 return (
                   <DropdownMenuItem
                     key={priority.slug}

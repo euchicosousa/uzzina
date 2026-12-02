@@ -152,7 +152,7 @@ function DashLayout() {
   if (hasError && !clientData) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background p-8 text-center">
-        <div className="rounded-full bg-error-background p-3 text-error">
+        <div className="rounded-full bg-destructive/10 dark:bg-destructive/20 p-3 text-destructive">
           <AlertCircleIcon className="size-8" />
         </div>
         <h2 className="text-lg font-semibold">Falha ao carregar o portal</h2>
@@ -254,7 +254,7 @@ function DashLayout() {
           </Button>
         </header>
         {logoutError && (
-          <p role="alert" className="px-4 text-error sm:px-6">
+          <p role="alert" className="px-4 text-destructive sm:px-6">
             {logoutError}
           </p>
         )}

@@ -1027,7 +1027,7 @@ export function FileManagerDialog({
                 />
               )}
               {insertNotice && (
-                <p className="px-5 pb-2 text-xs text-error" role="alert">
+                <p className="px-5 pb-2 text-xs text-destructive" role="alert">
                   {insertNotice}
                 </p>
               )}

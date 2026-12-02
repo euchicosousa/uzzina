@@ -28,10 +28,10 @@ export function UAIAllowanceMeter({
           className={cn(
             "h-full rounded-full transition-all duration-500",
             percentage >= 90
-              ? "bg-error"
+              ? "bg-destructive"
               : percentage >= 75
-                ? "bg-warning"
-                : "bg-info",
+                ? "bg-amber-500"
+                : "bg-sky-500",
           )}
           style={{
             width: `${Math.min(100, Math.max(0, percentage))}%`,

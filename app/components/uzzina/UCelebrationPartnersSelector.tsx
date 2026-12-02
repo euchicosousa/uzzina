@@ -78,7 +78,7 @@ export function UCelebrationPartnersSelector({
         </p>
       ) : loadError ? (
         <div className="flex flex-col items-start gap-2 py-2" role="alert">
-          <p className="text-base text-error">{loadError}</p>
+          <p className="text-base text-destructive">{loadError}</p>
           {onRetryLoad && (
             <Button
               disabled={isDisabled}

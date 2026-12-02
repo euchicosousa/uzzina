@@ -756,7 +756,7 @@ function PlanningPage() {
                     <div className="max-h-[60vh] overflow-auto pb-4">
                       {savedPlansError ? (
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-base text-error" role="alert">
+                          <p className="text-base text-destructive" role="alert">
                             Não foi possível carregar as propostas.
                           </p>
                           <Button
@@ -803,7 +803,7 @@ function PlanningPage() {
                                     </span>
                                     {plan.status === "finalized" && (
                                       <Badge
-                                        className="border-success-background bg-success-background text-success"
+                                        className="border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                                         variant="secondary"
                                       >
                                         Finalizado
@@ -1002,7 +1002,7 @@ function PlanningPage() {
                           return (
                             <Toggle
                               aria-label={day.full}
-                              className="h-10 min-w-10 flex-1 bg-secondary px-2 text-sm font-semibold hover:bg-secondary-hover data-pressed:bg-primary data-pressed:text-primary-foreground"
+                              className="h-10 min-w-10 flex-1 bg-secondary px-2 text-sm font-semibold hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] data-pressed:bg-primary data-pressed:text-primary-foreground"
                               key={day.id}
                               onPressedChange={() => {
                                 formatEdit.current = null;
@@ -1033,7 +1033,7 @@ function PlanningPage() {
                           no período selecionado.
                         </p>
                       ) : (
-                        <p className="text-base font-medium text-error">
+                        <p className="text-base font-medium text-destructive">
                           {periodValidation.error}
                         </p>
                       )}
@@ -1357,7 +1357,7 @@ function PlanningPage() {
 
             {suggestionSaveError && (
               <p
-                className="border-b border-border px-6 py-2 text-base text-error"
+                className="border-b border-border px-6 py-2 text-base text-destructive"
                 role="alert"
               >
                 {suggestionSaveError}

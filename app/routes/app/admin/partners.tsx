@@ -54,7 +54,7 @@ function AdminPartnersPage() {
         className="flex h-full min-h-75 w-full flex-col items-center justify-center gap-3 bg-background p-8"
         role="alert"
       >
-        <p className="text-sm text-error-foreground">
+        <p className="text-sm text-destructive">
           Não foi possível carregar os parceiros.
         </p>
         <Button onClick={() => void refetch()} size="sm">

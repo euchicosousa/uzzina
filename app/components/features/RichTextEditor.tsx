@@ -681,7 +681,7 @@ export function RichTextEditor({
         <TiptapToolbar editor={editor} isRounded={isRounded} />
         {editor && (
           <BubbleMenuComponent
-            className="flex items-center gap-0.5 rounded-2xl border border-popover-border bg-popover p-1 shadow-lg squircle"
+            className="flex items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg squircle"
             data-editor-context-toolbar
             editor={editor}
             tabIndex={-1}

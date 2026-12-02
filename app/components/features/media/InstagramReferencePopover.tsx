@@ -181,7 +181,7 @@ export function InstagramReferencePopover({
               </div>
             )}
             {error && (
-              <p id={errorId} role="alert" className="text-xs text-error">
+              <p id={errorId} role="alert" className="text-xs text-destructive">
                 {error}
               </p>
             )}

@@ -198,7 +198,7 @@ export function UPartnerCelebrationsSelector({
                     (celebration) => celebration.is_holiday,
                   ) && (
                     <Badge
-                      className="bg-warning-background text-warning-foreground"
+                      className="bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                       variant="secondary"
                     >
                       Feriado

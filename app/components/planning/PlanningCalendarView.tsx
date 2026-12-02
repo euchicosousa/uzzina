@@ -138,7 +138,7 @@ export function PlanningCalendarView({
           <Button
             aria-label={isApproved ? "Desfazer aprovação" : "Aprovar sugestão"}
             aria-pressed={isApproved}
-            className={cn(isApproved && "text-success")}
+            className={cn(isApproved && "text-emerald-700 dark:text-emerald-400")}
             disabled={isSaving}
             onClick={() =>
               onChangeStatus(suggestion.id, isApproved ? "pending" : "approved")
@@ -151,7 +151,7 @@ export function PlanningCalendarView({
           <Button
             aria-label={isRejected ? "Desfazer descarte" : "Descartar sugestão"}
             aria-pressed={isRejected}
-            className={cn(isRejected && "text-error")}
+            className={cn(isRejected && "text-destructive")}
             disabled={isSaving}
             onClick={() =>
               onChangeStatus(suggestion.id, isRejected ? "pending" : "rejected")

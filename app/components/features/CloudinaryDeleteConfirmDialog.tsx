@@ -90,12 +90,12 @@ export function CloudinaryDeleteConfirmDialog({
 
           <div className="flex flex-col gap-4">
             {affectedActionsCount > 0 ? (
-              <Alert className="border-warning/30 bg-warning-background text-warning">
+              <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
                 <AlertTriangleIcon />
                 <AlertTitle>
                   Atenção: desvinculação automática em ações
                 </AlertTitle>
-                <AlertDescription className="text-warning/90">
+                <AlertDescription className="text-amber-700 dark:text-amber-400/90">
                   Os arquivos excluídos serão removidos dos anexos e mídias de{" "}
                   <strong>{affectedActionsCount}</strong> ação(ões) da UZZINA.
                   Arquivos usados também em logotipos, avatares ou textos

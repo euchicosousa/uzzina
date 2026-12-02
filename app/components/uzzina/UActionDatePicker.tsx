@@ -97,7 +97,7 @@ export function UActionDatePicker({
             aria-label={ariaLabel}
             className={cn(
               isButtonTrigger && "justify-start font-normal",
-              isLate && "text-error-foreground",
+              isLate && "text-destructive",
               className,
             )}
             size={size}

@@ -107,7 +107,7 @@ function originBadge(origin: CloudinaryAssetOrigin): {
     return {
       label: "Pasta uzzina",
       className:
-        "border-info-background bg-info-background text-info-foreground",
+        "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
     };
   }
   if (origin === "partner_legacy_folder") {
@@ -117,12 +117,12 @@ function originBadge(origin: CloudinaryAssetOrigin): {
     return {
       label: "Ex-cliente",
       className:
-        "border-warning-background bg-warning-background text-warning-foreground",
+        "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
     };
   return {
     label: "Origem desconhecida",
     className:
-      "border-warning-background bg-warning-background text-warning-foreground",
+      "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
   };
 }
 
@@ -174,9 +174,9 @@ function SummaryCard({
 }) {
   const valueClass =
     tone === "info"
-      ? "text-info-foreground"
+      ? "text-sky-700 dark:text-sky-400"
       : tone === "warning"
-        ? "text-warning-foreground"
+        ? "text-amber-700 dark:text-amber-400"
         : "text-foreground";
 
   return (
@@ -441,7 +441,7 @@ function AssetList({
                       {asset.status === "in_use" &&
                         !asset.canUnlinkFromActions && (
                           <Badge
-                            className="border-warning-background bg-warning-background text-warning-foreground"
+                            className="border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                             variant="secondary"
                           >
                             Protegido (uso fora de arquivos de ação)
@@ -477,8 +477,8 @@ function AssetList({
                             <Badge
                               className={
                                 isActionFile
-                                  ? "border-info-background bg-info-background text-info-foreground"
-                                  : "border-warning-background bg-warning-background text-warning-foreground"
+                                  ? "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
+                                  : "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                               }
                               key={`${ref.source}:${ref.entityId}`}
                               variant="secondary"
@@ -985,7 +985,7 @@ function AdminCloudinaryPage() {
           <Alert
             className={
               missingCredentials
-                ? "border-warning/40 bg-warning-background text-warning-foreground"
+                ? "border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                 : undefined
             }
             variant={missingCredentials ? "default" : "destructive"}
@@ -1013,7 +1013,7 @@ function AdminCloudinaryPage() {
       ) : (
         <>
           {isRefetchError && (
-            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
+            <Alert className="border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
               <AlertTriangleIcon />
               <AlertTitle>Não foi possível atualizar a análise</AlertTitle>
               <AlertDescription>
@@ -1055,7 +1055,7 @@ function AdminCloudinaryPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-secondary-foreground squircle">
             <div className="flex flex-wrap items-center gap-2">
-              <ShieldCheckIcon className="size-4 text-success" />
+              <ShieldCheckIcon className="size-4 text-emerald-700 dark:text-emerald-400" />
               <span>
                 Conta:{" "}
                 <strong className="text-foreground">
@@ -1093,8 +1093,8 @@ function AdminCloudinaryPage() {
             <Alert
               className={
                 pendingBackupKeys?.size
-                  ? "border-warning/40 bg-warning-background text-warning-foreground"
-                  : "border-info/40 bg-info-background text-info-foreground"
+                  ? "border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  : "border-sky-500/30/40 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
               }
             >
               <AlertTitle>
@@ -1110,7 +1110,7 @@ function AdminCloudinaryPage() {
             </Alert>
           )}
           {catalogDisagrees && (
-            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
+            <Alert className="border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
               <AlertTriangleIcon />
               <AlertTitle>
                 O catálogo ainda mostra arquivos da última limpeza
@@ -1127,8 +1127,8 @@ function AdminCloudinaryPage() {
                 Boolean(lastDeleteResult.backupVerificationPending?.length) ||
                 catalogDisagrees ||
                 lastDeleteResult.deletedCount === 0
-                  ? "border-warning/40 bg-warning-background text-warning-foreground"
-                  : "border-success/40 bg-success-background text-success"
+                  ? "border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                  : "border-emerald-500/30/40 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
               }
             >
               <CheckCircle2Icon />
@@ -1223,7 +1223,7 @@ function AdminCloudinaryPage() {
           )}
 
           {data.coverage.truncated && (
-            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
+            <Alert className="border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
               <AlertTriangleIcon />
               <AlertTitle>Varredura parcial do catálogo</AlertTitle>
               <AlertDescription>

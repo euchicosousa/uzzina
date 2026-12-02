@@ -95,7 +95,7 @@ export function PlanningSuggestionEditor({
         <form className="grid gap-4" onSubmit={handleSave}>
           <div className="grid gap-4">
             {error && (
-              <p className="text-base text-error" role="alert">
+              <p className="text-base text-destructive" role="alert">
                 {error}
               </p>
             )}

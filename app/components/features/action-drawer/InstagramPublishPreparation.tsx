@@ -88,13 +88,13 @@ function getAttemptStatus(status: string) {
       return {
         label: "Publicado",
         variant: "secondary" as const,
-        className: "bg-success-background text-success",
+        className: "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
       };
     case "pending":
       return {
         label: "Em andamento",
         variant: "secondary" as const,
-        className: "bg-info-background text-info",
+        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "failed":
       return {
@@ -106,13 +106,13 @@ function getAttemptStatus(status: string) {
       return {
         label: "Parcial",
         variant: "secondary" as const,
-        className: "bg-warning-background text-warning",
+        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     default:
       return {
         label: "Conferir",
         variant: "secondary" as const,
-        className: "bg-warning-background text-warning",
+        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
   }
 }
@@ -123,25 +123,25 @@ function getScheduleStatus(status: string) {
       return {
         label: "Programado",
         variant: "secondary" as const,
-        className: "bg-info-background text-info",
+        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "preparing":
       return {
         label: "Preparando",
         variant: "secondary" as const,
-        className: "bg-info-background text-info",
+        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "processing":
       return {
         label: "Publicando",
         variant: "secondary" as const,
-        className: "bg-warning-background text-warning",
+        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "published":
       return {
         label: "Publicado",
         variant: "secondary" as const,
-        className: "bg-success-background text-success",
+        className: "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
       };
     case "failed":
       return {
@@ -153,7 +153,7 @@ function getScheduleStatus(status: string) {
       return {
         label: "Parcial",
         variant: "secondary" as const,
-        className: "bg-warning-background text-warning",
+        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "cancelled":
       return {
@@ -165,7 +165,7 @@ function getScheduleStatus(status: string) {
       return {
         label: "Conferir",
         variant: "secondary" as const,
-        className: "bg-warning-background text-warning",
+        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
   }
 }
@@ -762,7 +762,7 @@ export function InstagramPublishPreparation({
                 <p className="text-secondary-foreground">Consultando perfil…</p>
               )}
               {connectedPartners.length > 1 ? (
-                <p className="text-base text-error">
+                <p className="text-base text-destructive">
                   Esta ação está vinculada a mais de um Instagram conectado.
                   Para evitar publicar no perfil errado, vincule-a a um único
                   parceiro antes de continuar.
@@ -792,13 +792,13 @@ export function InstagramPublishPreparation({
                   </div>
                 </div>
               ) : (
-                <p className="text-base text-error">
+                <p className="text-base text-destructive">
                   Não foi possível confirmar um perfil conectado para esta ação.
                 </p>
               )}
 
               {!categorySelected && (
-                <p className="text-base text-error">
+                <p className="text-base text-destructive">
                   A categoria desta ação não permite publicação no Instagram.
                 </p>
               )}
@@ -925,7 +925,7 @@ export function InstagramPublishPreparation({
                   </div>
                 )}
               {mediaError && (
-                <p className="text-base text-error">{mediaError}</p>
+                <p className="text-base text-destructive">{mediaError}</p>
               )}
             </div>
             <TabsList
@@ -1005,7 +1005,7 @@ export function InstagramPublishPreparation({
                 ))}
 
                 {scheduledCount === 10 && (
-                  <Alert className="border-warning/30 bg-warning-background text-warning">
+                  <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
                     <AlertTriangleIcon />
                     <AlertDescription>
                       Limite de 10 programações por vez.
@@ -1086,7 +1086,7 @@ export function InstagramPublishPreparation({
                   </div>
                 )}
                 {scheduleHasInvalidDate ? (
-                  <Alert className="border-warning/30 bg-warning-background text-warning">
+                  <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
                     <AlertTriangleIcon />
                     <AlertDescription>
                       Escolha horários com pelo menos 5 minutos de antecedência.
@@ -1094,7 +1094,7 @@ export function InstagramPublishPreparation({
                   </Alert>
                 ) : (
                   mediaError && (
-                    <p className="text-base text-error">{mediaError}</p>
+                    <p className="text-base text-destructive">{mediaError}</p>
                   )
                 )}
                 <Button

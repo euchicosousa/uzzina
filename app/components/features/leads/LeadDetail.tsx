@@ -60,14 +60,14 @@ export function LeadDetail({ lead }: LeadDetailProps) {
 
             {lead.completed ? (
               <Badge
-                className="bg-success-background text-success"
+                className="bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                 variant="secondary"
               >
                 <CheckCircle2Icon className="size-3.5" /> Concluído
               </Badge>
             ) : (
               <Badge
-                className="bg-warning-background text-warning"
+                className="bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                 variant="secondary"
               >
                 <ClockIcon className="size-3.5" /> Em andamento

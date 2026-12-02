@@ -92,7 +92,7 @@ export function NotificationsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {unavailable ? (
           <p
-            className="border-b bg-error-background px-4 py-3 text-sm text-error lg:px-8"
+            className="border-b bg-destructive/10 dark:bg-destructive/20 px-4 py-3 text-sm text-destructive lg:px-8"
             role="alert"
           >
             Esta ação não está disponível ou você não tem acesso a ela.
@@ -107,7 +107,7 @@ export function NotificationsPage() {
           </p>
         ) : error ? (
           <div className="flex flex-col items-center gap-3 p-8" role="alert">
-            <p className="text-sm text-error">
+            <p className="text-sm text-destructive">
               Não foi possível carregar as notificações.
             </p>
             <Button onClick={() => refetch()} size="sm" type="button">

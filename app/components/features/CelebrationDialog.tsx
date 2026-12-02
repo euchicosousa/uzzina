@@ -300,7 +300,7 @@ export function CelebrationDialog({
                     <p
                       id={titleErrorId}
                       role="alert"
-                      className="text-base text-error"
+                      className="text-base text-destructive"
                     >
                       {titleError}
                     </p>
@@ -358,7 +358,7 @@ export function CelebrationDialog({
             {error && (
               <p
                 role="alert"
-                className="shrink-0 px-5 pt-2 text-base text-error"
+                className="shrink-0 px-5 pt-2 text-base text-destructive"
               >
                 {error}
               </p>

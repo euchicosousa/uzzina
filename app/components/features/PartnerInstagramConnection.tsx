@@ -247,7 +247,7 @@ export function PartnerInstagramConnection({
             Verificando conexão do Instagram…
           </p>
         ) : connectionQuery.isError ? (
-          <p className="text-base text-error" role="alert">
+          <p className="text-base text-destructive" role="alert">
             Não foi possível verificar a conexão. Atualize a tela ou tente mais
             tarde.
           </p>

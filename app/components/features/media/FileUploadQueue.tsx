@@ -95,7 +95,7 @@ export function FileUploadQueue({
             role="progressbar"
           >
             <div
-              className="h-full rounded-full bg-success transition-[width] motion-reduce:transition-none"
+              className="h-full rounded-full bg-emerald-600 transition-[width] motion-reduce:transition-none"
               style={{
                 width: `${(100 * batchProgress.completed) / batchProgress.total}%`,
               }}
@@ -126,7 +126,7 @@ export function FileUploadQueue({
                       className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-input"
                       role="progressbar"
                     >
-                      <div className="h-full w-full origin-left rounded-full bg-success motion-safe:animate-file-import-progress motion-reduce:w-1/3" />
+                      <div className="h-full w-full origin-left rounded-full bg-emerald-600 motion-safe:animate-file-import-progress motion-reduce:w-1/3" />
                     </div>
                     <span className="text-xs text-secondary-foreground">
                       Importando…
@@ -143,7 +143,7 @@ export function FileUploadQueue({
                       role="progressbar"
                     >
                       <div
-                        className="h-full rounded-full bg-success transition-[width]"
+                        className="h-full rounded-full bg-emerald-600 transition-[width]"
                         style={{ width: `${entry.progress}%` }}
                       />
                     </div>
@@ -155,7 +155,7 @@ export function FileUploadQueue({
                   <p
                     className={cn(
                       "text-xs",
-                      entry.error ? "text-error" : "text-secondary-foreground",
+                      entry.error ? "text-destructive" : "text-secondary-foreground",
                     )}
                     role={entry.error ? "alert" : undefined}
                   >

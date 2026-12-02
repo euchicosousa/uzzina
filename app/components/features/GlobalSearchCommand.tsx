@@ -544,12 +544,12 @@ function GlobalSearchContent({
           </div>
         </div>
         {commandError && (
-          <div className="px-4 py-3 text-sm text-error" role="alert">
+          <div className="px-4 py-3 text-sm text-destructive" role="alert">
             Não foi possível executar o comando. Tente novamente.
           </div>
         )}
         {searchError && (
-          <div className="px-4 py-3 text-sm text-error" role="alert">
+          <div className="px-4 py-3 text-sm text-destructive" role="alert">
             Não foi possível buscar ações. Tente novamente.
           </div>
         )}

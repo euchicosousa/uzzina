@@ -490,7 +490,7 @@ export function Header({
                       type="button"
                       className={cn(
                         "flex w-full cursor-pointer flex-col items-start gap-1 px-4 py-2 text-left font-normal transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                        !notif.read_at && "bg-card hover:bg-secondary-hover",
+                        !notif.read_at && "bg-card hover:bg-secondary",
                       )}
                       onClick={() => void handleNotificationClick(notif)}
                     >

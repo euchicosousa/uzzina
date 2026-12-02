@@ -109,11 +109,11 @@ export function ActionItemResponsibles({
 export function ActionItemPriority({ priority }: { priority: PRIORITY }) {
   switch (priority) {
     case PRIORITIES.low.slug:
-      return <SignalIcon className="vivid-ink size-4 text-info" />;
+      return <SignalIcon className="vivid-ink size-4 text-sky-700 dark:text-sky-400" />;
     case PRIORITIES.high.slug:
-      return <SignalIcon className="vivid-ink size-4 text-error" />;
+      return <SignalIcon className="vivid-ink size-4 text-destructive" />;
     default:
-      return <SignalIcon className="vivid-ink size-4 text-success" />;
+      return <SignalIcon className="vivid-ink size-4 text-emerald-700 dark:text-emerald-400" />;
   }
 }
 

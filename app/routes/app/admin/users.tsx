@@ -66,7 +66,7 @@ function AdminUsersPage() {
         </p>
       ) : isError ? (
         <div className="flex flex-col items-center gap-3 p-8" role="alert">
-          <p className="text-sm text-error-foreground">
+          <p className="text-sm text-destructive">
             Não foi possível carregar os usuários.
           </p>
           <Button onClick={() => void refetch()} size="sm">

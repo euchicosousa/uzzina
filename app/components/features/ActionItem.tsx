@@ -148,18 +148,18 @@ export function ActionItem({
   const bgClasses = useMemo(() => {
     let baseStyles = `
     text-foreground
-    bg-action
+    bg-card
     transition-[color,background-color,border-color,box-shadow,padding]
     duration-500
     motion-reduce:transition-none
-    shadow-action
+    shadow-xs
     border-t
-    border-action-top-border
+    border-t border-white/50 dark:border-white/15
     z-0
-    ring ring-action-ring
+    ring-1 ring-foreground/10
     hover:z-10
-    hover:shadow-action-hover
-    hover:bg-action-hover
+    hover:shadow-md
+    hover:bg-secondary
     `;
 
     // 1. Determine base background/text colors based on priority states
@@ -167,14 +167,14 @@ export function ActionItem({
     if (isLateShown) {
       baseStyles = cn(
         baseStyles,
-        "late-surface bg-late text-error-foreground hover:bg-error-background ring ring-error",
+        "late-surface text-destructive hover:bg-destructive/15 ring-1 ring-destructive/40",
       );
     }
     // Sprint keeps its thicker ring; a late action keeps it red.
     if (showSprint && person && isSprint(action, person)) {
       baseStyles = cn(
         baseStyles,
-        isLateShown ? "ring-2 ring-error" : "ring-2 ring-primary",
+        isLateShown ? "ring-2 ring-destructive/40" : "ring-2 ring-primary",
       );
     }
 

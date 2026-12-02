@@ -1071,7 +1071,7 @@ export function ActionFormDrawer({
       {/* Layout-neutral wrapper so the whole form can be made inert. */}
       <div className="contents" inert={blocked}>
         {RawAction.archived && (
-          <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-error-background p-2 text-sm font-medium text-error">
+          <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-destructive/10 dark:bg-destructive/20 p-2 text-sm font-medium text-destructive">
             <ArchiveIcon className="size-4" />
             Esta ação está arquivada.
             <Button
@@ -1097,7 +1097,7 @@ export function ActionFormDrawer({
         {coordinatorState.status === "conflict" && (
           <div
             data-testid="drawer-conflict-banner"
-            className="flex shrink-0 items-center justify-between gap-3 border-b bg-warning-background p-3 text-sm font-medium text-warning"
+            className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 dark:bg-amber-500/15 p-3 text-sm font-medium text-amber-700 dark:text-amber-400"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1124,7 +1124,7 @@ export function ActionFormDrawer({
           coordinatorState.status !== "conflict" && (
             <div
               data-testid="drawer-remote-version-banner"
-              className="flex shrink-0 items-center justify-between gap-3 border-b bg-warning-background p-3 text-sm font-medium text-warning"
+              className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 dark:bg-amber-500/15 p-3 text-sm font-medium text-amber-700 dark:text-amber-400"
             >
               <div className="flex min-w-0 items-center gap-2">
                 <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1149,7 +1149,7 @@ export function ActionFormDrawer({
         {coordinatorState.unavailable && (
           <p
             data-testid="drawer-unavailable-banner"
-            className="shrink-0 border-b bg-error-background p-3 text-sm font-medium text-error"
+            className="shrink-0 border-b bg-destructive/10 dark:bg-destructive/20 p-3 text-sm font-medium text-destructive"
             role="alert"
           >
             Esta ação não está disponível ou você não tem acesso a ela.
@@ -1159,7 +1159,7 @@ export function ActionFormDrawer({
         {coordinatorState.status === "error" && (
           <div
             data-testid="drawer-error-banner"
-            className="flex shrink-0 items-center justify-between gap-3 border-b bg-error-background p-3 text-sm font-medium text-error"
+            className="flex shrink-0 items-center justify-between gap-3 border-b bg-destructive/10 dark:bg-destructive/20 p-3 text-sm font-medium text-destructive"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1531,7 +1531,7 @@ export function ActionFormDrawer({
             )}
             {strategyStatus === "error" && (
               <div className="space-y-3 py-2">
-                <p role="alert" className="text-sm text-error">
+                <p role="alert" className="text-sm text-destructive">
                   {strategySelectionError ||
                     coordinatorState.errorMessage ||
                     durableStrategies.error ||
@@ -1568,7 +1568,7 @@ export function ActionFormDrawer({
             {(strategyStatus === "conflict" ||
               coordinatorState.status === "conflict") && (
               <div className="space-y-3 py-2" role="alert">
-                <p className="text-sm text-error">
+                <p className="text-sm text-destructive">
                   Conflito ao salvar a seleção: a ação foi alterada em outra
                   sessão.
                 </p>
@@ -1587,7 +1587,7 @@ export function ActionFormDrawer({
             )}
             {strategyStatus === "unsaved" && (
               <div className="space-y-3 py-2">
-                <p role="alert" className="text-sm text-error">
+                <p role="alert" className="text-sm text-destructive">
                   As estratégias ainda não foram salvas.{" "}
                   {durableStrategies.error ||
                     coordinatorState.errorMessage ||

@@ -340,7 +340,7 @@ export function HelpPage() {
               className={cn(
                 "rounded-xl px-2 py-1.5 text-sm outline-none squircle not-focus-visible:hover:bg-secondary",
                 active === section.id
-                  ? "bg-secondary font-semibold not-focus-visible:hover:bg-secondary-hover"
+                  ? "bg-secondary font-semibold not-focus-visible:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
                   : "text-secondary-foreground",
               )}
               onClick={(event) => {

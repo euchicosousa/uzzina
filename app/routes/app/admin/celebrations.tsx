@@ -240,7 +240,7 @@ function AdminCelebrationsPage() {
                 </Label>
               </div>
               {createError && (
-                <p role="alert" className="text-base text-error">
+                <p role="alert" className="text-base text-destructive">
                   {createError}
                 </p>
               )}
@@ -299,7 +299,7 @@ function AdminCelebrationsPage() {
           className="flex w-full flex-col items-center justify-center gap-3 p-8"
           role="alert"
         >
-          <p className="text-base text-error">
+          <p className="text-base text-destructive">
             Não foi possível carregar as datas comemorativas.
           </p>
           <Button onClick={() => void refetch()} size="sm">
@@ -406,7 +406,7 @@ export function CelebrationsList({
                       </span>
                       {celebration.is_holiday && (
                         <Badge
-                          className="border-warning-background bg-warning-background text-warning-foreground"
+                          className="border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                           variant="secondary"
                         >
                           Feriado

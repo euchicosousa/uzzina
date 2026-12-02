@@ -31,7 +31,7 @@ export function ActionTitleInput({
           "wrap-break-words w-full shrink-0 resize-none overflow-hidden bg-transparent px-4 py-3 leading-none outline-none focus-visible:bg-card",
           textareaClassName ||
             (localTitle.length > 70
-              ? "text-2xl text-error sm:text-4xl"
+              ? "text-2xl text-destructive sm:text-4xl"
               : "text-3xl sm:text-5xl"),
         )}
         maxLength={100}
@@ -56,7 +56,7 @@ export function ActionTitleInput({
             variant={localTitle.length > 100 ? "destructive" : "secondary"}
             className={
               localTitle.length <= 100
-                ? "bg-warning-background text-warning"
+                ? "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
                 : undefined
             }
           >

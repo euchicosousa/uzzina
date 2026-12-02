@@ -215,7 +215,7 @@ function CelebrationList({
               className={cn(
                 "max-w-full whitespace-normal",
                 linked
-                  ? "border-info-background bg-info-background text-info-foreground"
+                  ? "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
                   : "opacity-50",
               )}
             >

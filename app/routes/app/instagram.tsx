@@ -48,43 +48,43 @@ function eventStatus(status: string) {
       return {
         label: "Publicado",
         className:
-          "border-success-background bg-success-background text-success",
+          "border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
       };
     case "scheduled":
       return {
         label: "Programado",
         className:
-          "border-info-background bg-info-background text-info-foreground",
+          "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "preparing":
       return {
         label: "Preparando",
         className:
-          "border-info-background bg-info-background text-info-foreground",
+          "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "processing":
       return {
         label: "Publicando",
         className:
-          "border-warning-background bg-warning-background text-warning-foreground",
+          "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "partial":
       return {
         label: "Parcial",
         className:
-          "border-warning-background bg-warning-background text-warning-foreground",
+          "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "uncertain":
       return {
         label: "Conferir",
         className:
-          "border-warning-background bg-warning-background text-warning-foreground",
+          "border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "failed":
       return {
         label: "Falhou",
         className:
-          "border-error-background bg-error-background text-error-foreground",
+          "border-destructive/30 bg-destructive/10 dark:bg-destructive/20 text-destructive",
       };
     default:
       return { label: status, className: undefined };
@@ -310,7 +310,7 @@ function InstagramCalendarPage() {
             </p>
           ) : calendarQuery.isError ? (
             <div className="flex flex-col items-start gap-3 py-8">
-              <p className="text-base text-error">
+              <p className="text-base text-destructive">
                 Não foi possível carregar as publicações deste período.
               </p>
               <Button onClick={() => void calendarQuery.refetch()} size="sm">

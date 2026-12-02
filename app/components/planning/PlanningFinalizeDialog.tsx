@@ -53,7 +53,7 @@ export function PlanningFinalizeDialog({
       <DialogTrigger
         render={
           <Button
-            className="min-w-0 shrink border-success-strong bg-success-strong text-success-strong-foreground hover:bg-success-strong-hover"
+            className="min-w-0 shrink border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600/90"
             disabled={isDisabled}
             size="sm"
           />
@@ -91,7 +91,7 @@ export function PlanningFinalizeDialog({
             ))}
           </ul>
           {undated.length > 0 && (
-            <p className="text-error" role="alert">
+            <p className="text-destructive" role="alert">
               {undated.length === 1
                 ? "Uma sugestão aprovada está sem data."
                 : `${undated.length} sugestões aprovadas estão sem data.`}{" "}
@@ -114,7 +114,7 @@ export function PlanningFinalizeDialog({
           <DialogClose
             render={
               <Button
-                className="border-success-strong bg-success-strong text-success-strong-foreground hover:bg-success-strong-hover"
+                className="border-emerald-600 bg-emerald-600 text-white hover:bg-emerald-600/90"
                 disabled={undated.length > 0 || count === 0}
                 onClick={onConfirm}
               />

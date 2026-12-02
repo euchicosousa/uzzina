@@ -293,7 +293,7 @@ function SizeNote({
   return (
     <p
       className={
-        over ? "text-xs text-warning" : "text-xs text-secondary-foreground"
+        over ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-secondary-foreground"
       }
     >
       {length.toLocaleString("pt-BR")} caracteres ao inserir
@@ -428,7 +428,7 @@ export function FileReadResults({
                         {file.read.text}
                       </p>
                     ) : (
-                      <p className="flex flex-wrap items-center gap-2 text-sm text-error">
+                      <p className="flex flex-wrap items-center gap-2 text-sm text-destructive">
                         {file.read.error ?? "Falhou."}
                         <Button
                           size="xs"
@@ -501,7 +501,7 @@ export function FileReadResults({
             </>
           )}
           {interpretation.state === "failed" && (
-            <p className="flex flex-wrap items-center gap-2 text-sm text-error">
+            <p className="flex flex-wrap items-center gap-2 text-sm text-destructive">
               {interpretation.error}
               <Button
                 size="xs"

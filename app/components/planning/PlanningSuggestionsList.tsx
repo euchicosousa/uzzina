@@ -191,13 +191,13 @@ export function PlanningSuggestionsList({
                   <Badge
                     className={cn(
                       finalized &&
-                        "border-info-background bg-info-background text-info-foreground",
+                        "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
                       !finalized &&
                         isApproved &&
-                        "border-success-background bg-success-background text-success",
+                        "border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
                       !finalized &&
                         isRejected &&
-                        "border-error-background bg-error-background text-error-foreground",
+                        "border-destructive/30 bg-destructive/10 dark:bg-destructive/20 text-destructive",
                     )}
                     variant={
                       finalized || isApproved || isRejected
