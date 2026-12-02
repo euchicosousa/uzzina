@@ -29,6 +29,14 @@ iframe[data-test="uw-iframe"] {
   min-height: calc(100dvh - 5rem);
 }
 
+.border_after {
+  @apply relative after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-screen after:-translate-x-1/2 after:bg-border;
+}
+
+.border_before {
+  @apply relative before:absolute before:top-0 before:left-1/2 before:h-px before:w-screen before:-translate-x-1/2 before:bg-border;
+}
+
 /* Tiptap / ProseMirror rich text editor */
 .tiptap.ProseMirror {
   outline: none;

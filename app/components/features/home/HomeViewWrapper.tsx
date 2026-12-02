@@ -18,7 +18,7 @@ export function HomeViewWrapper({
       className={cn(
         "relative border-x",
         "mx-2 py-8 lg:mx-8",
-        borderAfter && "border-b border-border",
+        borderAfter && "border_after",
       )}
     >
       <div

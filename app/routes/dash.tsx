@@ -190,7 +190,7 @@ function DashLayout() {
       }}
     >
       <div className="flex h-screen w-full flex-col bg-background">
-        <header className="border-b border-border flex min-w-0 shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
+        <header className="border_after flex min-w-0 shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
             <UAvatar
               fallback={clientData.name ?? "Cliente"}
