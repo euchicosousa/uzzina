@@ -297,7 +297,8 @@ mock.module("~/lib/supabase.client", () => ({
 
 const { Route: AppRoute } = await import("../app/routes/app");
 const { AppThemeProvider } = await import("../app/hooks/useAppTheme");
-const { PrismToaster } = await import("../app/components/prism");
+const { AppearanceProvider } = await import("../app/contexts/AppearanceContext");
+const { Toaster } = await import("../app/components/ui/sonner");
 
 const realFetch = globalThis.fetch;
 const realConfirm = window.confirm;
@@ -336,10 +337,10 @@ afterEach(() => {
 function renderApp(initialEntries = ["/app"], initialIndex?: number) {
   const rootRoute = createRootRoute({
     component: () => (
-      <>
+      <AppearanceProvider>
         <Outlet />
-        <PrismToaster />
-      </>
+        <Toaster />
+      </AppearanceProvider>
     ),
   });
   const appRoute = createRoute({

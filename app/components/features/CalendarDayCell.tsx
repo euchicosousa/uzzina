@@ -3,7 +3,7 @@ import { useMemo, type ReactNode } from "react";
 import { useDroppable } from "@dnd-kit/core";
 import { format, isSameDay, isSameMonth } from "date-fns";
 import { DATE_TIME_DISPLAY, VARIANT } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { UViewOptions } from "~/components/uzzina/UViewOptions";
 import { ActionContainer } from "./ActionContainer";
 import { getInstagramFeedActions } from "~/utils/validation";

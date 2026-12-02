@@ -2,7 +2,7 @@ import type { Action } from "~/types";
 import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale/pt-BR";
 import { parseDbDate } from "~/utils/uzzina-utils";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 
 export function ActionTimeDisplay({
   action,

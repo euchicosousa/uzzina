@@ -16,7 +16,7 @@ import {
 } from "./calendar-height";
 import type { Action, Partner } from "~/types";
 import type { TodayViewMode } from "~/lib/preferences";
-import "~/tailwind.css";
+import "~/styles/shadcn.css";
 
 const params = new URLSearchParams(location.search);
 const view: TodayViewMode =

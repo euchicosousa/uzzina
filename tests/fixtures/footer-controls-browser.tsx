@@ -9,7 +9,7 @@ import {
   calendarAction,
   calendarPerson,
 } from "./calendar-height";
-import "~/tailwind.css";
+import "~/styles/shadcn.css";
 
 const partners: Partner[] = ["Alpha", "Beta"].map((title, index) => ({
   id: `partner-${index}`,

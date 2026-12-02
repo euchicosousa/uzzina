@@ -51,7 +51,7 @@ import { UAvatar } from "~/components/uzzina/UAvatar";
 import { PHASES, SIZE } from "~/lib/CONSTANTS";
 import { filterActions, getInstagramFeedActions } from "~/utils";
 import { getUserPreferences } from "~/lib/preferences";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import {

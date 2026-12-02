@@ -72,7 +72,7 @@ import { updateMyPreferences, updateOwnProfile } from "~/models/people";
 import { CloudCheckIcon, CloudIcon } from "lucide-react";
 import { PHASES, type PhaseColorMode } from "~/lib/CONSTANTS";
 import { z } from "zod";
-import cn from "cnfast";
+import { cn } from "~/lib/utils";
 
 const profileSearchSchema = z.object({
   tab: z.enum(["personal", "appearance", "behavior", "ai"]).optional(),

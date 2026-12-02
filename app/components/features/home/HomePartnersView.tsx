@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { getShortText } from "~/components/uzzina/UAvatar";
 import { useAppContext } from "~/contexts/AppContext";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { Action } from "~/types";
 import { HomeViewWrapper } from "./HomeViewWrapper";
 import { Badge } from "~/components/ui/badge";

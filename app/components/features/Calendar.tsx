@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { eachDayOfInterval, endOfWeek, format, startOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale/pt-BR";
 import type { UViewOptions } from "~/components/uzzina/UViewOptions";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import {
   CalendarDayCell,

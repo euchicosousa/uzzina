@@ -36,7 +36,7 @@ import {
   isLateAction,
   parseStrategies,
 } from "~/utils";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { Editor } from "@tiptap/react";
 import type { Action, Partner } from "~/types";
 import { UActionDatePicker } from "~/components/uzzina/UActionDatePicker";

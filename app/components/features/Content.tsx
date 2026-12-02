@@ -3,7 +3,7 @@ import type { DashActionDto } from "~/services/dash-client";
 import Color from "color";
 import { type CATEGORIES, DATE_TIME_DISPLAY, SIZE } from "~/lib/CONSTANTS";
 import { getFormattedDateTime, UIcons, isSprint } from "~/utils";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { UAvatarGroup } from "../uzzina/UAvatar";
 import { getPeople } from "~/utils/filter";
 import { resolveActionColor } from "~/utils/uzzina-utils";

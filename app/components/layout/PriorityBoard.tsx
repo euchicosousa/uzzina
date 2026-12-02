@@ -1,5 +1,5 @@
 import { DndContext, DragOverlay } from "@dnd-kit/core";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { useMemo } from "react";
 import { useActionMutations } from "~/hooks/useActionMutations";
 import { useIsDesktop } from "~/hooks/useIsDesktop";

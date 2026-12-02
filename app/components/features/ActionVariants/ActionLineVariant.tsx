@@ -1,6 +1,6 @@
 import type { PRIORITY } from "~/lib/CONSTANTS";
 import { INTENT } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { UIcons } from "~/utils";
 import type { ActionVariantRendererProps } from "./types";
 import { ActionItemTitleInput } from "../ActionItemTitleInput";

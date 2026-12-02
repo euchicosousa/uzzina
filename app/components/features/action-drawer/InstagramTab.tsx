@@ -21,7 +21,7 @@ import {
 } from "~/utils/format";
 import type { Action, Partner } from "~/types";
 import type { TextDraftField } from "~/components/features/action-drawer/ActionFormDrawer";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import {
   useShortWritingPanel,
   useWritingAreaHeight,

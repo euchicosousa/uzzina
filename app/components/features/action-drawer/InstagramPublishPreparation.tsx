@@ -11,7 +11,7 @@ import {
 } from "react";
 import { ptBR } from "date-fns/locale/pt-BR";
 import { toast } from "sonner";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import {
   closestCenter,
   DndContext,

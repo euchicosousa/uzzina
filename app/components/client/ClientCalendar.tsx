@@ -18,7 +18,7 @@ import { useMemo, type ReactNode } from "react";
 import { Button } from "~/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { CATEGORIES, DATE_TIME_DISPLAY, type CATEGORY } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { getFormattedDateTime } from "~/utils/date";
 import { Content } from "../features/Content";
 import { UIcons } from "~/components/uzzina/UIcons";

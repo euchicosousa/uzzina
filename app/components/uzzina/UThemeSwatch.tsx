@@ -1,4 +1,4 @@
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { PaletteConfig } from "~/lib/palettes";
 
 export interface UThemeSwatchProps {

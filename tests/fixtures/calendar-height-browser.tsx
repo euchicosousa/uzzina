@@ -15,7 +15,7 @@ import {
   useUViewOptions,
 } from "~/components/uzzina/UViewOptions";
 import { CalendarTestProviders, calendarAction } from "./calendar-height";
-import "~/tailwind.css";
+import "~/styles/shadcn.css";
 
 function Fixture() {
   const params = new URLSearchParams(location.search);

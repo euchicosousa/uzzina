@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import { Loader2 } from "lucide-react";
 import type { SIZE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 
 export type ULoaderSize = keyof typeof SIZE | "default";
 

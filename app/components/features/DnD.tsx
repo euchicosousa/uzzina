@@ -4,7 +4,7 @@ import {
   type UniqueIdentifier,
 } from "@dnd-kit/core";
 import React from "react";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { CSS } from "@dnd-kit/utilities";
 
 // Background of a column while a card is dragged over it (shared by the

@@ -37,7 +37,7 @@ import { SIZE } from "~/lib/CONSTANTS";
 import { createActionDraft, resolveDraftPartners } from "~/utils";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import { fetchAllLateActions } from "~/lib/supabase.queries";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { Action, Partner, Person } from "~/types";
 import { UAvatar, UAvatarGroup } from "../uzzina/UAvatar";
 export function AppBar({

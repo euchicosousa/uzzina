@@ -1,5 +1,5 @@
 import { PHASES, type SIZE, type PHASE_TYPE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { CheckIcon } from "lucide-react";
 import { UIcons } from "~/components/uzzina/UIcons";
 

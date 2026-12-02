@@ -25,7 +25,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";

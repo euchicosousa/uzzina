@@ -9,14 +9,14 @@ import {
 } from "@tanstack/react-router";
 import { Route as GalleryRoute } from "~/routes/ui";
 import { AppThemeProvider } from "~/hooks/useAppTheme";
-import { PrismToaster } from "~/components/prism";
-import "~/tailwind.css";
+import { Toaster } from "~/components/ui/sonner";
+import "~/styles/shadcn.css";
 
 const rootRoute = createRootRoute({
   component: () => (
     <AppThemeProvider>
       <Outlet />
-      <PrismToaster />
+      <Toaster />
     </AppThemeProvider>
   ),
 });

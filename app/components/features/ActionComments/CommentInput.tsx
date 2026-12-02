@@ -16,7 +16,7 @@ import {
 import { Textarea } from "~/components/ui/textarea";
 import { UAvatar, UAvatarGroup } from "~/components/uzzina/UAvatar";
 import { SIZE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { UserIcon } from "lucide-react";
 import { getFormattedPeopleName } from "~/utils/format";
 

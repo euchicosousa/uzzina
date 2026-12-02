@@ -21,7 +21,7 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { PHASES } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 interface DashboardMetricsProps {
   actions: Action[];
   lateActions: Action[];

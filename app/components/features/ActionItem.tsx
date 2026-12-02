@@ -19,7 +19,7 @@ import { useActionShortcutContext } from "~/hooks/useActionShortcut";
 import { useMultiSelection } from "~/hooks/useMultiSelection";
 
 // Constants & Helpers
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { PhaseColorMode } from "~/lib/CONSTANTS";
 import { getUserPreferences } from "~/lib/preferences";
 import { useActionMutations } from "~/hooks/useActionMutations";

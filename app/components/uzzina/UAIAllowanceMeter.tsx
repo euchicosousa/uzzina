@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 
 export function UAIAllowanceMeter({
   percentage,

@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { FileManagerDialog } from "~/components/features/media/FileManagerDialog";
-import "~/tailwind.css";
+import "~/styles/shadcn.css";
 
 const mode = new URLSearchParams(location.search).get("mode");
 const FILE = "https://media.test.invalid/first.jpg";

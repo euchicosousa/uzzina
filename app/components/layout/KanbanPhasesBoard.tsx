@@ -10,7 +10,7 @@ import {
   PHASES,
   type PHASE_TYPE,
 } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { ActionItem } from "../features/ActionItem";
 import { DROP_TARGET_HIGHLIGHT, Draggable, Droppable } from "../features/DnD";
 import { DragStateContext } from "../features/DragStateContext";

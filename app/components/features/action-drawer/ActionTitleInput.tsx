@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Badge } from "~/components/ui/badge";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 interface ActionTitleInputProps {
   title: string;
   onChange: (title: string) => void;

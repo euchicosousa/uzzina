@@ -1,7 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { FileNameLabel } from "./FileNameLabel";
 import { getMediaType } from "./useDirectFileUploads";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 
 export type FileUploadQueueRow = {

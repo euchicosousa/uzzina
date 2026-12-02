@@ -120,10 +120,16 @@ export function AppearanceProvider({
   );
 }
 
+const FALLBACK_APPEARANCE_VALUE: AppearanceContextValue = {
+  appearance: DEFAULT_APPEARANCE,
+  resolvedMode: "light",
+  isDark: false,
+  setAppearance: () => {},
+  updateAppearance: () => {},
+  resetAppearance: () => {},
+};
+
 export function useAppearance(): AppearanceContextValue {
   const ctx = useContext(AppearanceContext);
-  if (!ctx) {
-    throw new Error("useAppearance must be used inside AppearanceProvider");
-  }
-  return ctx;
+  return ctx ?? FALLBACK_APPEARANCE_VALUE;
 }

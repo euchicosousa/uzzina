@@ -1,7 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { ActionItem } from "~/components/features/ActionItem";
 import { CalendarTestProviders, calendarAction } from "./calendar-height";
-import "~/tailwind.css";
+import "~/styles/shadcn.css";
 
 const params = new URLSearchParams(location.search);
 const requestedVariant = params.get("variant");

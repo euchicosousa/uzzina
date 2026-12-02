@@ -1,4 +1,4 @@
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { SignalIcon } from "lucide-react";
 import { UAvatarGroup } from "~/components/uzzina/UAvatar";
 import { useAppContext } from "~/contexts/AppContext";

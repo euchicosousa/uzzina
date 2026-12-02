@@ -13,7 +13,7 @@ import {
 } from "@tiptap/react";
 import { BubbleMenu as BubbleMenuComponent } from "@tiptap/react/menus";
 import StarterKit from "@tiptap/starter-kit";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import {
   Bold,
   ChevronDown,
