@@ -169,7 +169,7 @@ function MetricBox({
           ? "text-amber-700 dark:text-amber-400"
           : "text-foreground";
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-3">
+    <div className="flex flex-col gap-1 rounded-xl border border-border bg-muted/50 p-3">
       <span className="text-xs text-muted-foreground">{label}</span>
       <span className={`text-2xl font-bold tabular-nums ${valueClass}`}>
         {value}
@@ -288,7 +288,7 @@ function AdminPartnerDeletePage() {
   if (isLoading) {
     return (
       <div
-        className="flex h-full min-h-75 w-full items-center justify-center gap-4 bg-background p-8"
+        className="flex h-full min-h-75 w-full items-center justify-center gap-4 p-8"
         role="status"
       >
         <ULoader className="text-primary" size="2xl" />
@@ -513,7 +513,7 @@ function AdminPartnerDeletePage() {
           <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
             {preview.exclusiveActions.map((action) => (
               <li
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-sm"
                 key={action.id}
               >
                 <div className="min-w-0 flex-1">
@@ -567,7 +567,7 @@ function AdminPartnerDeletePage() {
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
             {preview.sharedActions.map((action) => (
               <li
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-3 py-2 text-sm"
                 key={action.id}
               >
                 <div className="min-w-0 flex-1">
@@ -626,7 +626,7 @@ function AdminPartnerDeletePage() {
               <ul className="flex flex-col gap-2">
                 {preview.exclusiveClients.map((client) => (
                   <li
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                    className="rounded-xl border border-border bg-muted/50 px-3 py-2 text-sm"
                     key={client.id}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -656,7 +656,7 @@ function AdminPartnerDeletePage() {
               <ul className="flex flex-col gap-2">
                 {preview.sharedClients.map((client) => (
                   <li
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
+                    className="rounded-xl border border-border bg-muted/50 px-3 py-2 text-sm"
                     key={client.id}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -710,7 +710,7 @@ function AdminPartnerDeletePage() {
               <div className="flex flex-wrap gap-2">
                 {preview.topics.map((topic) => (
                   <span
-                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-xs text-foreground"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/50 px-2.5 py-1 text-xs text-foreground"
                     key={topic.id}
                   >
                     <span
@@ -794,7 +794,7 @@ function AdminPartnerDeletePage() {
             <ul className="flex flex-wrap gap-1.5">
               {preview.media.sampleOrphanUrls.map((url) => (
                 <li
-                  className="max-w-full truncate rounded-lg border border-border bg-background px-2 py-1 font-mono text-xs text-muted-foreground"
+                  className="max-w-full truncate rounded-lg border border-border bg-muted/50 px-2 py-1 font-mono text-xs text-muted-foreground"
                   key={url}
                   title={url}
                 >

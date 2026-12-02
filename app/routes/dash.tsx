@@ -138,7 +138,7 @@ function DashLayout() {
   };
   if (loading && !isLoginPath) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4">
         <ULoader size="2xl" className="text-primary" />
         <p className="animate-pulse text-sm font-medium text-muted-foreground">
           Carregando portal...
@@ -151,7 +151,7 @@ function DashLayout() {
   }
   if (hasError && !clientData) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background p-8 text-center">
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 p-8 text-center">
         <div className="rounded-full bg-destructive/10 dark:bg-destructive/20 p-3 text-destructive">
           <AlertCircleIcon className="size-8" />
         </div>
@@ -189,7 +189,7 @@ function DashLayout() {
         uploadPreset,
       }}
     >
-      <div className="flex h-screen w-full flex-col bg-background">
+      <div className="flex h-screen w-full flex-col">
         <header className="border_after flex min-w-0 shrink-0 items-center gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
             <UAvatar

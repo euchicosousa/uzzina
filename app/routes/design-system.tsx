@@ -199,7 +199,7 @@ function DesignSystemPage() {
 
   return (
     <TooltipProvider>
-      <div className="min-h-dvh bg-background text-foreground">
+      <div className="min-h-dvh text-foreground">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
           {/* Header */}
           <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">

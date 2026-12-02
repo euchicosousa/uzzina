@@ -38,7 +38,7 @@ function AdminPartnersPage() {
   if (isLoading) {
     return (
       <div
-        className="flex h-full min-h-75 w-full items-center justify-center gap-4 bg-background p-8"
+        className="flex h-full min-h-75 w-full items-center justify-center gap-4 p-8"
         role="status"
       >
         <ULoader size="2xl" className="text-primary" />
@@ -51,7 +51,7 @@ function AdminPartnersPage() {
   if (isError) {
     return (
       <div
-        className="flex h-full min-h-75 w-full flex-col items-center justify-center gap-3 bg-background p-8"
+        className="flex h-full min-h-75 w-full flex-col items-center justify-center gap-3 p-8"
         role="alert"
       >
         <p className="text-sm text-destructive">

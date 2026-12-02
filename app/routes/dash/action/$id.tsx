@@ -273,7 +273,7 @@ function DashActionDetail({ actionId }: { actionId: string }) {
   }, [action?.category, action]);
   if (isLoadingAction) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-background">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4">
         <ULoader size="2xl" className="text-primary" />
         <p className="animate-pulse text-sm font-medium text-muted-foreground">
           Carregando detalhes...
@@ -284,7 +284,7 @@ function DashActionDetail({ actionId }: { actionId: string }) {
 
   if (isActionError) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-background p-8 text-center">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-8 text-center">
         <div className="rounded-full bg-destructive/10 dark:bg-destructive/20 p-3 text-destructive">
           <AlertCircleIcon className="size-8" />
         </div>
@@ -309,7 +309,7 @@ function DashActionDetail({ actionId }: { actionId: string }) {
 
   if (!action) {
     return (
-      <div className="flex h-full w-full flex-col items-center justify-center gap-4 bg-background p-8 text-center">
+      <div className="flex h-full w-full flex-col items-center justify-center gap-4 p-8 text-center">
         <p className="text-sm text-muted-foreground">
           Ação não encontrada ou você não possui permissão para acessá-la.
         </p>

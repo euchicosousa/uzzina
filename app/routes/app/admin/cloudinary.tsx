@@ -139,7 +139,7 @@ function AssetThumbnail({ asset }: { asset: CloudinaryAuditAsset }) {
     return (
       <img
         alt={asset.publicId}
-        className="size-14 shrink-0 rounded-xl border border-border bg-background object-cover"
+        className="size-14 shrink-0 rounded-xl border border-border bg-muted object-cover"
         loading="lazy"
         onError={() => setFailed(true)}
         src={asset.previewUrl}
@@ -155,7 +155,7 @@ function AssetThumbnail({ asset }: { asset: CloudinaryAuditAsset }) {
         : FileIcon;
 
   return (
-    <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
+    <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
       <Icon className="size-6" />
     </div>
   );

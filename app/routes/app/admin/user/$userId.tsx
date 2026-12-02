@@ -180,7 +180,7 @@ function AdminUserPage() {
 
   if (isLoadingPerson) {
     return (
-      <div className="flex h-full w-full items-center justify-center gap-4 bg-background">
+      <div className="flex h-full w-full items-center justify-center gap-4">
         <ULoader size="2xl" className="text-primary" />
         <p className="animate-pulse text-sm font-medium text-muted-foreground">
           Carregando membro...
