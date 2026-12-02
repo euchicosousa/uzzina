@@ -142,12 +142,9 @@ function VividPhasePreview({
             style={{
               backgroundColor:
                 isDark && darkTone === "dim"
-                  ? `oklch(from ${phase.color} var(--shared-phase-dim-l) calc(c * var(--shared-phase-dim-c-factor)) h)`
+                  ? `color-mix(in oklch, ${phase.color} 70%, var(--background))`
                   : phase.color,
-              color:
-                textTone === "light"
-                  ? `oklch(from ${phase.color} var(--shared-phase-ink-light-l) var(--shared-phase-ink-light-c) h)`
-                  : `oklch(from ${phase.color} var(--shared-phase-ink-l) var(--shared-phase-ink-c) h)`,
+              color: textTone === "light" ? "#ffffff" : "#09090b",
             }}
           >
             {sample === "type" ? "Aa" : phase.title}
@@ -559,8 +556,6 @@ function ProfilePage() {
       setContentModelsDraft(undefined);
       setCaptionModelsDraft(undefined);
 
-      // Sync local preferences to storage / context
-      window.dispatchEvent(new Event("uzzina-storage-update"));
       toast.success("Perfil e preferências salvos com sucesso!");
     } catch (err) {
       if (!isCurrentSession()) return;
@@ -709,7 +704,7 @@ function ProfilePage() {
 
       <TabsList
         aria-label="Seção da conta"
-        className="h-12 w-full shrink-0 scrollbar-none justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        className="h-12 w-full shrink-0 [scrollbar-width:none] justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
         variant="line"
       >
         {PROFILE_TABS.map((tab) => {

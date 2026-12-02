@@ -77,7 +77,7 @@ export function ActionDrawerPanel({
     <>
       <button
         aria-label="Fechar painel de edição"
-        className="fixed inset-0 top-16 z-10 flex w-full shrink-0 cursor-default flex-col bg-overlay"
+        className="fixed inset-0 top-16 z-10 flex w-full shrink-0 cursor-default flex-col bg-black/25 supports-backdrop-filter:backdrop-blur-xs"
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();

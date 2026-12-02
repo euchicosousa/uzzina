@@ -405,7 +405,7 @@ export function Header({
   };
   return (
     <div
-      className="border_after mx-2 flex items-center justify-between border-x border-transparent lg:mx-8"
+      className="mx-2 flex items-center justify-between border-b border-border lg:mx-8"
       style={{ paddingRight: scrollbarWidth }}
     >
       <div className="flex items-center gap-2 py-4">

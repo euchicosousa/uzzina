@@ -153,7 +153,7 @@ export function UPartnerCelebrationsSelector({
       >
         <TabsList
           aria-label="Filtrar por mês"
-          className="h-10 w-full scrollbar-none justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
+          className="h-10 w-full [scrollbar-width:none] justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
         >
           {MONTHS.map((month) => {
             const dates =

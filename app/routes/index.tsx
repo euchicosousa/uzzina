@@ -7,7 +7,7 @@ function Home() {
     <div className="flex overflow-hidden">
       <div className="w-[5vw] shrink-0 border-r lg:w-[4vw]"></div>
       <div className="mx-auto flex h-dvh w-[90vw] shrink-0 flex-col justify-between lg:w-[92vw]">
-        <div className="border_after p-8 text-xl font-medium tracking-tighter">
+        <div className="border-b border-border p-8 text-xl font-medium tracking-tighter">
           Escolha qual app quer acessar
         </div>
 
@@ -61,7 +61,7 @@ function Home() {
             </Link>
           ))}
         </div>
-        <div className="footer border_before relative p-8 text-right font-medium">
+        <div className="footer border-t border-border relative p-8 text-right font-medium">
           CNVT®
         </div>
       </div>
