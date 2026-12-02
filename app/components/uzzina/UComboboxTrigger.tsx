@@ -1,23 +1,26 @@
-import {
-  Button as ButtonPrimitive,
-  type ButtonProps,
-} from "react-aria-components";
-import { cn } from "cnfast";
-import { buttonVariants } from "../prism/button";
 import type { VariantProps } from "class-variance-authority";
-import { PrismButton } from "../prism";
+import type * as React from "react";
+import { Button, type buttonVariants } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
 
 type ButtonStyleProps = VariantProps<typeof buttonVariants>;
 
-export interface UComboboxTriggerProps extends Omit<ButtonProps, "className"> {
-  /** Prism button variant. Default: ghost. */
+export interface UComboboxTriggerProps extends Omit<
+  React.ComponentProps<typeof Button>,
+  "className"
+> {
+  /** Button variant. Default: ghost. */
   variant?: ButtonStyleProps["variant"];
-  /** Prism button size. Default: sm. Use icon-* sizes for icon-only triggers. */
+  /** Button size. Default: sm. Use icon-* sizes for icon-only triggers. */
   size?: ButtonStyleProps["size"];
   className?: string;
   tabIndex?: number;
   title?: string;
   disabled?: boolean;
+  /** Legacy alias for `disabled` kept for caller compatibility. */
+  isDisabled?: boolean;
+  /** Legacy press handler alias kept for caller compatibility. */
+  onPress?: () => void;
   ref?: React.Ref<HTMLButtonElement>;
 }
 type TriggerSize = UComboboxTriggerProps["size"];
@@ -63,7 +66,7 @@ export function getTriggerAvatarPadding(size: TriggerSize) {
         : undefined;
 }
 
-/** Thin wrapper over the Prism button style: pointer cursor, type=button and `disabled` alias. */
+/** Thin wrapper over the UI button style: pointer cursor, type=button and `disabled` alias. */
 export function UComboboxTrigger({
   variant = "ghost",
   size = "sm",
@@ -72,10 +75,21 @@ export function UComboboxTrigger({
   type = "button",
   disabled,
   isDisabled,
+  onPress,
+  onClick,
   ...props
 }: UComboboxTriggerProps) {
+  const handleClick: UComboboxTriggerProps["onClick"] = onPress
+    ? (event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) {
+          onPress();
+        }
+      }
+    : onClick;
+
   return (
-    <PrismButton
+    <Button
       className={cn(
         "cursor-pointer",
         className,
@@ -86,11 +100,12 @@ export function UComboboxTrigger({
       )}
       variant={variant}
       size={size}
-      isDisabled={disabled || isDisabled}
+      disabled={disabled || isDisabled}
       type={type}
+      onClick={handleClick}
       {...props}
     >
       {children}
-    </PrismButton>
+    </Button>
   );
 }

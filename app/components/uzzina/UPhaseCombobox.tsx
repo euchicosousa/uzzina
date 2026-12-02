@@ -1,18 +1,21 @@
 import { FilterIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismCommandSeparator,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { PHASES, type PHASE_TYPE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import {
   UComboboxTrigger,
   getTriggerContentSizeClass,
@@ -32,14 +35,10 @@ function MultiPhaseTrigger({
   variant,
   size,
   ...props
-}: {
-  tabIndex?: number;
+}: Omit<UComboboxTriggerProps, "children"> & {
   currentPhases: PHASE_TYPE[];
   hasRealSelection: boolean;
   showText?: boolean;
-  disabled?: boolean;
-  variant?: UComboboxTriggerProps["variant"];
-  size?: UComboboxTriggerProps["size"];
 }) {
   return (
     <UComboboxTrigger
@@ -97,14 +96,10 @@ function SinglePhaseTrigger({
   variant,
   size,
   ...props
-}: {
-  tabIndex?: number;
+}: Omit<UComboboxTriggerProps, "children"> & {
   showText?: boolean;
   iconVariant?: "progress" | "icon";
   currentPhase: PHASE_TYPE;
-  disabled?: boolean;
-  variant?: UComboboxTriggerProps["variant"];
-  size?: UComboboxTriggerProps["size"];
 }) {
   return (
     <UComboboxTrigger
@@ -168,10 +163,11 @@ export function UPhaseCombobox({
   size,
 }: UPhaseComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const shiftKeyRef = useRef(false);
   const PHASES_LIST = Object.values(PHASES);
   const phasesList = PHASES_LIST;
 
-  // Determinar a(s) fase(s) atual(is) para o trigger
+  // Determine current phase(s) for the trigger
   const hasRealSelection =
     isMulti && selectedPhases.length > 0 && !selectedPhases.includes("all");
   let currentPhases = phasesList.filter((phase) =>
@@ -180,10 +176,11 @@ export function UPhaseCombobox({
       : selectedPhase === phase.slug,
   );
 
-  // Fallback se não encontrar nada (ex: estado inicial)
+  // Fallback when none matches (e.g. initial state)
   if (currentPhases.length === 0 && !isMulti) {
     currentPhases = [PHASES_LIST[0]];
   }
+
   const handleSelect = (slug: string, isShiftPressed: boolean) => {
     if (isMulti) {
       if (slug === "all") {
@@ -213,81 +210,97 @@ export function UPhaseCombobox({
       setIsOpen(false);
     }
   };
+
   return (
-    <PrismPopoverTrigger
-      isOpen={isOpen && !disabled}
+    <Popover
+      open={isOpen && !disabled}
       onOpenChange={(open) => !disabled && setIsOpen(open)}
     >
-      {isMulti ? (
-        <MultiPhaseTrigger
-          currentPhases={currentPhases}
-          disabled={disabled}
-          hasRealSelection={hasRealSelection}
-          showText
-          size={size}
-          tabIndex={tabIndex}
-          variant={variant}
-        />
-      ) : (
-        <SinglePhaseTrigger
-          currentPhase={currentPhases[0]}
-          disabled={disabled}
-          iconVariant={iconVariant}
-          showText={showText}
-          tabIndex={tabIndex}
-          size={size}
-          variant={variant}
-        />
-      )}
-      <PrismPopover className="overflow-hidden p-0" size="sm">
-        <PrismCommand className="p-0">
-          <PrismCommandInput placeholder="Procurar fase..." />
+      <PopoverTrigger
+        render={
+          isMulti ? (
+            <MultiPhaseTrigger
+              currentPhases={currentPhases}
+              disabled={disabled}
+              hasRealSelection={hasRealSelection}
+              showText
+              size={size}
+              tabIndex={tabIndex}
+              variant={variant}
+            />
+          ) : (
+            <SinglePhaseTrigger
+              currentPhase={currentPhases[0]}
+              disabled={disabled}
+              iconVariant={iconVariant}
+              showText={showText}
+              tabIndex={tabIndex}
+              size={size}
+              variant={variant}
+            />
+          )
+        }
+      />
+      <PopoverContent className="w-56 overflow-hidden p-0">
+        <Command
+          onKeyDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onKeyUpCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onPointerDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+        >
+          <CommandInput placeholder="Procurar fase..." />
 
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>Nenhuma fase encontrada.</PrismCommandEmpty>
-            )}
-          >
-            <PrismCommandGroup>
+          <CommandList>
+            <CommandEmpty>Nenhuma fase encontrada.</CommandEmpty>
+            <CommandGroup>
               {isMulti && (
                 <>
-                  <PrismCommandItem
-                    data-selected={
+                  <CommandItem
+                    value="Todas as fases"
+                    data-checked={
                       selectedPhases.includes("all") ||
                       selectedPhases.length === 0
+                        ? "true"
+                        : undefined
                     }
-                    onAction={({ shiftKey }) => handleSelect("all", shiftKey)}
-                    textValue="Todas as fases"
+                    onSelect={() => handleSelect("all", shiftKeyRef.current)}
                   >
                     <div className="size-4 rounded-full border bg-card" />
                     <span className="truncate">Todas as fases</span>
-                  </PrismCommandItem>
-                  <PrismCommandSeparator className="-mx-2" />
+                  </CommandItem>
+                  <CommandSeparator />
                 </>
               )}
 
-              {phasesList.map((phase) => (
-                <PrismCommandItem
-                  key={phase.slug}
-                  className="flex cursor-pointer items-center gap-2"
-                  isSelected={
-                    isMulti
-                      ? selectedPhases.includes(phase.slug)
-                      : selectedPhase === phase.slug
-                  }
-                  onAction={({ shiftKey }) =>
-                    handleSelect(phase.slug, shiftKey)
-                  }
-                  textValue={phase.title}
-                >
-                  <UPhaseIcon phase={phase as PHASE_TYPE} variant="icon" />
-                  <span className="truncate">{phase.title}</span>
-                </PrismCommandItem>
-              ))}
-            </PrismCommandGroup>
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+              {phasesList.map((phase) => {
+                const isSelected = isMulti
+                  ? selectedPhases.includes(phase.slug)
+                  : selectedPhase === phase.slug;
+
+                return (
+                  <CommandItem
+                    key={phase.slug}
+                    className="flex cursor-pointer items-center gap-2"
+                    data-checked={isSelected ? "true" : undefined}
+                    value={`${phase.title} ${phase.slug}`}
+                    onSelect={() =>
+                      handleSelect(phase.slug, shiftKeyRef.current)
+                    }
+                  >
+                    <UPhaseIcon phase={phase as PHASE_TYPE} variant="icon" />
+                    <span className="truncate">{phase.title}</span>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

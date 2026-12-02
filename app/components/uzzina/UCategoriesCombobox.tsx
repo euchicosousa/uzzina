@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
-import { AREAS, CATEGORIES } from "~/lib/CONSTANTS";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { UIcons } from "~/components/uzzina/UIcons";
+import { AREAS, CATEGORIES } from "~/lib/CONSTANTS";
 import { getCategoryDefaultTime } from "~/utils/factory";
 import { formatActionDuration } from "~/utils/format";
 import {
@@ -51,6 +54,7 @@ export function UCategoriesCombobox({
   size,
 }: UCategoriesComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const shiftKeyRef = useRef(false);
   const CATEGORIES_LIST = Object.values(CATEGORIES);
   let categoriesList = showInstagramGroup
     ? [
@@ -77,7 +81,7 @@ export function UCategoriesCombobox({
       selectedCategories.find((slug) => slug === category.slug) !== undefined,
   );
 
-  // Agrupamento por área
+  // Group by area
   const groupedCategories = categoriesList.reduce(
     (acc, category) => {
       let area =
@@ -88,7 +92,7 @@ export function UCategoriesCombobox({
         ).area || "other";
       if (category.slug === "all") area = "all";
 
-      // Move os itens de postagem para o grupo do Instagram
+      // Move posting items into the Instagram group
       if (
         category.slug === "instagram" ||
         ["post", "reels", "carousel", "stories"].includes(category.slug)
@@ -104,20 +108,27 @@ export function UCategoriesCombobox({
   const hasSelection =
     currentCategories.length > 0 && currentCategories[0].slug !== "all";
   const effectiveVariant = variant ?? "ghost";
+
   return (
-    <PrismPopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
+    <Popover open={isOpen} onOpenChange={setIsOpen}>
       {isMulti && effectiveVariant === "ghost" && (size ?? "sm") === "sm" ? (
-        <UComboboxTrigger
-          data-state={hasSelection && "on"}
-          tabIndex={tabIndex}
-          title={
-            currentCategories.length === 0 ||
-            currentCategories[0].slug === "all"
-              ? "Escolha a categoria"
-              : currentCategories.map((category) => category.title).join(" • ")
+        <PopoverTrigger
+          render={
+            <UComboboxTrigger
+              data-state={hasSelection ? "on" : undefined}
+              tabIndex={tabIndex}
+              title={
+                currentCategories.length === 0 ||
+                currentCategories[0].slug === "all"
+                  ? "Escolha a categoria"
+                  : currentCategories
+                      .map((category) => category.title)
+                      .join(" • ")
+              }
+              size="sm"
+              variant="ghost"
+            />
           }
-          size="sm"
-          variant="ghost"
         >
           {currentCategories.length === 0 ||
           currentCategories[0].slug === "all" ? (
@@ -134,18 +145,22 @@ export function UCategoriesCombobox({
               />
             ))
           )}
-        </UComboboxTrigger>
+        </PopoverTrigger>
       ) : (
-        <UComboboxTrigger
-          aria-label={
-            !showText
-              ? `Categoria: ${currentCategories[0]?.title || "Selecione"}`
-              : undefined
+        <PopoverTrigger
+          render={
+            <UComboboxTrigger
+              aria-label={
+                !showText
+                  ? `Categoria: ${currentCategories[0]?.title || "Selecione"}`
+                  : undefined
+              }
+              tabIndex={tabIndex}
+              title={currentCategories[0]?.title || "Categoria"}
+              size={size}
+              variant={variant}
+            />
           }
-          tabIndex={tabIndex}
-          title={currentCategories[0]?.title || "Categoria"}
-          size={size}
-          variant={variant}
         >
           <UIcons
             color={currentCategories[0]?.color}
@@ -156,19 +171,24 @@ export function UCategoriesCombobox({
               {currentCategories[0]?.title || "Selecione..."}
             </div>
           )}
-        </UComboboxTrigger>
+        </PopoverTrigger>
       )}
-      <PrismPopover className="overflow-hidden p-0">
-        <PrismCommand>
-          <PrismCommandInput placeholder="Procurar categoria..." />
+      <PopoverContent className="w-64 overflow-hidden p-0">
+        <Command
+          onKeyDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onKeyUpCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onPointerDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+        >
+          <CommandInput placeholder="Procurar categoria..." />
 
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>
-                Nenhuma categoria encontrada.
-              </PrismCommandEmpty>
-            )}
-          >
+          <CommandList>
+            <CommandEmpty>Nenhuma categoria encontrada.</CommandEmpty>
             {AREA_ORDER.map((areaSlug) => {
               const items = groupedCategories[areaSlug];
               if (!items || items.length === 0) return null;
@@ -179,85 +199,88 @@ export function UCategoriesCombobox({
                     ? "Instagram"
                     : AREAS[areaSlug as keyof typeof AREAS]?.title || "Outros";
               return (
-                <PrismCommandGroup key={areaSlug} heading={areaTitle}>
-                  {items.map((category) => (
-                    <PrismCommandItem
-                      key={category.slug}
-                      data-selected={
-                        category.slug === "instagram"
-                          ? selectedCategories.filter(
-                              (s) =>
-                                s === "post" ||
-                                s === "reels" ||
-                                s === "carousel",
-                            ).length === 3
-                          : selectedCategories.includes(category.slug)
-                      }
-                      onAction={({ shiftKey }) => {
-                        if (isMulti) {
-                          let newCategories = selectedCategories;
-                          if (category.slug === "all") {
-                            newCategories = ["all"];
-                          } else if (category.slug === "instagram") {
-                            newCategories = ["post", "reels", "carousel"];
-                          } else {
-                            if (shiftKey) {
-                              newCategories = [category.slug];
+                <CommandGroup key={areaSlug} heading={areaTitle}>
+                  {items.map((category) => {
+                    const isSelected =
+                      category.slug === "instagram"
+                        ? selectedCategories.filter(
+                            (s) =>
+                              s === "post" || s === "reels" || s === "carousel",
+                          ).length === 3
+                        : selectedCategories.includes(category.slug);
+
+                    return (
+                      <CommandItem
+                        key={category.slug}
+                        data-checked={isSelected ? "true" : undefined}
+                        value={`${category.title} ${category.slug}`}
+                        onSelect={() => {
+                          const shiftKey = shiftKeyRef.current;
+                          if (isMulti) {
+                            let newCategories = selectedCategories;
+                            if (category.slug === "all") {
+                              newCategories = ["all"];
+                            } else if (category.slug === "instagram") {
+                              newCategories = ["post", "reels", "carousel"];
                             } else {
-                              newCategories = selectedCategories.filter(
-                                (slug) => slug !== "all",
-                              );
-                              if (newCategories.includes(category.slug)) {
-                                newCategories = newCategories.filter(
-                                  (slug) => slug !== category.slug,
-                                );
+                              if (shiftKey) {
+                                newCategories = [category.slug];
                               } else {
-                                newCategories = [
-                                  ...newCategories,
-                                  category.slug,
-                                ];
+                                newCategories = selectedCategories.filter(
+                                  (slug) => slug !== "all",
+                                );
+                                if (newCategories.includes(category.slug)) {
+                                  newCategories = newCategories.filter(
+                                    (slug) => slug !== category.slug,
+                                  );
+                                } else {
+                                  newCategories = [
+                                    ...newCategories,
+                                    category.slug,
+                                  ];
+                                }
                               }
+                              newCategories =
+                                newCategories.length === 0
+                                  ? ["all"]
+                                  : newCategories;
                             }
-                            newCategories =
-                              newCategories.length === 0
-                                ? ["all"]
-                                : newCategories;
+                            onSelect?.({
+                              categories: newCategories,
+                              category: "",
+                            });
+                          } else {
+                            onSelect?.({
+                              category: category.slug,
+                              categories: [],
+                            });
                           }
-                          onSelect?.({
-                            categories: newCategories,
-                            category: "",
-                          });
-                        } else {
-                          onSelect?.({
-                            category: category.slug,
-                            categories: [],
-                          });
-                        }
-                        setIsOpen(false);
-                      }}
-                      textValue={category.title}
-                    >
-                      <UIcons
-                        className="size-4"
-                        color={category.color}
-                        slug={category.slug}
-                      />
-                      <span>{category.title}</span>
-                      {showTime && Object.hasOwn(CATEGORIES, category.slug) && (
-                        <span className="text-xs text-secondary-foreground tabular-nums opacity-0 group-hover/command-item:opacity-100 group-data-focused/command-item:opacity-100 group-data-[checked=true]/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100">
-                          {formatActionDuration(
-                            getCategoryDefaultTime(category.slug),
+                          setIsOpen(false);
+                        }}
+                      >
+                        <UIcons
+                          className="size-4"
+                          color={category.color}
+                          slug={category.slug}
+                        />
+                        <span>{category.title}</span>
+                        {showTime &&
+                          Object.hasOwn(CATEGORIES, category.slug) && (
+                            <span className="text-xs text-secondary-foreground tabular-nums opacity-0 group-hover/command-item:opacity-100 group-data-[checked=true]/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100">
+                              {formatActionDuration(
+                                getCategoryDefaultTime(category.slug),
+                              )}
+                            </span>
                           )}
-                        </span>
-                      )}
-                    </PrismCommandItem>
-                  ))}
-                </PrismCommandGroup>
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
               );
             })}
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

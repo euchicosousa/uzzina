@@ -1,17 +1,26 @@
-import { useState } from "react";
-import { CalendarDate, Time } from "@internationalized/date";
-import {
-  PrismButton,
-  PrismCalendar,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismTimeField,
-  type PrismButtonVariantProps,
-} from "~/components/prism";
-import { DATE_TIME_DISPLAY } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { useId, useState, type ChangeEvent, type ComponentProps } from "react";
+import { ptBR } from "date-fns/locale/pt-BR";
 import { CalendarIcon } from "lucide-react";
+import { Button } from "~/components/ui/button";
+import { Calendar } from "~/components/ui/calendar";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Separator } from "~/components/ui/separator";
+import { DATE_TIME_DISPLAY } from "~/lib/CONSTANTS";
+import { cn } from "~/lib/utils";
 import { getFormattedDateTime } from "~/utils/date";
+
+function formatTimeInputValue(value: Date | undefined): string {
+  if (!value) return "";
+  const hours = String(value.getHours()).padStart(2, "0");
+  const minutes = String(value.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
 
 export function UActionDatePicker({
   onSelect,
@@ -30,13 +39,14 @@ export function UActionDatePicker({
   dateTimeDisplay?: (typeof DATE_TIME_DISPLAY)[keyof typeof DATE_TIME_DISPLAY];
   ariaLabel?: string;
   className?: string;
-  size?: PrismButtonVariantProps["size"];
+  size?: ComponentProps<typeof Button>["size"];
   isLate?: boolean;
   minimumLeadMinutes?: number;
-  /** Prism button variant. Default: link. */
-  variant?: PrismButtonVariantProps["variant"];
+  /** Button variant. Default: link. */
+  variant?: ComponentProps<typeof Button>["variant"];
   placeholder?: string;
 }) {
+  const timeInputId = useId();
   const isButtonTrigger = variant !== "link";
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(date);
   const getInitialDate = () => {
@@ -46,12 +56,27 @@ export function UActionDatePicker({
   };
   const timeValue =
     selectedDate ?? (minimumLeadMinutes > 0 ? getInitialDate() : undefined);
-  const handleCalendarSelect = (newDate: CalendarDate | null) => {
+  const handleCalendarSelect = (newDate: Date | undefined) => {
     if (newDate) {
       const current = selectedDate ? new Date(selectedDate) : getInitialDate();
-      current.setFullYear(newDate.year, newDate.month - 1, newDate.day);
+      current.setFullYear(
+        newDate.getFullYear(),
+        newDate.getMonth(),
+        newDate.getDate(),
+      );
       setSelectedDate(current);
     }
+  };
+  const handleTimeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    if (!raw) return;
+    const [hoursStr, minutesStr] = raw.split(":");
+    const hours = Number(hoursStr);
+    const minutes = Number(minutesStr);
+    if (Number.isNaN(hours) || Number.isNaN(minutes)) return;
+    const newDate = selectedDate ? new Date(selectedDate) : getInitialDate();
+    newDate.setHours(hours, minutes);
+    setSelectedDate(newDate);
   };
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen) {
@@ -65,58 +90,52 @@ export function UActionDatePicker({
     }
   };
   return (
-    <PrismPopoverTrigger onOpenChange={handleOpenChange}>
-      <PrismButton
-        aria-label={ariaLabel}
-        className={cn(
-          isButtonTrigger && "justify-start font-normal",
-          isLate && "text-error-foreground",
-          className,
-        )}
-        size={size}
-        variant={variant}
+    <Popover onOpenChange={handleOpenChange}>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label={ariaLabel}
+            className={cn(
+              isButtonTrigger && "justify-start font-normal",
+              isLate && "text-error-foreground",
+              className,
+            )}
+            size={size}
+            variant={variant}
+          />
+        }
       >
         {isButtonTrigger && <CalendarIcon />}
         {date ? getFormattedDateTime(date, dateTimeDisplay) : placeholder}
-      </PrismButton>
+      </PopoverTrigger>
 
-      <PrismPopover className="w-auto p-2">
-        <PrismCalendar
-          cellSize="sm"
-          onChange={handleCalendarSelect}
-          value={
-            selectedDate
-              ? new CalendarDate(
-                  selectedDate.getFullYear(),
-                  selectedDate.getMonth() + 1,
-                  selectedDate.getDate(),
-                )
-              : undefined
-          }
+      <PopoverContent className="w-auto p-2">
+        <Calendar
+          defaultMonth={selectedDate}
+          locale={ptBR}
+          mode="single"
+          onSelect={handleCalendarSelect}
+          selected={selectedDate}
         />
 
-        <hr className="-mx-2 -my-2" />
+        <Separator className="my-2" />
 
-        <PrismTimeField
-          className="flex items-center justify-between gap-2 pl-2"
-          label="Defina a hora"
-          onChange={(time) => {
-            if (time) {
-              const newDate = selectedDate
-                ? new Date(selectedDate)
-                : getInitialDate();
-              newDate.setHours(time.hour, time.minute);
-              setSelectedDate(newDate);
-            }
-          }}
-          size="sm"
-          value={
-            timeValue
-              ? new Time(timeValue.getHours(), timeValue.getMinutes())
-              : undefined
-          }
-        />
-      </PrismPopover>
-    </PrismPopoverTrigger>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <Label
+            className="text-muted-foreground text-xs"
+            htmlFor={timeInputId}
+          >
+            Defina a hora
+          </Label>
+          <Input
+            className="h-8 w-auto"
+            id={timeInputId}
+            onChange={handleTimeChange}
+            type="time"
+            value={formatTimeInputValue(timeValue)}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

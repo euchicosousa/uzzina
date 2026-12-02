@@ -16,9 +16,10 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useId, useState } from "react";
-import { cn } from "cnfast";
 import { GripVerticalIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { PrismButton, PrismInput } from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { cn } from "~/lib/utils";
 import { UColorPickerDropdown } from "./UColorPickerDropdown";
 import { normalizeHexColor, safeColor } from "~/utils/uzzina-utils";
 
@@ -205,15 +206,16 @@ export function UPaletteEditor({
         </DndContext>
       )}
 
-      <PrismButton
-        isDisabled={disabled}
+      <Button
+        disabled={disabled}
         onClick={addColor}
         size="sm"
+        type="button"
         variant="secondary"
       >
         Adicionar Cor
         <PlusIcon className="size-4" />
-      </PrismButton>
+      </Button>
     </div>
   );
 }
@@ -292,14 +294,10 @@ function SortablePaletteItem({
         />
 
         {/* Input de texto com validação e feedback acessível */}
-        <PrismInput
+        <Input
           aria-invalid={item.isInvalid ? "true" : undefined}
           aria-label={`Código Hexadecimal da Cor ${index + 1}`}
-          className={cn(
-            "h-8 min-w-0 flex-1 font-mono text-xs uppercase",
-            item.isInvalid &&
-              "border-error bg-error-background text-error ring-3 ring-error-background",
-          )}
+          className="h-8 min-w-0 flex-1 font-mono text-xs uppercase"
           disabled={disabled}
           id={`hex_${id}`}
           maxLength={9}
@@ -314,17 +312,18 @@ function SortablePaletteItem({
       {/* Input oculto para submissão de formulário padrão */}
       <input name="colors" type="hidden" value={item.value} />
 
-      {/* Botão de exclusão com variante ghost-error discreta */}
-      <PrismButton
+      {/* Botão de exclusão discreto */}
+      <Button
         aria-label={`Remover cor ${index + 1}`}
-        isDisabled={disabled}
+        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+        disabled={disabled}
         onClick={onRemove}
         size="icon-sm"
         type="button"
-        variant="ghost-error"
+        variant="ghost"
       >
         <Trash2Icon />
-      </PrismButton>
+      </Button>
     </div>
   );
 }

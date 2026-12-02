@@ -1,17 +1,19 @@
-import cn from "cnfast";
-import { useState, type ComponentProps } from "react";
-import { Dialog } from "react-aria-components";
+import { type ComponentProps, useState } from "react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { cn } from "~/lib/utils";
 
 const providers = { openai: "OpenAI", anthropic: "Anthropic" } as const;
 const levelSurfaces = {
@@ -109,7 +111,7 @@ export function UAIModelSelect({
   value: string;
   onChange: (id: string) => void;
   variant?: "default" | "outline" | "secondary";
-  size?: ComponentProps<typeof PrismButton>["size"];
+  size?: ComponentProps<typeof Button>["size"];
   showText?: boolean;
   ariaLabel?: string;
   isDisabled?: boolean;
@@ -121,19 +123,28 @@ export function UAIModelSelect({
     size === "xs" || size === "icon-xs" || size === "sm" || size === "icon-sm";
   const selected = models.find((model) => model.id === value);
   const label = selected ? `${ariaLabel}. Atual: ${selected.name}.` : ariaLabel;
+  const disabled = Boolean(isDisabled || models.length === 0);
+
   return (
-    <PrismPopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      <PrismButton
-        aria-label={label}
-        className={cn(
-          selected && levelButtonSurfaces[selected.level],
-          showText && "min-w-0 shrink",
-          showText && isIconOnly && "w-auto px-2.5",
-          className,
-        )}
-        variant={variant}
-        size={size}
-        isDisabled={isDisabled || models.length === 0}
+    <Popover
+      open={isOpen && !disabled}
+      onOpenChange={(open) => !disabled && setIsOpen(open)}
+    >
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label={label}
+            className={cn(
+              selected && levelButtonSurfaces[selected.level],
+              showText && "min-w-0 shrink",
+              showText && isIconOnly && "w-auto px-2.5",
+              className,
+            )}
+            variant={variant}
+            size={size}
+            disabled={disabled}
+          />
+        }
       >
         <span title={label} className="flex min-w-0 items-center gap-1.5">
           {selected ? (
@@ -148,53 +159,54 @@ export function UAIModelSelect({
             <span className="truncate">{selected.name}</span>
           )}
         </span>
-      </PrismButton>
-      <PrismPopover placement="bottom end" className="overflow-hidden p-0">
-        <Dialog aria-label={ariaLabel} className="outline-none">
-          <PrismCommand>
-            <PrismCommandInput placeholder="Buscar modelo ou provedor…" />
-            <PrismCommandList
-              aria-label="Modelos de IA"
-              selectionMode="single"
-              selectedKeys={selected ? [selected.id] : []}
-              renderEmptyState={() => (
-                <PrismCommandEmpty>Nenhum modelo encontrado.</PrismCommandEmpty>
-              )}
-            >
-              {(["openai", "anthropic"] as const).map((provider) => (
-                <PrismCommandGroup key={provider} heading={providers[provider]}>
-                  {models
-                    .filter((model) => model.provider === provider)
-                    .map((model) => (
-                      <PrismCommandItem
-                        key={model.id}
-                        id={model.id}
-                        className="h-10"
-                        textValue={`${model.name} ${providers[provider]}`}
-                        isSelected={model.id === value}
-                        isDisabled={model.isDisabled}
-                        onAction={() => {
-                          onChange(model.id);
-                          setIsOpen(false);
-                        }}
-                      >
-                        <ModelIcon model={model} />
-                        <span className="min-w-0 flex-1 truncate">
-                          {model.name}
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        aria-label={ariaLabel}
+        className="w-64 overflow-hidden p-0"
+        side="bottom"
+      >
+        <Command>
+          <CommandInput placeholder="Buscar modelo ou provedor…" />
+          <CommandList aria-label="Modelos de IA">
+            <CommandEmpty>Nenhum modelo encontrado.</CommandEmpty>
+            {(["openai", "anthropic"] as const).map((provider) => {
+              const providerModels = models.filter(
+                (model) => model.provider === provider,
+              );
+              if (providerModels.length === 0) return null;
+
+              return (
+                <CommandGroup key={provider} heading={providers[provider]}>
+                  {providerModels.map((model) => (
+                    <CommandItem
+                      key={model.id}
+                      className="h-10"
+                      data-checked={model.id === value ? "true" : undefined}
+                      disabled={model.isDisabled}
+                      value={`${model.name} ${providers[provider]} ${model.id}`}
+                      onSelect={() => {
+                        onChange(model.id);
+                        setIsOpen(false);
+                      }}
+                    >
+                      <ModelIcon model={model} />
+                      <span className="min-w-0 flex-1 truncate">
+                        {model.name}
+                      </span>
+                      {model.isDisabled && (
+                        <span className="shrink-0 text-xs text-secondary-foreground">
+                          Indisponível
                         </span>
-                        {model.isDisabled && (
-                          <span className="shrink-0 text-xs text-secondary-foreground">
-                            Indisponível
-                          </span>
-                        )}
-                      </PrismCommandItem>
-                    ))}
-                </PrismCommandGroup>
-              ))}
-            </PrismCommandList>
-          </PrismCommand>
-        </Dialog>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+                      )}
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              );
+            })}
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

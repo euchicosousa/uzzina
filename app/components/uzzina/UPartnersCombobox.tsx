@@ -1,18 +1,21 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { useAppContext } from "~/contexts/AppContext";
-import { getFormattedPartnersName } from "~/utils";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import type { Partner } from "~/types";
+import { getFormattedPartnersName } from "~/utils";
 import { UAvatar, UAvatarGroup } from "./UAvatar";
 import {
   UComboboxTrigger,
@@ -47,6 +50,7 @@ export function UPartnersCombobox({
   availablePartners,
 }: UPartnersComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const shiftKeyRef = useRef(false);
   const { partners: contextPartners } = useAppContext();
   const partners = availablePartners ?? contextPartners;
   const currentPartners = selectedPartners
@@ -62,6 +66,7 @@ export function UPartnersCombobox({
         : "Parceiros";
   const selectionLabel =
     getFormattedPartnersName(currentPartners) || emptyLabel;
+
   const handleSelect = (slug: string, isShiftPressed: boolean) => {
     let newPartners: string[];
     if (selectionMode === "single" || isShiftPressed) {
@@ -74,29 +79,34 @@ export function UPartnersCombobox({
     }
     onSelect?.(newPartners);
   };
+
   return (
-    <PrismPopoverTrigger
-      isOpen={isOpen && !disabled}
+    <Popover
+      open={isOpen && !disabled}
       onOpenChange={(open) => !disabled && setIsOpen(open)}
     >
-      <UComboboxTrigger
-        aria-label={
-          allowAll && !showText
-            ? `Filtrar por parceiros: ${selectionLabel}`
-            : selectionLabel
+      <PopoverTrigger
+        render={
+          <UComboboxTrigger
+            aria-label={
+              allowAll && !showText
+                ? `Filtrar por parceiros: ${selectionLabel}`
+                : selectionLabel
+            }
+            className={cn(
+              allowAll &&
+                showText &&
+                (variant ?? "ghost") === "ghost" &&
+                "w-40 max-w-full min-w-0 shrink gap-3",
+              getTriggerAvatarPadding(size),
+            )}
+            disabled={disabled}
+            tabIndex={tabIndex}
+            title={selectionLabel}
+            size={size}
+            variant={variant}
+          />
         }
-        className={cn(
-          allowAll &&
-            showText &&
-            (variant ?? "ghost") === "ghost" &&
-            "w-40 max-w-full min-w-0 shrink gap-3",
-          getTriggerAvatarPadding(size),
-        )}
-        disabled={disabled}
-        tabIndex={tabIndex}
-        title={selectionLabel}
-        size={size}
-        variant={variant}
       >
         {hasSelection ? (
           <UAvatarGroup
@@ -120,44 +130,49 @@ export function UPartnersCombobox({
               : emptyLabel}
           </div>
         )}
-      </UComboboxTrigger>
+      </PopoverTrigger>
 
-      <PrismPopover className="overflow-hidden p-0" size="lg">
-        <PrismCommand className="p-0">
-          <PrismCommandInput placeholder="Procurar parceiro..." />
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>Nenhum parceiro encontrado.</PrismCommandEmpty>
-            )}
-          >
-            <PrismCommandGroup>
+      <PopoverContent className="w-72 overflow-hidden p-0">
+        <Command
+          onKeyDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onKeyUpCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onPointerDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+        >
+          <CommandInput placeholder="Procurar parceiro..." />
+          <CommandList>
+            <CommandEmpty>Nenhum parceiro encontrado.</CommandEmpty>
+            <CommandGroup>
               {allowAll && (
-                <PrismCommandItem
-                  id="all-partners"
-                  textValue="Todos os parceiros"
-                  data-selected={
+                <CommandItem
+                  value="Todos os parceiros"
+                  data-checked={
                     selectedPartners.length === 0 ? "true" : undefined
                   }
-                  onAction={() => {
+                  onSelect={() => {
                     onSelect?.([]);
                     setIsOpen(false);
                   }}
                 >
                   Todos os parceiros
-                </PrismCommandItem>
+                </CommandItem>
               )}
               {partners.map((partner) => (
-                <PrismCommandItem
+                <CommandItem
                   key={partner.id}
-                  shouldCloseOnSelect={!allowAll}
                   className="flex cursor-pointer items-center gap-2"
-                  data-selected={
+                  data-checked={
                     selectedPartners.includes(partner.slug) ? "true" : undefined
                   }
-                  onAction={({ shiftKey }) =>
-                    handleSelect(partner.slug, shiftKey)
+                  value={`${partner.title} ${partner.slug}`}
+                  onSelect={() =>
+                    handleSelect(partner.slug, shiftKeyRef.current)
                   }
-                  textValue={partner.title}
                 >
                   <UAvatar
                     backgroundColor={partner.colors[0]}
@@ -167,12 +182,12 @@ export function UPartnersCombobox({
                     size="sm"
                   />
                   <span className="truncate">{partner.title}</span>
-                </PrismCommandItem>
+                </CommandItem>
               ))}
-            </PrismCommandGroup>
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

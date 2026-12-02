@@ -1,11 +1,13 @@
-import { useState, type ComponentProps } from "react";
-import { PrismToggle } from "~/components/prism";
+import { useState } from "react";
+import { Toggle } from "~/components/ui/toggle";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import { SIZE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
+import { cn } from "~/lib/utils";
 import { toast } from "sonner";
+
 type AvatarSize = (typeof SIZE)[keyof typeof SIZE];
-type ToggleVariant = ComponentProps<typeof PrismToggle>["variant"];
+type ToggleVariant = "default" | "secondary" | "outline" | "ghost";
+
 export interface AvatarSelectorOption {
   id: string; // O ID ou Slug original que será enviado no form state
   fallback: string;
@@ -15,6 +17,7 @@ export interface AvatarSelectorOption {
   title: string;
   subtitle?: string;
 }
+
 interface UAvatarSelectorProps {
   options: AvatarSelectorOption[];
   initialSelectedIds?: string[];
@@ -29,7 +32,9 @@ interface UAvatarSelectorProps {
   isDisabled?: boolean;
   ariaLabel?: string;
 }
+
 const DEFAULT_INITIAL_SELECTED_IDS: string[] = [];
+
 export function UAvatarSelector({
   options,
   initialSelectedIds = DEFAULT_INITIAL_SELECTED_IDS,
@@ -50,11 +55,12 @@ export function UAvatarSelector({
   const isCompact = avatarSize === SIZE.sm || avatarSize === SIZE.xs;
   const toggleSize = !showLabel
     ? isCompact
-      ? "icon"
-      : "icon-lg"
+      ? "sm"
+      : "lg"
     : isCompact
       ? "default"
       : "lg";
+  const toggleVariant = variant === "outline" ? "outline" : "default";
 
   const toggleOption = (id: string) => {
     if (isDisabled) return;
@@ -76,6 +82,7 @@ export function UAvatarSelector({
     }
     onChange?.(next);
   };
+
   return (
     <div
       aria-label={ariaLabel}
@@ -88,21 +95,23 @@ export function UAvatarSelector({
       {options.map((option) => {
         const isSelected = selectedIds.includes(option.id);
         return (
-          <PrismToggle
+          <Toggle
             key={option.id}
             aria-label={showLabel ? undefined : option.title}
             className={cn(
+              variant === "secondary" &&
+                "bg-secondary hover:bg-secondary/80 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90",
               !showLabel
-                ? "justify-self-center"
+                ? "justify-self-center p-1"
                 : isCompact
                   ? "h-auto w-full flex-col gap-1.5 rounded-2xl p-2.5"
                   : "h-auto w-full flex-col gap-2 rounded-3xl p-4",
             )}
-            isDisabled={isDisabled}
-            isSelected={isSelected}
-            onChange={() => toggleOption(option.id)}
+            disabled={isDisabled}
+            onPressedChange={() => toggleOption(option.id)}
+            pressed={isSelected}
             size={toggleSize}
-            variant={variant}
+            variant={toggleVariant}
           >
             <span
               className={cn(
@@ -129,7 +138,7 @@ export function UAvatarSelector({
                       className={cn(
                         "truncate text-xs leading-tight text-secondary-foreground",
                         variant === "secondary" &&
-                          "group-data-selected/toggle:text-primary-foreground",
+                          "group-data-pressed/toggle:text-primary-foreground",
                       )}
                     >
                       {option.subtitle}
@@ -138,7 +147,7 @@ export function UAvatarSelector({
                 </span>
               )}
             </span>
-          </PrismToggle>
+          </Toggle>
         );
       })}
       {name &&

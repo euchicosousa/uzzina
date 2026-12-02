@@ -1,19 +1,17 @@
 import { useMemo, useState } from "react";
 import { SearchIcon, XIcon } from "lucide-react";
-import type { Celebration } from "~/types";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismCheckbox,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupButton,
-  PrismInputGroupInput,
-  PrismTab,
-  PrismTabList,
-  PrismTabPanel,
-  PrismTabs,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import type { Celebration } from "~/types";
 
 const MONTHS = [
   { key: "all", name: "Todos", short: "Todos" },
@@ -117,44 +115,45 @@ export function UPartnerCelebrationsSelector({
         </div>
         <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
           <div className="min-w-0 flex-1 sm:w-64 sm:flex-none">
-            <PrismInputGroup>
-              <PrismInputGroupAddon>
+            <InputGroup>
+              <InputGroupAddon>
                 <SearchIcon />
-              </PrismInputGroupAddon>
-              <PrismInputGroupInput
+              </InputGroupAddon>
+              <InputGroupInput
                 aria-label="Filtrar datas comemorativas"
+                onChange={(event) => setSearch(event.target.value)}
                 placeholder="Filtrar por nome..."
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
               />
               {search && (
-                <PrismInputGroupAddon align="inline-end">
-                  <PrismInputGroupButton
+                <InputGroupAddon align="inline-end">
+                  <InputGroupButton
                     aria-label="Limpar filtro"
-                    onPress={() => setSearch("")}
+                    onClick={() => setSearch("")}
+                    size="icon-xs"
                   >
                     <XIcon />
-                  </PrismInputGroupButton>
-                </PrismInputGroupAddon>
+                  </InputGroupButton>
+                </InputGroupAddon>
               )}
-            </PrismInputGroup>
+            </InputGroup>
           </div>
           {selectedIds.length > 0 && (
-            <PrismButton isDisabled={saving} onPress={onClear} variant="link">
+            <Button disabled={saving} onClick={onClear} variant="link">
               Limpar todas
-            </PrismButton>
+            </Button>
           )}
         </div>
       </div>
 
-      <PrismTabs
+      <Tabs
         className="min-w-0"
-        onSelectionChange={(key) => setActiveMonth(String(key))}
-        selectedKey={activeMonth}
+        onValueChange={(value) => setActiveMonth(String(value))}
+        value={activeMonth}
       >
-        <PrismTabList
+        <TabsList
           aria-label="Filtrar por mês"
-          className="h-10 scrollbar-none overflow-x-auto [&::-webkit-scrollbar]:hidden"
+          className="h-10 w-full scrollbar-none justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
         >
           {MONTHS.map((month) => {
             const dates =
@@ -165,24 +164,24 @@ export function UPartnerCelebrationsSelector({
               selectedSet.has(date.id),
             ).length;
             return (
-              <PrismTab
+              <TabsTrigger
                 aria-label={`${month.name}, ${selectedCount} selecionadas`}
-                id={month.key}
-                key={month.key}
                 className="flex-none px-3"
+                key={month.key}
+                value={month.key}
               >
                 {month.short}
                 {selectedCount > 0 && (
-                  <PrismBadge variant="secondary">{selectedCount}</PrismBadge>
+                  <Badge variant="secondary">{selectedCount}</Badge>
                 )}
-              </PrismTab>
+              </TabsTrigger>
             );
           })}
-        </PrismTabList>
+        </TabsList>
 
-        <PrismTabPanel
+        <TabsContent
           className="flex max-h-80 min-h-36 flex-col gap-4 overflow-y-auto px-1 pt-0 pb-1"
-          id={activeMonth}
+          value={activeMonth}
         >
           {visibleMonths.length === 0 ? (
             <p className="py-6 text-sm text-secondary-foreground" role="status">
@@ -197,19 +196,28 @@ export function UPartnerCelebrationsSelector({
                   <span className="text-sm font-semibold">{month.name}</span>
                   {month.celebrations.some(
                     (celebration) => celebration.is_holiday,
-                  ) && <PrismBadge variant="warning">Feriado</PrismBadge>}
+                  ) && (
+                    <Badge
+                      className="bg-warning-background text-warning-foreground"
+                      variant="secondary"
+                    >
+                      Feriado
+                    </Badge>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2">
                   {month.celebrations.map((celebration) => (
-                    <PrismCheckbox
-                      className="min-w-0 py-2"
-                      isDisabled={saving}
-                      isSelected={selectedSet.has(celebration.id)}
+                    <Label
+                      className="flex min-w-0 cursor-pointer items-center gap-2 py-2 font-normal"
                       key={celebration.id}
-                      onChange={(isChecked) =>
-                        onToggle(celebration.id, isChecked)
-                      }
                     >
+                      <Checkbox
+                        checked={selectedSet.has(celebration.id)}
+                        disabled={saving}
+                        onCheckedChange={(checked) =>
+                          onToggle(celebration.id, checked)
+                        }
+                      />
                       <span className="w-5 shrink-0 text-center text-sm text-secondary-foreground">
                         {celebration.date.slice(8, 10)}
                       </span>
@@ -219,14 +227,14 @@ export function UPartnerCelebrationsSelector({
                       >
                         {celebration.title}
                       </span>
-                    </PrismCheckbox>
+                    </Label>
                   ))}
                 </div>
               </div>
             ))
           )}
-        </PrismTabPanel>
-      </PrismTabs>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

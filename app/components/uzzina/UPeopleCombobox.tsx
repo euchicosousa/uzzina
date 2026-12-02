@@ -1,19 +1,27 @@
-import { useAppContext } from "~/contexts/AppContext";
-import { User2Icon, ZapIcon } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
-import { cn } from "cnfast";
+import { User2Icon, ZapIcon } from "lucide-react";
+import { useRef, useState } from "react";
 import {
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismCommandSeparator,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { useAppContext } from "~/contexts/AppContext";
+import { QUERY_KEYS } from "~/lib/query-keys";
+import { fetchPeople } from "~/lib/supabase.queries";
+import { cn } from "~/lib/utils";
+import type { Partner, Person } from "~/types";
+import { getFormattedPeopleName } from "~/utils";
+import { UAvatar, UAvatarGroup } from "./UAvatar";
 import {
   UComboboxTrigger,
   getTriggerAvatarPadding,
@@ -21,13 +29,44 @@ import {
   getTriggerContentSizeClass,
   type UComboboxTriggerProps,
 } from "./UComboboxTrigger";
-import { UAvatar, UAvatarGroup } from "./UAvatar";
-import { QUERY_KEYS } from "~/lib/query-keys";
-import { fetchPeople } from "~/lib/supabase.queries";
-import { getFormattedPeopleName } from "~/utils";
-import type { Partner, Person } from "~/types";
 
 export type PeopleComboboxMode = "responsibles" | "sprint";
+
+type PeopleComboboxPlacement =
+  | "top"
+  | "top start"
+  | "top end"
+  | "bottom"
+  | "bottom start"
+  | "bottom end"
+  | "left"
+  | "left top"
+  | "left bottom"
+  | "right"
+  | "right top"
+  | "right bottom";
+
+function parsePopoverPlacement(placement?: PeopleComboboxPlacement): {
+  side: "top" | "bottom" | "left" | "right";
+  align: "start" | "center" | "end";
+} {
+  if (!placement) return { side: "bottom", align: "center" };
+  const [rawSide, rawAlign] = placement.split(" ");
+  const side =
+    rawSide === "top" ||
+    rawSide === "bottom" ||
+    rawSide === "left" ||
+    rawSide === "right"
+      ? rawSide
+      : "bottom";
+  const align =
+    rawAlign === "start" || rawAlign === "top"
+      ? "start"
+      : rawAlign === "end" || rawAlign === "bottom"
+        ? "end"
+        : "center";
+  return { side, align };
+}
 
 export interface UPeopleComboboxProps {
   /**
@@ -71,7 +110,7 @@ export interface UPeopleComboboxProps {
   variant?: UComboboxTriggerProps["variant"];
   size?: UComboboxTriggerProps["size"];
   className?: string;
-  placement?: Parameters<typeof PrismPopover>[0]["placement"];
+  placement?: PeopleComboboxPlacement;
   placeholder?: string;
   "aria-label"?: string;
   title?: string;
@@ -99,6 +138,7 @@ export function UPeopleCombobox({
   clampAt,
 }: UPeopleComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const shiftKeyRef = useRef(false);
   const { person } = useAppContext();
   const isSprintMode = mode === "sprint" || Boolean(isSprint);
 
@@ -162,6 +202,10 @@ export function UPeopleCombobox({
       ? undefined
       : getTriggerAvatarPadding(size);
 
+  const { side, align } = parsePopoverPlacement(
+    placement ?? (isSprintMode ? "bottom end" : undefined),
+  );
+
   const handleSelect = (userId: string, isShiftPressed: boolean) => {
     if (isSprintMode) {
       if (isShiftPressed) {
@@ -206,14 +250,12 @@ export function UPeopleCombobox({
       : targetPerson.name;
 
     return (
-      <PrismCommandItem
+      <CommandItem
         key={targetPerson.id}
         className="flex cursor-pointer items-center gap-2"
-        data-selected={isSelected ? "true" : undefined}
-        onAction={({ shiftKey }) =>
-          handleSelect(targetPerson.user_id, shiftKey)
-        }
-        textValue={itemLabel}
+        data-checked={isSelected ? "true" : undefined}
+        value={`${targetPerson.name} ${targetPerson.surname ?? ""} ${targetPerson.id}`}
+        onSelect={() => handleSelect(targetPerson.user_id, shiftKeyRef.current)}
       >
         <UAvatar
           fallback={isSprintMode ? targetPerson.short : targetPerson.name}
@@ -221,23 +263,27 @@ export function UPeopleCombobox({
           size="sm"
         />
         <span className="truncate">{itemLabel}</span>
-      </PrismCommandItem>
+      </CommandItem>
     );
   };
 
   return (
-    <PrismPopoverTrigger
-      isOpen={isOpen && !disabled}
+    <Popover
+      open={isOpen && !disabled}
       onOpenChange={(open) => !disabled && setIsOpen(open)}
     >
-      <UComboboxTrigger
-        aria-label={ariaLabelProp ?? defaultLabel}
-        className={cn(triggerPadding, className)}
-        disabled={disabled}
-        size={size}
-        tabIndex={tabIndex}
-        title={titleProp ?? defaultTitle}
-        variant={effectiveVariant}
+      <PopoverTrigger
+        render={
+          <UComboboxTrigger
+            aria-label={ariaLabelProp ?? defaultLabel}
+            className={cn(triggerPadding, className)}
+            disabled={disabled}
+            size={size}
+            tabIndex={tabIndex}
+            title={titleProp ?? defaultTitle}
+            variant={effectiveVariant}
+          />
+        }
       >
         {isIconOnly ? (
           currentSelectedPeople.length > 0 ? (
@@ -280,47 +326,52 @@ export function UPeopleCombobox({
             )}
           </div>
         )}
-      </UComboboxTrigger>
+      </PopoverTrigger>
 
-      <PrismPopover
-        className="overflow-hidden p-0"
-        placement={placement ?? (isSprintMode ? "bottom end" : undefined)}
-        size="lg"
+      <PopoverContent
+        align={align}
+        className="w-72 overflow-hidden p-0"
+        side={side}
       >
-        <PrismCommand className="p-0">
-          <PrismCommandInput placeholder={inputPlaceholder} />
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>{emptyText}</PrismCommandEmpty>
-            )}
-          >
+        <Command
+          onKeyDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onKeyUpCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+          onPointerDownCapture={(event) => {
+            shiftKeyRef.current = event.shiftKey;
+          }}
+        >
+          <CommandInput placeholder={inputPlaceholder} />
+          <CommandList>
+            <CommandEmpty>{emptyText}</CommandEmpty>
             {isSprintMode ? (
               <>
                 {responsiblePeople.length > 0 && (
-                  <PrismCommandGroup heading="Responsáveis">
+                  <CommandGroup heading="Responsáveis">
                     {responsiblePeople.map((p) => renderCommandItem(p))}
-                  </PrismCommandGroup>
+                  </CommandGroup>
                 )}
 
                 {responsiblePeople.length > 0 &&
-                  nonResponsiblePeople.length > 0 && (
-                    <PrismCommandSeparator className="-mx-2 my-1" />
-                  )}
+                  nonResponsiblePeople.length > 0 && <CommandSeparator />}
 
                 {nonResponsiblePeople.length > 0 && (
-                  <PrismCommandGroup heading="Não estão na lista de responsáveis">
+                  <CommandGroup heading="Não estão na lista de responsáveis">
                     {nonResponsiblePeople.map((p) => renderCommandItem(p))}
-                  </PrismCommandGroup>
+                  </CommandGroup>
                 )}
               </>
             ) : (
-              <PrismCommandGroup>
+              <CommandGroup>
                 {availablePeople.map((p) => renderCommandItem(p))}
-              </PrismCommandGroup>
+              </CommandGroup>
             )}
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

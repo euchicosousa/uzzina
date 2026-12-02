@@ -5,15 +5,15 @@ import {
   ChevronLeftIcon,
   ChevronRightIcon,
 } from "lucide-react";
-import { CalendarDate } from "@internationalized/date";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Calendar } from "~/components/ui/calendar";
 import {
-  PrismButton,
-  PrismButtonGroup,
-  PrismCalendar,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 
 export type UCalendarToolbarVariant =
   "default" | "ghost" | "outline" | "secondary";
@@ -50,8 +50,8 @@ export function UCalendarToolbar({
   const sideButtonSize = SIDE_BUTTON_SIZES[size];
 
   return (
-    <PrismButtonGroup className={className} size={size}>
-      <PrismButton
+    <ButtonGroup className={className}>
+      <Button
         aria-label={days === 1 ? "Dia anterior" : `Voltar ${days} dias`}
         onClick={() => {
           setCurrentDay(addDays(currentDay, -days));
@@ -60,13 +60,17 @@ export function UCalendarToolbar({
         variant={variant}
       >
         <ChevronLeftIcon />
-      </PrismButton>
+      </Button>
 
-      <PrismPopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-        <PrismButton
-          aria-label={`Escolher data, ${format(currentDay, showDate ? "MMMM/yy" : "dd/MM/yyyy", { locale: ptBR })}`}
-          size={showDate ? size : sideButtonSize}
-          variant={variant}
+      <Popover onOpenChange={setIsOpen} open={isOpen}>
+        <PopoverTrigger
+          render={
+            <Button
+              aria-label={`Escolher data, ${format(currentDay, showDate ? "MMMM/yy" : "dd/MM/yyyy", { locale: ptBR })}`}
+              size={showDate ? size : sideButtonSize}
+              variant={variant}
+            />
+          }
         >
           {showDate ? (
             <>
@@ -84,29 +88,26 @@ export function UCalendarToolbar({
           ) : (
             <CalendarDaysIcon />
           )}
-        </PrismButton>
-        <PrismPopover className="w-auto p-2" placement="bottom">
-          <PrismCalendar
+        </PopoverTrigger>
+        <PopoverContent className="w-auto p-2" side="bottom">
+          <Calendar
             captionLayout="dropdown"
             className="max-w-full"
-            onChange={(day) => {
+            defaultMonth={currentDay}
+            locale={ptBR}
+            mode="single"
+            onSelect={(day) => {
               if (day) {
-                setCurrentDay(new Date(day.year, day.month - 1, day.day));
+                setCurrentDay(day);
                 setIsOpen(false);
               }
             }}
-            value={
-              new CalendarDate(
-                currentDay.getFullYear(),
-                currentDay.getMonth() + 1,
-                currentDay.getDate(),
-              )
-            }
+            selected={currentDay}
           />
-        </PrismPopover>
-      </PrismPopoverTrigger>
+        </PopoverContent>
+      </Popover>
 
-      <PrismButton
+      <Button
         aria-label={days === 1 ? "Próximo dia" : `Avançar ${days} dias`}
         onClick={() => {
           setCurrentDay(addDays(currentDay, days));
@@ -115,7 +116,7 @@ export function UCalendarToolbar({
         variant={variant}
       >
         <ChevronRightIcon />
-      </PrismButton>
-    </PrismButtonGroup>
+      </Button>
+    </ButtonGroup>
   );
 }

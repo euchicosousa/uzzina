@@ -7,12 +7,12 @@ import {
   Columns2Icon,
   Columns3Icon,
   Columns4Icon,
+  EyeIcon,
   HeartHandshakeIcon,
   ImageIcon,
-  Rows2Icon,
-  EyeIcon,
   LayoutListIcon,
   ListOrderedIcon,
+  Rows2Icon,
   Rows3Icon,
   SignalIcon,
   SquareCheckIcon,
@@ -20,19 +20,26 @@ import {
   UsersIcon,
 } from "lucide-react";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { UCategoriesCombobox } from "~/components/uzzina/UCategoriesCombobox";
 import { UPhaseCombobox } from "~/components/uzzina/UPhaseCombobox";
-import {
-  PrismButton,
-  PrismMenu,
-  PrismMenuContent,
-  PrismMenuGroup,
-  PrismMenuItem,
-  PrismMenuLabel,
-  PrismMenuSeparator,
-  PrismMenuTrigger,
-  PrismTooltip,
-} from "~/components/prism";
 import { ORDER_BY, VARIANT } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
 
@@ -125,13 +132,22 @@ function ViewMenuTrigger({
   accessibleName: string;
 }) {
   return (
-    <PrismTooltip label={label}>
-      <PrismButton aria-label={accessibleName} size="sm" variant="ghost">
+    <Tooltip>
+      <DropdownMenuTrigger
+        render={
+          <TooltipTrigger
+            render={
+              <Button aria-label={accessibleName} size="sm" variant="ghost" />
+            }
+          />
+        }
+      >
         {icon}
         <span className="hidden md:block lg:hidden xl:block">{label}</span>
         <ChevronDownIcon className="hidden md:block lg:hidden xl:block" />
-      </PrismButton>
-    </PrismTooltip>
+      </DropdownMenuTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -157,96 +173,86 @@ function VisualizeMenu({
 }: ViewMenuProps) {
   const groups = getVisualizeGroups(viewOptions);
   return (
-    <PrismMenu>
-      <PrismMenuTrigger>
-        <ViewMenuTrigger
-          icon={<LayoutListIcon />}
-          label="Visualizar"
-          accessibleName={withContext("Visualizar ações", context)}
-        />
-      </PrismMenuTrigger>
-      <PrismMenuContent className="w-56">
+    <DropdownMenu>
+      <ViewMenuTrigger
+        accessibleName={withContext("Visualizar ações", context)}
+        icon={<LayoutListIcon />}
+        label="Visualizar"
+      />
+      <DropdownMenuContent className="w-56">
         {groups.variant && (
-          <PrismMenuGroup
-            aria-label="Modo de Exibição"
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys)[0] as
-                (typeof VARIANT)[keyof typeof VARIANT] | undefined;
-              if (selected)
-                setViewOptions({ ...viewOptions, variant: selected });
-            }}
-            selectedKeys={new Set([viewOptions.variant ?? VARIANT.line])}
-            selectionMode="single"
-          >
-            <PrismMenuLabel>Modo de exibição</PrismMenuLabel>
-            <PrismMenuItem id={VARIANT.line} textValue="Linha">
-              <Rows3Icon /> Linha
-            </PrismMenuItem>
-            <PrismMenuItem id={VARIANT.block} textValue="Bloco">
-              <Rows2Icon /> Bloco
-            </PrismMenuItem>
-            <PrismMenuItem id={VARIANT.content} textValue="Conteúdo">
-              <ImageIcon /> Conteúdo
-            </PrismMenuItem>
-          </PrismMenuGroup>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Modo de exibição</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              aria-label="Modo de Exibição"
+              onValueChange={(value) => {
+                setViewOptions({
+                  ...viewOptions,
+                  variant: value as (typeof VARIANT)[keyof typeof VARIANT],
+                });
+              }}
+              value={viewOptions.variant ?? VARIANT.line}
+            >
+              <DropdownMenuRadioItem closeOnClick value={VARIANT.line}>
+                <Rows3Icon /> Linha
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem closeOnClick value={VARIANT.block}>
+                <Rows2Icon /> Bloco
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem closeOnClick value={VARIANT.content}>
+                <ImageIcon /> Conteúdo
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
         )}
         {groups.limitHeight && (
           <>
-            {groups.variant && <PrismMenuSeparator />}
-            <PrismMenuGroup
-              aria-label="Altura"
-              onSelectionChange={(keys) =>
-                setViewOptions({
-                  ...viewOptions,
-                  limitHeight: new Set(keys).has("limitHeight"),
-                })
-              }
-              selectedKeys={
-                new Set(viewOptions.limitHeight ? ["limitHeight"] : [])
-              }
-              selectionMode="multiple"
-            >
-              <PrismMenuItem
-                id="limitHeight"
-                textValue="Limitar altura dos dias"
+            {groups.variant && <DropdownMenuSeparator />}
+            <DropdownMenuGroup aria-label="Altura">
+              <DropdownMenuCheckboxItem
+                checked={!!viewOptions.limitHeight}
+                onCheckedChange={(checked) =>
+                  setViewOptions({
+                    ...viewOptions,
+                    limitHeight: checked,
+                  })
+                }
               >
                 <ChevronsUpDownIcon /> Limitar altura dos dias
-              </PrismMenuItem>
-            </PrismMenuGroup>
+              </DropdownMenuCheckboxItem>
+            </DropdownMenuGroup>
           </>
         )}
         {groups.columns && (
           <>
-            {groups.variant && <PrismMenuSeparator />}
-            <PrismMenuGroup
-              aria-label="Número de Colunas"
-              onSelectionChange={(keys) => {
-                const selected = Array.from(keys)[0] as string | undefined;
-                if (selected) {
+            {groups.variant && <DropdownMenuSeparator />}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>Colunas</DropdownMenuLabel>
+              <DropdownMenuRadioGroup
+                aria-label="Número de Colunas"
+                onValueChange={(value) => {
                   setViewOptions({
                     ...viewOptions,
-                    columns: Number(selected) as 4 | 6 | 7,
+                    columns: Number(value) as 4 | 6 | 7,
                   });
-                }
-              }}
-              selectedKeys={new Set([String(viewOptions.columns ?? 4)])}
-              selectionMode="single"
-            >
-              <PrismMenuLabel>Colunas</PrismMenuLabel>
-              <PrismMenuItem id="4" textValue="4 colunas">
-                <Columns2Icon /> 4 colunas
-              </PrismMenuItem>
-              <PrismMenuItem id="6" textValue="6 colunas">
-                <Columns3Icon /> 6 colunas
-              </PrismMenuItem>
-              <PrismMenuItem id="7" textValue="7 colunas">
-                <Columns4Icon /> 7 colunas
-              </PrismMenuItem>
-            </PrismMenuGroup>
+                }}
+                value={String(viewOptions.columns ?? 4)}
+              >
+                <DropdownMenuRadioItem closeOnClick value="4">
+                  <Columns2Icon /> 4 colunas
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem closeOnClick value="6">
+                  <Columns3Icon /> 6 colunas
+                </DropdownMenuRadioItem>
+                <DropdownMenuRadioItem closeOnClick value="7">
+                  <Columns4Icon /> 7 colunas
+                </DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+            </DropdownMenuGroup>
           </>
         )}
-      </PrismMenuContent>
-    </PrismMenu>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -254,66 +260,62 @@ function VisualizeMenu({
 function SortMenu({ viewOptions, setViewOptions, context }: ViewMenuProps) {
   const { showOptions } = viewOptions;
   return (
-    <PrismMenu>
-      <PrismMenuTrigger>
-        <ViewMenuTrigger
-          icon={<ListOrderedIcon />}
-          label="Ordenar"
-          accessibleName={withContext("Ordenar ações", context)}
-        />
-      </PrismMenuTrigger>
-      <PrismMenuContent className="w-56">
+    <DropdownMenu>
+      <ViewMenuTrigger
+        accessibleName={withContext("Ordenar ações", context)}
+        icon={<ListOrderedIcon />}
+        label="Ordenar"
+      />
+      <DropdownMenuContent className="w-56">
         {showOptions.order && (
-          <PrismMenuGroup
-            aria-label="Critério de Ordenação"
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys)[0] as
-                (typeof ORDER_BY)[keyof typeof ORDER_BY] | undefined;
-              if (selected) setViewOptions({ ...viewOptions, order: selected });
-            }}
-            selectedKeys={
-              viewOptions.order ? new Set([viewOptions.order]) : new Set()
-            }
-            selectionMode="single"
-          >
-            <PrismMenuLabel>Ordenar por</PrismMenuLabel>
-            <PrismMenuItem id={ORDER_BY.date} textValue="Data">
-              <ClockIcon /> Data
-            </PrismMenuItem>
-            <PrismMenuItem id={ORDER_BY.phase} textValue="Fase">
-              <SquareCheckIcon /> Fase
-            </PrismMenuItem>
-          </PrismMenuGroup>
-        )}
-        {showOptions.order && showOptions.ascending && <PrismMenuSeparator />}
-        {showOptions.ascending && (
-          <PrismMenuGroup
-            aria-label="Direção"
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys)[0] as string | undefined;
-              if (selected) {
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Ordenar por</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              aria-label="Critério de Ordenação"
+              onValueChange={(value) => {
                 setViewOptions({
                   ...viewOptions,
-                  ascending: selected === "ascending",
+                  order: value as (typeof ORDER_BY)[keyof typeof ORDER_BY],
                 });
-              }
-            }}
-            selectedKeys={
-              new Set([viewOptions.ascending ? "ascending" : "descending"])
-            }
-            selectionMode="single"
-          >
-            <PrismMenuLabel>Direção</PrismMenuLabel>
-            <PrismMenuItem id="ascending" textValue="Crescente">
-              <ArrowUpAZIcon /> Crescente
-            </PrismMenuItem>
-            <PrismMenuItem id="descending" textValue="Decrescente">
-              <ArrowDownAZIcon /> Decrescente
-            </PrismMenuItem>
-          </PrismMenuGroup>
+              }}
+              value={viewOptions.order ?? ""}
+            >
+              <DropdownMenuRadioItem closeOnClick value={ORDER_BY.date}>
+                <ClockIcon /> Data
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem closeOnClick value={ORDER_BY.phase}>
+                <SquareCheckIcon /> Fase
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
         )}
-      </PrismMenuContent>
-    </PrismMenu>
+        {showOptions.order && showOptions.ascending && (
+          <DropdownMenuSeparator />
+        )}
+        {showOptions.ascending && (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Direção</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              aria-label="Direção"
+              onValueChange={(value) => {
+                setViewOptions({
+                  ...viewOptions,
+                  ascending: value === "ascending",
+                });
+              }}
+              value={viewOptions.ascending ? "ascending" : "descending"}
+            >
+              <DropdownMenuRadioItem closeOnClick value="ascending">
+                <ArrowUpAZIcon /> Crescente
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem closeOnClick value="descending">
+                <ArrowDownAZIcon /> Decrescente
+              </DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuGroup>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -321,63 +323,58 @@ function SortMenu({ viewOptions, setViewOptions, context }: ViewMenuProps) {
 function DisplayMenu({ viewOptions, setViewOptions, context }: ViewMenuProps) {
   const { showOptions } = viewOptions;
   return (
-    <PrismMenu>
-      <PrismMenuTrigger>
-        <ViewMenuTrigger
-          icon={<EyeIcon />}
-          label="Exibir"
-          accessibleName={withContext("Exibir campos", context)}
-        />
-      </PrismMenuTrigger>
-      <PrismMenuContent className="w-56">
-        <PrismMenuGroup
-          aria-label="Exibição de Campos"
-          onSelectionChange={(keys) => {
-            const selectedSet = new Set(Array.from(keys) as string[]);
-            setViewOptions({
-              ...viewOptions,
-              responsibles: selectedSet.has("responsibles"),
-              priority: selectedSet.has("priority"),
-              category: selectedSet.has("category"),
-              partner: selectedSet.has("partner"),
-            });
-          }}
-          selectedKeys={
-            new Set(
-              [
-                viewOptions.responsibles && "responsibles",
-                viewOptions.priority && "priority",
-                viewOptions.category && "category",
-                viewOptions.partner && "partner",
-              ].filter(Boolean) as string[],
-            )
-          }
-          selectionMode="multiple"
-        >
-          <PrismMenuLabel>Mostrar em cada ação</PrismMenuLabel>
+    <DropdownMenu>
+      <ViewMenuTrigger
+        accessibleName={withContext("Exibir campos", context)}
+        icon={<EyeIcon />}
+        label="Exibir"
+      />
+      <DropdownMenuContent className="w-56">
+        <DropdownMenuGroup aria-label="Exibição de Campos">
+          <DropdownMenuLabel>Mostrar em cada ação</DropdownMenuLabel>
           {showOptions.responsibles && (
-            <PrismMenuItem id="responsibles" textValue="Responsáveis">
+            <DropdownMenuCheckboxItem
+              checked={!!viewOptions.responsibles}
+              onCheckedChange={(checked) =>
+                setViewOptions({ ...viewOptions, responsibles: checked })
+              }
+            >
               <UsersIcon /> Responsáveis
-            </PrismMenuItem>
+            </DropdownMenuCheckboxItem>
           )}
           {showOptions.priority && (
-            <PrismMenuItem id="priority" textValue="Prioridade">
+            <DropdownMenuCheckboxItem
+              checked={!!viewOptions.priority}
+              onCheckedChange={(checked) =>
+                setViewOptions({ ...viewOptions, priority: checked })
+              }
+            >
               <SignalIcon /> Prioridade
-            </PrismMenuItem>
+            </DropdownMenuCheckboxItem>
           )}
           {showOptions.category && (
-            <PrismMenuItem id="category" textValue="Categoria">
+            <DropdownMenuCheckboxItem
+              checked={!!viewOptions.category}
+              onCheckedChange={(checked) =>
+                setViewOptions({ ...viewOptions, category: checked })
+              }
+            >
               <TagIcon /> Categoria
-            </PrismMenuItem>
+            </DropdownMenuCheckboxItem>
           )}
           {showOptions.partner && (
-            <PrismMenuItem id="partner" textValue="Parceiro">
+            <DropdownMenuCheckboxItem
+              checked={!!viewOptions.partner}
+              onCheckedChange={(checked) =>
+                setViewOptions({ ...viewOptions, partner: checked })
+              }
+            >
               <HeartHandshakeIcon /> Parceiro
-            </PrismMenuItem>
+            </DropdownMenuCheckboxItem>
           )}
-        </PrismMenuGroup>
-      </PrismMenuContent>
-    </PrismMenu>
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -422,11 +419,13 @@ export function UViewOptions({
       {startComponents}
 
       {(showVisualize || showSort || showDisplay) && (
-        <div className="flex flex-wrap gap-1">
-          {showVisualize && <VisualizeMenu {...menuProps} />}
-          {showSort && <SortMenu {...menuProps} />}
-          {showDisplay && <DisplayMenu {...menuProps} />}
-        </div>
+        <TooltipProvider>
+          <div className="flex flex-wrap gap-1">
+            {showVisualize && <VisualizeMenu {...menuProps} />}
+            {showSort && <SortMenu {...menuProps} />}
+            {showDisplay && <DisplayMenu {...menuProps} />}
+          </div>
+        </TooltipProvider>
       )}
 
       {(showOptions.filter_category ||

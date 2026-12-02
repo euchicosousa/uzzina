@@ -1,11 +1,7 @@
 import { useId } from "react";
 import { SIZE } from "~/lib/CONSTANTS";
-import { cn } from "cnfast";
-import {
-  PrismAvatar,
-  PrismAvatarFallback,
-  PrismAvatarImage,
-} from "~/components/prism";
+import { cn } from "~/lib/utils";
+import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
 type UAvatarGroupProps = {
   avatars: UAvatarItem[];
   size?: (typeof SIZE)[keyof typeof SIZE];
@@ -128,7 +124,7 @@ export function UAvatar({
         }
       : undefined;
   return (
-    <PrismAvatar
+    <Avatar
       className={cn(
         sizeClasses,
         textClasses,
@@ -137,14 +133,14 @@ export function UAvatar({
       )}
       id={id}
     >
-      {image && <PrismAvatarImage alt={alt || ""} src={image} />}
-      <PrismAvatarFallback
+      {image && <AvatarImage alt={alt || ""} src={image} />}
+      <AvatarFallback
         className="grid place-content-center bg-card text-center text-secondary-foreground"
         style={styles}
       >
         {getShortText(fallbackText)}
-      </PrismAvatarFallback>
-    </PrismAvatar>
+      </AvatarFallback>
+    </Avatar>
   );
 }
 export function getShortText(text: string) {

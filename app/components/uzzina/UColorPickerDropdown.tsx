@@ -1,28 +1,24 @@
-import { useState, useRef, useMemo, Fragment } from "react";
-import { parseColor, type Color } from "react-aria-components";
-import { cn } from "cnfast";
-import { ChevronDownIcon } from "lucide-react";
 import {
-  PrismButton,
-  PrismColorArea,
-  PrismColorField,
-  PrismColorSlider,
-  PrismMenu,
-  PrismMenuContent,
-  PrismMenuItem,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-  PrismSeparator as Separator,
-} from "~/components/prism";
+  Fragment,
+  isValidElement,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import type { VariantProps } from "class-variance-authority";
+import { Button, type buttonVariants } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import {
-  UComboboxTrigger,
-  getTriggerContentSizeClass,
-  type UComboboxTriggerProps,
-} from "~/components/uzzina/UComboboxTrigger";
-import { safeColor } from "~/utils/uzzina-utils";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Separator } from "~/components/ui/separator";
+import { cn } from "~/lib/utils";
 import type { Partner } from "~/types";
+import { normalizeHexColor, safeColor } from "~/utils/uzzina-utils";
 
 export type ColorFormat = "hex" | "rgb" | "hsl" | "hsb";
 
@@ -31,6 +27,8 @@ export interface ColorSwatchGroup {
   label?: string;
   colors: string[];
 }
+
+type ButtonStyleProps = VariantProps<typeof buttonVariants>;
 
 export interface UColorPickerDropdownProps {
   /** Cor confirmada (ex: #2563EB) */
@@ -42,10 +40,10 @@ export interface UColorPickerDropdownProps {
   groups?: ColorSwatchGroup[];
   /** Parceiros da ação (atalho de conveniência que gera os grupos automaticamente) */
   partners?: Partner[];
-  /** Trigger personalizado (se não informado, usa UComboboxTrigger) */
-  trigger?: React.ReactNode;
-  variant?: UComboboxTriggerProps["variant"];
-  size?: UComboboxTriggerProps["size"];
+  /** Trigger personalizado (se não informado, usa Button padrão) */
+  trigger?: ReactNode;
+  variant?: ButtonStyleProps["variant"];
+  size?: ButtonStyleProps["size"];
   popoverSize?: "sm" | "default" | "lg";
   disabled?: boolean;
   tabIndex?: number;
@@ -53,37 +51,24 @@ export interface UColorPickerDropdownProps {
   className?: string;
 }
 
-const COLOR_FORMATS: readonly ColorFormat[] = [
-  "hex",
-  "rgb",
-  "hsl",
-  "hsb",
-] as const;
+const HEX_PATTERN = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 
-function getParsedColor(hexStr?: string | null): Color {
-  if (!hexStr) return parseColor("#999999");
-  try {
-    const normalized = safeColor(hexStr);
-    return parseColor(normalized);
-  } catch {
-    return parseColor("#999999");
-  }
+function toUpperHex(hexStr?: string | null): string {
+  return safeColor(hexStr ?? "#2563EB").toUpperCase();
 }
 
-/**
- * Normaliza qualquer cor válida do React Aria para o formato #RRGGBB em caixa alta,
- * sem canal alfa.
- */
-function toHexRgbString(color: Color): string {
-  try {
-    const hex = color.toString("hex");
-    if (hex.length >= 7) {
-      return hex.slice(0, 7).toUpperCase();
-    }
-    return hex.toUpperCase();
-  } catch {
-    return "#2563EB";
-  }
+function getSwatchSizeClass(size: ButtonStyleProps["size"]) {
+  return size === "xs"
+    ? "size-3"
+    : size === "sm" || size === "icon-sm" || size === "icon-xs"
+      ? "size-4"
+      : "size-5";
+}
+
+function getPopoverWidthClass(popoverSize: "sm" | "default" | "lg") {
+  if (popoverSize === "sm") return "w-56";
+  if (popoverSize === "lg") return "w-80";
+  return "w-64";
 }
 
 export function UColorPickerDropdown({
@@ -93,8 +78,8 @@ export function UColorPickerDropdown({
   groups,
   partners,
   trigger,
-  variant,
-  size,
+  variant = "ghost",
+  size = "sm",
   popoverSize = "default",
   disabled,
   tabIndex,
@@ -102,28 +87,29 @@ export function UColorPickerDropdown({
   className,
 }: UColorPickerDropdownProps) {
   const normalizedIncoming = useMemo(
-    () => safeColor(value ?? defaultValue ?? "#2563EB"),
+    () => toUpperHex(value ?? defaultValue ?? "#2563EB"),
     [value, defaultValue],
   );
 
-  const [colorValue, setColorValue] = useState<Color>(() =>
-    getParsedColor(normalizedIncoming),
-  );
-  const [format, setFormat] = useState<ColorFormat>("hex");
+  const [colorHex, setColorHex] = useState<string>(normalizedIncoming);
+  const [hexDraft, setHexDraft] = useState<string>(normalizedIncoming);
+  const [isDraftInvalid, setIsDraftInvalid] = useState(false);
 
   const prevIncomingRef = useRef(normalizedIncoming);
-  const lastEmittedHexRef = useRef<string>(normalizedIncoming.toUpperCase());
+  const lastEmittedHexRef = useRef<string>(normalizedIncoming);
 
-  // Sincroniza quando o valor externo mudar
+  // Sync when the external value changes
   if (normalizedIncoming !== prevIncomingRef.current) {
     prevIncomingRef.current = normalizedIncoming;
-    lastEmittedHexRef.current = normalizedIncoming.toUpperCase();
-    setColorValue(getParsedColor(normalizedIncoming));
+    lastEmittedHexRef.current = normalizedIncoming;
+    setColorHex(normalizedIncoming);
+    setHexDraft(normalizedIncoming);
+    setIsDraftInvalid(false);
   }
 
-  const activeHex = toHexRgbString(colorValue).toLowerCase();
+  const activeHexLower = colorHex.toLowerCase();
 
-  // Grupos derivados de partners ou passados diretamente
+  // Groups derived from partners or passed directly
   const effectiveGroups = useMemo<ColorSwatchGroup[]>(() => {
     if (groups) return groups;
     if (partners) {
@@ -138,7 +124,7 @@ export function UColorPickerDropdown({
     return [];
   }, [groups, partners]);
 
-  // Grupos válidos (ignora parceiro sem cores)
+  // Valid groups (ignores partner without colors)
   const validGroups = useMemo(
     () =>
       effectiveGroups
@@ -150,38 +136,49 @@ export function UColorPickerDropdown({
     [effectiveGroups],
   );
 
-  // Chaves selecionadas no ToggleGroup correspondentes à cor ativa
-  const matchingSelectedKeys = useMemo(
-    () =>
-      validGroups.flatMap((group) =>
-        group.colors
-          .map((c, idx) => ({
-            id: `${group.id}__${idx}__${c}`,
-            hex: c.toLowerCase(),
-          }))
-          .filter((item) => item.hex === activeHex)
-          .map((item) => item.id),
-      ),
-    [validGroups, activeHex],
-  );
+  // Commit color: only emits if valid and different from last emitted value
+  const commitHex = (rawHex: string) => {
+    const nextHex = toUpperHex(rawHex);
+    setColorHex(nextHex);
+    setHexDraft(nextHex);
+    setIsDraftInvalid(false);
+    if (nextHex !== lastEmittedHexRef.current) {
+      lastEmittedHexRef.current = nextHex;
+      onChange?.(nextHex);
+    }
+  };
 
-  // Confirmação de cor: só emite se a cor for válida e diferente da última emitida
-  const commitColor = (newColor: Color | null) => {
-    if (!newColor) return;
-    setColorValue(newColor);
-    const hex = toHexRgbString(newColor);
-    if (hex.toUpperCase() !== lastEmittedHexRef.current) {
-      lastEmittedHexRef.current = hex.toUpperCase();
-      onChange?.(hex);
+  const handleHexInputChange = (rawText: string) => {
+    setHexDraft(rawText);
+    const trimmed = rawText.trim();
+    const withHash = trimmed.startsWith("#") ? trimmed : `#${trimmed}`;
+    if (HEX_PATTERN.test(withHash)) {
+      const normalized = normalizeHexColor(withHash).toUpperCase();
+      setColorHex(normalized);
+      setIsDraftInvalid(false);
+      if (normalized !== lastEmittedHexRef.current) {
+        lastEmittedHexRef.current = normalized;
+        onChange?.(normalized);
+      }
+    } else {
+      setIsDraftInvalid(true);
+    }
+  };
+
+  const handleHexInputBlur = () => {
+    if (isDraftInvalid) {
+      setHexDraft(colorHex);
+      setIsDraftInvalid(false);
     }
   };
 
   const handleOpenChange = (isOpen: boolean) => {
-    if (!isOpen && colorValue) {
-      const hex = toHexRgbString(colorValue);
-      if (hex.toUpperCase() !== lastEmittedHexRef.current) {
-        lastEmittedHexRef.current = hex.toUpperCase();
-        onChange?.(hex);
+    if (!isOpen) {
+      setHexDraft(colorHex);
+      setIsDraftInvalid(false);
+      if (colorHex !== lastEmittedHexRef.current) {
+        lastEmittedHexRef.current = colorHex;
+        onChange?.(colorHex);
       }
     }
   };
@@ -189,297 +186,139 @@ export function UColorPickerDropdown({
   const isIconOnly = size ? size.startsWith("icon") : false;
 
   return (
-    <PrismPopoverTrigger onOpenChange={handleOpenChange}>
+    <Popover onOpenChange={handleOpenChange}>
       {trigger ? (
-        trigger
+        isValidElement(trigger) ? (
+          <PopoverTrigger
+            disabled={disabled}
+            render={trigger as ReactElement}
+          />
+        ) : (
+          <PopoverTrigger disabled={disabled}>{trigger}</PopoverTrigger>
+        )
       ) : (
-        <UComboboxTrigger
-          aria-label={ariaLabel}
-          className={className}
-          isDisabled={disabled}
-          size={size}
-          tabIndex={tabIndex}
-          variant={variant}
+        <PopoverTrigger
+          disabled={disabled}
+          render={
+            <Button
+              aria-label={ariaLabel}
+              className={cn(
+                "cursor-pointer",
+                className,
+                size === "icon-xs" && "w-auto min-w-6 px-1",
+                size === "icon-sm" && "w-auto min-w-8 px-2",
+                size === "icon" && "w-auto min-w-10 px-2",
+                size === "icon-lg" && "w-auto min-w-12 px-2",
+              )}
+              disabled={disabled}
+              size={size}
+              tabIndex={tabIndex}
+              type="button"
+              variant={variant}
+            />
+          }
         >
           {isIconOnly ? (
             <div
               className={cn(
-                getTriggerContentSizeClass(size),
+                getSwatchSizeClass(size),
                 "rounded-full border border-border shadow-xs",
               )}
-              style={{
-                backgroundColor: toHexRgbString(colorValue),
-              }}
+              style={{ backgroundColor: colorHex }}
             />
           ) : (
             <div className="flex items-center gap-2">
               <div
                 className={cn(
-                  getTriggerContentSizeClass(size),
+                  getSwatchSizeClass(size),
                   "rounded-full border border-border shadow-xs",
                 )}
-                style={{
-                  backgroundColor: toHexRgbString(colorValue),
-                }}
+                style={{ backgroundColor: colorHex }}
               />
               <span className="font-mono text-xs text-foreground uppercase">
-                {toHexRgbString(colorValue)}
+                {colorHex}
               </span>
             </div>
           )}
-        </UComboboxTrigger>
+        </PopoverTrigger>
       )}
 
-      <PrismPopover className="p-2" size={popoverSize}>
-        {/* 1. Amostras dos parceiros com botões compactos e separador vertical | entre marcas (sem títulos) */}
+      <PopoverContent
+        className={cn(
+          "flex flex-col gap-3 p-3",
+          getPopoverWidthClass(popoverSize),
+        )}
+      >
+        {/* 1. Partner color swatches grouped with vertical separators */}
         {validGroups.length > 0 && (
-          <PrismToggleGroup
+          <div
             aria-label="Cores dos parceiros"
-            className="w-full flex-wrap items-center"
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys)[0] as string | undefined;
-              if (selected) {
-                const parts = selected.split("__");
-                const hex = parts[parts.length - 1];
-                if (hex) {
-                  commitColor(getParsedColor(hex));
-                }
-              }
-            }}
-            selectedKeys={matchingSelectedKeys}
-            selectionMode="single"
-            size="icon-sm"
+            className="flex w-full flex-wrap items-center gap-1"
+            role="group"
           >
             {validGroups.map((group, groupIdx) => (
               <Fragment key={group.id}>
                 {groupIdx > 0 && (
                   <Separator
-                    className="mx-1 h-5 self-center bg-border"
+                    className="mx-1 h-5 self-center"
                     orientation="vertical"
                   />
                 )}
                 {group.colors.map((hex, idx) => {
                   const swatchId = `${group.id}__${idx}__${hex}`;
+                  const isActive = hex.toLowerCase() === activeHexLower;
                   return (
-                    <PrismToggleGroupItem
+                    <Button
                       key={swatchId}
                       aria-label={`Cor ${hex}`}
-                      id={swatchId}
+                      aria-pressed={isActive}
+                      onClick={() => commitHex(hex)}
+                      size="icon-sm"
+                      type="button"
+                      variant={isActive ? "secondary" : "ghost"}
                     >
                       <span
-                        className="size-5 rounded-full border border-border"
+                        className={cn(
+                          "size-5 rounded-full border border-border",
+                          isActive && "ring-2 ring-primary ring-offset-1",
+                        )}
                         style={{ backgroundColor: hex }}
                       />
-                    </PrismToggleGroupItem>
+                    </Button>
                   );
                 })}
               </Fragment>
             ))}
-          </PrismToggleGroup>
+          </div>
         )}
 
-        {/* 2. Área de Cor + Slider Hue */}
-        <div className="flex flex-col gap-2">
-          <PrismColorArea
-            colorSpace="hsb"
-            onChange={commitColor}
-            value={colorValue}
-            xChannel="saturation"
-            yChannel="brightness"
+        {/* 2. Native color picker + Hex Input */}
+        <div
+          className={cn(
+            "flex items-center gap-2",
+            validGroups.length > 0 && "border-t border-border pt-3",
+          )}
+        >
+          <input
+            aria-label="Selecionar cor"
+            className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5"
+            onChange={(e) => commitHex(e.target.value)}
+            type="color"
+            value={colorHex}
           />
-          <PrismColorSlider
-            channel="hue"
-            colorSpace="hsb"
-            onChange={commitColor}
-            trackClassName="h-2"
-            value={colorValue}
+          <Input
+            aria-invalid={isDraftInvalid ? "true" : undefined}
+            aria-label="Código Hex da Cor"
+            className="h-9 flex-1 font-mono text-xs uppercase"
+            maxLength={7}
+            onBlur={handleHexInputBlur}
+            onChange={(e) => handleHexInputChange(e.target.value)}
+            placeholder="#000000"
+            type="text"
+            value={hexDraft}
           />
         </div>
-
-        {/* 3. Seleção de Formato e Entradas dos Canais */}
-        <div className="flex items-start gap-1.5 border-t pt-2">
-          <PrismMenu>
-            <PrismButton
-              aria-label="Escolher formato de cor"
-              className="shrink-0 gap-0.5 px-2 text-xs font-semibold uppercase"
-              size="sm"
-              variant="ghost"
-            >
-              {format}
-              <ChevronDownIcon className="size-3 opacity-60" />
-            </PrismButton>
-            <PrismMenuContent className="min-w-20">
-              {COLOR_FORMATS.map((fmt) => (
-                <PrismMenuItem
-                  key={fmt}
-                  className="text-xs font-medium uppercase"
-                  onAction={() => setFormat(fmt)}
-                >
-                  {fmt}
-                </PrismMenuItem>
-              ))}
-            </PrismMenuContent>
-          </PrismMenu>
-
-          {/* HEX: campo único */}
-          {format === "hex" && (
-            <div className="min-w-0 flex-1">
-              <PrismColorField
-                aria-label="Código Hex da Cor"
-                className="w-full"
-                inputClassName="text-xs font-mono uppercase"
-                onChange={commitColor}
-                size="sm"
-                value={colorValue}
-              />
-            </div>
-          )}
-
-          {/* RGB: 3 canais */}
-          {format === "rgb" && (
-            <div className="flex min-w-0 flex-1 items-start gap-1">
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Vermelho (0 a 255)"
-                  channel="red"
-                  colorSpace="rgb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  R
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Verde (0 a 255)"
-                  channel="green"
-                  colorSpace="rgb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  G
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Azul (0 a 255)"
-                  channel="blue"
-                  colorSpace="rgb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  B
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* HSL: 3 canais */}
-          {format === "hsl" && (
-            <div className="flex min-w-0 flex-1 items-start gap-1">
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Matiz (0 a 360°)"
-                  channel="hue"
-                  colorSpace="hsl"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  H
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Saturação (0 a 100%)"
-                  channel="saturation"
-                  colorSpace="hsl"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  S
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Luminosidade (0 a 100%)"
-                  channel="lightness"
-                  colorSpace="hsl"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  L
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* HSB: 3 canais */}
-          {format === "hsb" && (
-            <div className="flex min-w-0 flex-1 items-start gap-1">
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Matiz (0 a 360°)"
-                  channel="hue"
-                  colorSpace="hsb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  H
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Saturação (0 a 100%)"
-                  channel="saturation"
-                  colorSpace="hsb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  S
-                </span>
-              </div>
-              <div className="flex min-w-0 flex-1 flex-col items-center">
-                <PrismColorField
-                  aria-label="Brilho (0 a 100%)"
-                  channel="brightness"
-                  colorSpace="hsb"
-                  inputClassName="px-1 text-center font-mono text-xs"
-                  onChange={commitColor}
-                  size="sm"
-                  value={colorValue}
-                />
-                <span className="mt-0.5 font-mono text-[10px] text-secondary-foreground">
-                  B
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+      </PopoverContent>
+    </Popover>
   );
 }

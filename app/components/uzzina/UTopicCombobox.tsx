@@ -1,16 +1,19 @@
 import { Fragment, useState } from "react";
 import {
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismCommandSeparator,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
-import { cn } from "cnfast";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { cn } from "~/lib/utils";
 import type { PartnerTopicGroup } from "~/utils/topics";
 import { safeColor } from "~/utils/uzzina-utils";
 import {
@@ -84,18 +87,22 @@ export function UTopicCombobox({
   };
 
   return (
-    <PrismPopoverTrigger
-      isOpen={isOpen && !isDisabled}
+    <Popover
+      open={isOpen && !isDisabled}
       onOpenChange={(open) => !isDisabled && setIsOpen(open)}
     >
-      <UComboboxTrigger
-        aria-label={label}
-        className={showText ? "gap-1.5" : undefined}
-        disabled={isDisabled}
-        size={size}
-        tabIndex={tabIndex}
-        title={label}
-        variant={variant}
+      <PopoverTrigger
+        render={
+          <UComboboxTrigger
+            aria-label={label}
+            className={showText ? "gap-1.5" : undefined}
+            disabled={isDisabled}
+            size={size}
+            tabIndex={tabIndex}
+            title={label}
+            variant={variant}
+          />
+        }
       >
         <ColorDot color={triggerColor} size={size} />
         {showText && (
@@ -103,60 +110,59 @@ export function UTopicCombobox({
             {selected?.title ?? "Sem tópico"}
           </span>
         )}
-      </UComboboxTrigger>
-      <PrismPopover className="overflow-hidden p-0" size="sm">
-        <PrismCommand className="p-0">
-          {hasTopics && <PrismCommandInput placeholder="Procurar tópico..." />}
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>Nenhum tópico encontrado.</PrismCommandEmpty>
-            )}
-          >
-            <PrismCommandGroup>
-              <PrismCommandItem
-                isSelected={!selected}
-                onAction={() => choose(null)}
-                textValue="Sem tópico"
+      </PopoverTrigger>
+      <PopoverContent className="w-56 overflow-hidden p-0">
+        <Command>
+          {hasTopics && <CommandInput placeholder="Procurar tópico..." />}
+          <CommandList>
+            <CommandEmpty>Nenhum tópico encontrado.</CommandEmpty>
+            <CommandGroup>
+              <CommandItem
+                data-checked={!selected ? "true" : undefined}
+                value="Sem tópico"
+                onSelect={() => choose(null)}
               >
                 <ColorDot color={safeColor(fallbackColor ?? undefined)} />
                 <span className="truncate">Sem tópico</span>
-              </PrismCommandItem>
-            </PrismCommandGroup>
+              </CommandItem>
+            </CommandGroup>
             {groups.map((group) => (
               <Fragment key={group.partner.id}>
-                <PrismCommandSeparator className="-mx-1 my-1" />
-                <PrismCommandGroup
+                <CommandSeparator />
+                <CommandGroup
                   heading={showHeadings ? group.partner.title : undefined}
                 >
                   {group.topics.length === 0 ? (
-                    <PrismCommandItem
-                      isDisabled
-                      textValue={`${group.partner.title} sem tópicos`}
+                    <CommandItem
+                      disabled
+                      value={`${group.partner.title} sem tópicos ${group.partner.id}`}
                     >
                       <span className="truncate text-xs text-secondary-foreground">
                         {showHeadings ? "" : `${group.partner.title}: `}sem
                         tópicos (crie em Admin → Parceiro)
                       </span>
-                    </PrismCommandItem>
+                    </CommandItem>
                   ) : (
                     group.topics.map((topic) => (
-                      <PrismCommandItem
+                      <CommandItem
                         key={topic.id}
-                        isSelected={topic.id === selectedTopicId}
-                        onAction={() => choose(topic.id)}
-                        textValue={`${group.partner.title} ${topic.title}`}
+                        data-checked={
+                          topic.id === selectedTopicId ? "true" : undefined
+                        }
+                        value={`${group.partner.title} ${topic.title} ${topic.id}`}
+                        onSelect={() => choose(topic.id)}
                       >
                         <ColorDot color={topic.color} />
                         <span className="truncate">{topic.title}</span>
-                      </PrismCommandItem>
+                      </CommandItem>
                     ))
                   )}
-                </PrismCommandGroup>
+                </CommandGroup>
               </Fragment>
             ))}
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }
