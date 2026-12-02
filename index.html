@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-br" class="style-maia">
   <head>
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
@@ -21,43 +21,55 @@
       media="(prefers-color-scheme: dark)"
     />
 
-    <!-- Brand web font faces (PP Object Sans) - comentado para uso da fonte sans padrão do sistema
-    <link rel="stylesheet" href="/object-sans/object-sans.css" />
-    -->
+    <!-- Default Font (Geist via Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      id="google-font-geist"
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap"
+    />
 
-    <!-- Flicker Prevention Script - Executa antes da renderização do React -->
+    <!-- Flicker Prevention Script -->
     <script>
       (() => {
         try {
-          // 1. Recupera o tema (Light/Dark)
-          const storedTheme = localStorage.getItem("uzzina-theme");
-          let theme = storedTheme;
-          if (!theme || theme === "system") {
-            theme = window.matchMedia("(prefers-color-scheme: dark)").matches
-              ? "dark"
-              : "light";
-          }
-          document.documentElement.className = theme;
+          const root = document.documentElement;
+          let mode = "system";
+          let style = "maia";
+          let menuColor = "inverted";
+          let menuAppearance = "solid";
+          let menuAccent = "subtle";
 
-          // Public surfaces start with the approved Onix background and text
-          // before React paints. Every other variable is written from the data
-          // by src/main.tsx (applyPaletteVars) before the first render (DS36).
-          const path = window.location.pathname;
-          const isPublicSurface =
-            path === "/" || path === "/dash" || path.startsWith("/dash/");
-          if (isPublicSurface) {
-            const publicVars = {
-              "--background-override": "oklch(0.96 0.002 200)",
-              "--dark-background-override": "oklch(0.2 0.01 250)",
-              "--foreground-override": "oklch(0 0 0)",
-              "--dark-foreground-override": "oklch(1 0 0)",
-            };
-            for (const [name, value] of Object.entries(publicVars)) {
-              document.documentElement.style.setProperty(name, value);
+          const raw = localStorage.getItem("uzzina-appearance");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed.mode) mode = parsed.mode;
+            if (parsed.style) style = parsed.style;
+            if (parsed.menuColor) menuColor = parsed.menuColor;
+            if (parsed.menuAppearance) menuAppearance = parsed.menuAppearance;
+            if (parsed.menuAccent) menuAccent = parsed.menuAccent;
+          } else {
+            const legacy = localStorage.getItem("uzzina-theme");
+            if (legacy === "light" || legacy === "dark" || legacy === "system") {
+              mode = legacy;
             }
           }
+
+          const resolved =
+            mode === "system"
+              ? window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light"
+              : mode;
+
+          root.className = `${resolved} style-${style}`;
+          root.dataset.style = style;
+          root.dataset.menuColor = menuColor;
+          root.dataset.menuAppearance = menuAppearance;
+          root.dataset.menuAccent = menuAccent;
         } catch (e) {
-          console.error("Theme preload error:", e);
+          console.error("Appearance preload error:", e);
         }
       })();
     </script>

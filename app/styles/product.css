@@ -1,0 +1,219 @@
+/* Minimal UZZINA product-only CSS rules (non-shadcn exceptions only) */
+
+:root {
+  --category-icon-fill-alpha: 0.16;
+  --category-icon-stroke-alpha: 0.9;
+  --category-icon-chroma: 1;
+}
+
+.dark {
+  --category-icon-fill-alpha: 0.22;
+  --category-icon-stroke-alpha: 0.95;
+  --category-icon-chroma: 1;
+}
+
+/* Drag & Drop */
+html[data-dragging-item],
+html[data-dragging-item] * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+
+/* Cloudinary upload widget above dialogs */
+iframe[data-test="uw-iframe"] {
+  pointer-events: auto !important;
+}
+
+/* Layout helpers */
+.page-height {
+  min-height: calc(100dvh - 5rem);
+}
+
+/* Tiptap / ProseMirror rich text editor */
+.tiptap.ProseMirror {
+  outline: none;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.tiptap.ProseMirror p {
+  margin-bottom: 0.5rem;
+}
+
+.tiptap.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap.ProseMirror li {
+  margin-bottom: 0.125rem;
+}
+
+.tiptap.ProseMirror blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.75rem;
+  color: var(--muted-foreground);
+  margin: 0.5rem 0;
+}
+
+.tiptap.ProseMirror h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.tiptap.ProseMirror h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.75rem 0 0.375rem;
+}
+
+.tiptap.ProseMirror h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  margin: 0.5rem 0 0.25rem;
+}
+
+.tiptap.ProseMirror hr {
+  border-color: var(--border);
+  margin: 0.75rem 0;
+}
+
+.tiptap.ProseMirror a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tiptap.ProseMirror mark {
+  background-color: color-mix(in oklch, var(--primary) 20%, transparent);
+  color: inherit;
+  border-radius: 0.25rem;
+  padding: 0 0.125rem;
+}
+
+.tiptap.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.5rem 0;
+}
+
+.tiptap.ProseMirror th,
+.tiptap.ProseMirror td {
+  border: 1px solid var(--border);
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+}
+
+.tiptap.ProseMirror th {
+  background-color: var(--muted);
+  font-weight: 600;
+}
+
+.tiptap.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: var(--muted-foreground);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.mention {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 0.375rem;
+  background-color: color-mix(in oklch, var(--primary) 12%, transparent);
+  color: var(--primary);
+  padding: 0 0.25rem;
+  font-weight: 500;
+}
+
+/* Media contrast utilities */
+@utility image-icon {
+  color: #ffffff;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.65));
+}
+
+@utility image-text {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
+}
+
+/* Action card phase & late data-color surfaces (using pure shadcn tokens) */
+@utility phase-surface {
+  background-color: color-mix(
+    in oklch,
+    var(--phase-color, var(--card)) 10%,
+    var(--card)
+  );
+  border-color: color-mix(
+    in oklch,
+    var(--phase-color, var(--border)) 28%,
+    var(--border)
+  );
+}
+
+@utility phase-vivid {
+  background-color: var(--phase-color, var(--card));
+  color: #09090b;
+}
+
+.dark [data-vivid-dark="dim"] .phase-vivid,
+.dark[data-vivid-dark="dim"] .phase-vivid {
+  background-color: color-mix(
+    in oklch,
+    var(--phase-color, var(--card)) 70%,
+    var(--background)
+  );
+}
+
+[data-vivid-text="light"] .phase-vivid {
+  color: #ffffff;
+}
+
+@utility late-surface {
+  background-color: color-mix(
+    in oklch,
+    var(--destructive) 8%,
+    var(--card)
+  );
+  border-color: color-mix(
+    in oklch,
+    var(--destructive) 35%,
+    var(--border)
+  );
+}
+
+/* Animations */
+@keyframes file-import-progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@utility animate-file-import-progress {
+  animation: file-import-progress 1.4s ease-in-out infinite;
+}
+
+@keyframes spin-gradient {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@utility animate-spin-gradient {
+  animation: spin-gradient 4s linear infinite;
+}

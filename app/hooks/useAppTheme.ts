@@ -162,18 +162,9 @@ export function useAppTheme(isPublic = false) {
     [primaryColorId],
   );
 
-  // Aplica as variáveis CSS
+  // Legacy palette-vars disabled: appearance is now managed by AppearanceProvider (shadcn/ui).
   useLayoutEffect(() => {
-    const root = document.documentElement;
-
-    if (isPublic || selectedPalette) {
-      applyPaletteVars(isPublic ? PALLETE[0] : selectedPalette);
-    }
-
-    // 3. Override Manual de Background (Caso exista algum uso externo)
-    if (!selectedPalette && backgroundColor) {
-      root.style.setProperty("--background-override", backgroundColor);
-    }
+    // No-op: prevent legacy palette variables from overriding shadcn tokens.
   }, [selectedPalette, backgroundColor, isPublic]);
 
   const setPrimaryColorId = (id: string) => {
@@ -185,8 +176,8 @@ export function useAppTheme(isPublic = false) {
     window.dispatchEvent(new Event("uzzina-storage-update"));
   };
 
-  const previewColorId = (id: string) => {
-    applyPaletteVars(getPaletteById(id) ?? PALLETE[0]);
+  const previewColorId = (_id: string) => {
+    // No-op: legacy palette preview disabled in favor of shadcn appearance.
   };
 
   const resetPrimaryColor = () => setPrimaryColorId(DEFAULT_PALETTE_ID);
