@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
-import { Focusable } from "react-aria-components";
 import { useAppContext } from "~/contexts/AppContext";
 import type { Action } from "~/types";
 
 // UI Components
-import { PrismCheckbox } from "~/components/prism";
+import { Checkbox } from "~/components/ui/checkbox";
 import { ActionItemPartners } from "./ActionItemDetails";
 import { ActionBlockVariant } from "./ActionVariants/ActionBlockVariant";
 import { ActionContentVariant } from "./ActionVariants/ActionContentVariant";
@@ -278,12 +277,13 @@ export function ActionItem({
                   : "top-3 left-3",
           )}
         >
-          <PrismCheckbox
-            boxClassName={isSelected ? undefined : "bg-background"}
-            className="pointer-events-none"
-            isReadOnly
-            isSelected={isSelected}
-            size="sm"
+          <Checkbox
+            checked={isSelected}
+            className={cn(
+              "pointer-events-none",
+              !isSelected && "bg-background",
+            )}
+            readOnly
           />
         </div>
       )}
@@ -321,9 +321,11 @@ export function ActionItem({
       />
     </div>
   );
-  const card =
-    variant === VARIANT.timeline ? <Focusable>{content}</Focusable> : content;
-  return isDraggable ? <Draggable id={action.id}>{card}</Draggable> : card;
+  return isDraggable ? (
+    <Draggable id={action.id}>{content}</Draggable>
+  ) : (
+    content
+  );
 }
 
 function ActionVariantRenderer(props: ActionVariantRendererProps) {

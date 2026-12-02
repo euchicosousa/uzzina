@@ -45,6 +45,7 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { useAppContext } from "~/contexts/AppContext";
+import { useAppearance } from "~/contexts/AppearanceContext";
 import {
   Theme,
   type ThemePreference,
@@ -70,19 +71,22 @@ import { filterOperationalActions } from "~/utils/partner-visibility";
 import { notificationExcerptText } from "~/utils/sanitize";
 import { DashboardMetrics } from "../features/home/DashboardMetrics";
 import { UZZINALogo } from "../logo";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismMenu,
-  PrismMenuContent,
-  PrismMenuGroup,
-  PrismMenuItem,
-  PrismMenuLabel,
-  PrismMenuSeparator,
-  PrismMenuTrigger,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "../prism";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { UAvatar } from "../uzzina/UAvatar";
 const DEFAULT_PARTNER_FILTERS: string[] = [];
 type LeaveTarget = { kind: "page"; to: string } | { kind: "signOut" };
@@ -435,39 +439,44 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-2">
-        <PrismPopoverTrigger
-          isOpen={notificationsOpen}
-          onOpenChange={setNotificationsOpen}
-        >
-          <PrismButton
-            aria-label={
-              unreadCount > 0
-                ? `Notificações (${unreadCount} não lidas)`
-                : "Notificações"
+        <Popover open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label={
+                  unreadCount > 0
+                    ? `Notificações (${unreadCount} não lidas)`
+                    : "Notificações"
+                }
+                className="relative"
+                size="icon-sm"
+                variant="ghost"
+              />
             }
-            className="relative"
-            size="icon-sm"
-            variant="ghost"
           >
             <BellIcon className="size-5" />
-            {unreadCount > 0 ? <PrismBadge>{unreadCount}</PrismBadge> : null}
-          </PrismButton>
-          <PrismPopover
-            className="overflow-hidden p-0"
-            placement="bottom end"
-            size="lg"
+            {unreadCount > 0 ? (
+              <Badge className="absolute -top-1 -right-1 h-4 min-w-4 rounded-full px-1 text-[10px]">
+                {unreadCount}
+              </Badge>
+            ) : null}
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="w-80 overflow-hidden p-0 sm:w-96"
+            side="bottom"
           >
             <div className="flex items-center justify-between border-b bg-card px-4 py-3">
               <h5 className="text-sm font-semibold">Notificações</h5>
               {unreadCount > 0 && (
-                <PrismButton
+                <Button
                   className="h-auto p-0 font-normal"
-                  onPress={() => markAllAsRead()}
+                  onClick={() => markAllAsRead()}
                   size="xs"
                   variant="link"
                 >
                   Marcar todas como lidas
-                </PrismButton>
+                </Button>
               )}
             </div>
             <div className="max-h-75 divide-y divide-border overflow-y-auto">
@@ -482,15 +491,14 @@ export function Header({
                     ? format(createdAtDate, "HH'h'mm 'de' dd/MM/yyyy")
                     : "";
                   return (
-                    <PrismButton
+                    <button
                       key={notif.id}
+                      type="button"
                       className={cn(
-                        "flex w-full flex-col items-start gap-1 px-4 py-2 text-left font-normal transition not-data-[focus-visible]:hover:bg-secondary",
-                        !notif.read_at &&
-                          "bg-card not-data-[focus-visible]:hover:bg-secondary-hover",
+                        "flex w-full cursor-pointer flex-col items-start gap-1 px-4 py-2 text-left font-normal transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                        !notif.read_at && "bg-card hover:bg-secondary-hover",
                       )}
-                      onPress={() => handleNotificationClick(notif)}
-                      variant="unstyled"
+                      onClick={() => void handleNotificationClick(notif)}
                     >
                       <div className="flex w-full items-start justify-between gap-1">
                         <span className="text-sm tracking-tight">
@@ -509,7 +517,7 @@ export function Header({
                       <p className="mt-1 line-clamp-2 border-l pl-2 text-sm text-secondary-foreground">
                         {notificationExcerptText(notif.comment_excerpt)}
                       </p>
-                    </PrismButton>
+                    </button>
                   );
                 })
               )}
@@ -523,8 +531,8 @@ export function Header({
                 Ver todas as notificações →
               </Link>
             </div>
-          </PrismPopover>
-        </PrismPopoverTrigger>
+          </PopoverContent>
+        </Popover>
 
         <HeaderMenu
           onNavigate={(to) => void leaveTo(to)}
@@ -565,9 +573,11 @@ export const HeaderMenu = ({
     setPrimaryColorId,
     primaryColorId,
   } = useAppThemeContext();
+  const { updateAppearance } = useAppearance();
   const { queuePreference, retry, hasError } = usePreferencePersistence(person);
   const changeTheme = (newTheme: ThemePreference) => {
     setTheme(newTheme);
+    updateAppearance({ mode: newTheme });
     queuePreference({ theme: newTheme });
   };
   const changeColor = (id: string) => {
@@ -575,65 +585,56 @@ export const HeaderMenu = ({
     queuePreference({ themeColor: id });
   };
   return (
-    <PrismMenu>
-      <PrismMenuTrigger>
-        <PrismButton
-          aria-label="Menu do perfil do usuário"
-          className="relative cursor-pointer rounded-full"
-          variant="unstyled"
-        >
-          <UAvatar
-            fallback={person.short}
-            image={person.image}
-            size={SIZE.md}
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <button
+            type="button"
+            aria-label="Menu do perfil do usuário"
+            className="relative cursor-pointer rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-        </PrismButton>
-      </PrismMenuTrigger>
-      <PrismMenuContent className="w-64 p-0" placement="bottom end">
-        <PrismMenuGroup className="p-1">
+        }
+      >
+        <UAvatar fallback={person.short} image={person.image} size={SIZE.md} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64 p-0" side="bottom">
+        <DropdownMenuGroup className="p-1">
           {hasError && (
-            <PrismMenuItem
-              onAction={retry}
-              textValue="Tentar salvar preferências"
-            >
+            <DropdownMenuItem onClick={retry}>
               Tentar salvar preferências
-            </PrismMenuItem>
+            </DropdownMenuItem>
           )}
           {THEME_OPTIONS.map(({ id, label, Icon }) => (
-            <PrismMenuItem
-              key={id}
-              onAction={() => changeTheme(id)}
-              textValue={`Tema ${label.toLowerCase()}`}
-            >
+            <DropdownMenuItem key={id} onClick={() => changeTheme(id)}>
               <Icon className="size-4" />
               <span>{`Tema ${label.toLowerCase()}`}</span>
               {themePreference === id ? (
                 <CheckCircle2Icon className="ml-auto size-4" />
               ) : null}
-            </PrismMenuItem>
+            </DropdownMenuItem>
           ))}
-        </PrismMenuGroup>
+        </DropdownMenuGroup>
 
-        <PrismMenuSeparator />
+        <DropdownMenuSeparator />
 
-        <PrismMenuGroup
+        <DropdownMenuGroup
           aria-label="Paleta de cores"
           className="grid grid-cols-5 gap-1 px-2 py-1"
         >
           {PALLETE.map((paletteConfig) => {
             const isSelected = primaryColorId === paletteConfig.id;
             return (
-              <PrismMenuItem
+              <DropdownMenuItem
                 key={paletteConfig.id}
                 aria-label={
                   isSelected
                     ? `${paletteConfig.label}, selecionada`
                     : paletteConfig.label
                 }
-                className="mx-auto h-7 w-auto min-w-0 rounded-2xl px-1.5 py-1 transition-opacity squircle"
-                onAction={() => changeColor(paletteConfig.id)}
-                shouldCloseOnSelect={false}
-                textValue={paletteConfig.label}
+                className="mx-auto h-7 w-auto min-w-0 justify-center rounded-2xl px-1.5 py-1 transition-opacity squircle"
+                closeOnClick={false}
+                label={paletteConfig.label}
+                onClick={() => changeColor(paletteConfig.id)}
               >
                 <UThemeSwatch
                   mode={theme === Theme.DARK ? "dark" : "light"}
@@ -641,138 +642,105 @@ export const HeaderMenu = ({
                   selected={isSelected}
                   size="sm"
                 />
-              </PrismMenuItem>
+              </DropdownMenuItem>
             );
           })}
-        </PrismMenuGroup>
+        </DropdownMenuGroup>
 
-        <PrismMenuSeparator />
+        <DropdownMenuSeparator />
 
-        <PrismMenuGroup className="p-1">
-          <PrismMenuItem
-            onAction={() => onNavigate("/app/leads")}
-            textValue="Leads"
-          >
+        <DropdownMenuGroup className="p-1">
+          <DropdownMenuItem onClick={() => onNavigate("/app/leads")}>
             <UsersIcon className="size-4" />
             Leads
-          </PrismMenuItem>
-          <PrismMenuItem
-            onAction={() => onNavigate("/app/instagram")}
-            textValue="Publicações do Instagram"
-          >
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => onNavigate("/app/instagram")}>
             <CalendarRangeIcon className="size-4" />
             Publicações do Instagram
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
-          <PrismMenuItem
-            onAction={() => onNavigate("/app/profile")}
-            textValue="Minha Conta"
-          >
+          <DropdownMenuItem onClick={() => onNavigate("/app/profile")}>
             <UserIcon className="size-4" />
             Minha Conta
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
-          <PrismMenuItem
-            onAction={() => onNavigate("/app/help")}
-            textValue="Ajuda & Documentação"
-          >
+          <DropdownMenuItem onClick={() => onNavigate("/app/help")}>
             <HelpCircleIcon className="size-4" />
             Ajuda & Documentação
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
-          <PrismMenuItem
-            className="text-error"
-            onAction={onSignOut}
-            textValue="Sair"
-            variant="error"
-          >
+          <DropdownMenuItem onClick={onSignOut} variant="destructive">
             <LogOutIcon className="size-4" />
             Sair
-          </PrismMenuItem>
-        </PrismMenuGroup>
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
 
         {person.admin && (
           <>
-            <PrismMenuSeparator />
-            <PrismMenuGroup className="relative -mt-2 bg-card p-1">
-              <PrismMenuLabel>Admin</PrismMenuLabel>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/partners")}
-                textValue="Parceiros"
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup className="relative -mt-2 bg-card p-1">
+              <DropdownMenuLabel>Admin</DropdownMenuLabel>
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/partners")}
               >
                 <BriefcaseIcon className="size-4" />
                 Parceiros
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/partner/new")}
-                textValue="Novo Parceiro"
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/partner/new")}
               >
                 <PlusIcon className="size-4" />
                 Novo Parceiro
-              </PrismMenuItem>
-              <PrismMenuSeparator />
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/users")}
-                textValue="Usuários"
-              >
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onNavigate("/app/admin/users")}>
                 <UsersIcon className="size-4" />
                 Usuários
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/user/new")}
-                textValue="Novo Usuário"
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/user/new")}
               >
                 <PlusIcon className="size-4" />
                 Novo Usuário
-              </PrismMenuItem>
-              <PrismMenuSeparator />
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/clients")}
-                textValue="Clientes"
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/clients")}
               >
                 <Building2Icon className="size-4" />
                 Clientes
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/client/new")}
-                textValue="Novo Cliente"
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/client/new")}
               >
                 <PlusIcon className="size-4" />
                 Novo Cliente
-              </PrismMenuItem>
-              <PrismMenuSeparator />
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/celebrations")}
-                textValue="Datas Comemorativas"
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/celebrations")}
               >
                 <CalendarIcon className="size-4" />
                 Datas Comemorativas
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate(planningTo)}
-                textValue="Planejamento"
-              >
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate(planningTo)}>
                 <CalendarRangeIcon className="size-4" />
                 Planejamento
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/themes")}
-                textValue="Cores dos temas"
-              >
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => onNavigate("/app/admin/themes")}>
                 <PaletteIcon className="size-4" />
                 Cores dos temas
-              </PrismMenuItem>
-              <PrismMenuItem
-                onAction={() => onNavigate("/app/admin/cloudinary")}
-                textValue="Cloudinary"
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onNavigate("/app/admin/cloudinary")}
               >
                 <CloudIcon className="size-4" />
                 Cloudinary
-              </PrismMenuItem>
-            </PrismMenuGroup>
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
           </>
         )}
-      </PrismMenuContent>
-    </PrismMenu>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

@@ -30,17 +30,17 @@ import { QUERY_KEYS } from "~/lib/query-keys";
 import { fetchPeople } from "~/lib/supabase.queries";
 import type { BulkActionResult } from "~/lib/supabase.mutations";
 import type { ActionPatchInput } from "~/utils/validation";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismMenu,
-  PrismMenuContent,
-  PrismMenuItem,
-  PrismMenuSeparator,
-  PrismMenuSub,
-  PrismMenuSubContent,
-  PrismMenuSubTrigger,
-  PrismMenuTrigger,
-} from "../prism";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "~/components/ui/dropdown-menu";
 import { UIcons } from "../uzzina/UIcons";
 
 export function BulkActionMenu() {
@@ -240,41 +240,42 @@ export function BulkActionMenu() {
       />
 
       {/* ── Dropdown principal de ações em lote ───────────────────────────── */}
-      <PrismMenu>
-        <PrismMenuTrigger>
-          <PrismButton
-            isDisabled={effectiveCount === 0 || isProcessing}
-            variant="secondary"
-          >
-            {isProcessing ? (
-              <span className="flex items-center gap-1.5">
-                <ULoader size="sm" inheritColor /> Atualizando...
-              </span>
-            ) : effectiveCount > 0 ? (
-              `${effectiveCount} Selecionada${effectiveCount > 1 ? "s" : ""}`
-            ) : (
-              "Selecione as ações"
-            )}
-          </PrismButton>
-        </PrismMenuTrigger>
-        <PrismMenuContent className="w-56" placement="top end">
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              disabled={effectiveCount === 0 || isProcessing}
+              variant="secondary"
+            />
+          }
+        >
+          {isProcessing ? (
+            <span className="flex items-center gap-1.5">
+              <ULoader size="sm" inheritColor /> Atualizando...
+            </span>
+          ) : effectiveCount > 0 ? (
+            `${effectiveCount} Selecionada${effectiveCount > 1 ? "s" : ""}`
+          ) : (
+            "Selecione as ações"
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-56" side="top">
           {/* Fase */}
-          <PrismMenuSub>
-            <PrismMenuSubTrigger textValue="Fase">
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
               <KanbanIcon /> Alterar Fase
-            </PrismMenuSubTrigger>
-            <PrismMenuSubContent>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
               {Object.values(PHASES)
                 .sort((a, b) => a.order - b.order)
                 .map((phase) => (
-                  <PrismMenuItem
+                  <DropdownMenuItem
                     key={phase.slug}
-                    onAction={() =>
+                    onClick={() =>
                       performBulkAction({
                         phase: phase.slug,
                       })
                     }
-                    textValue={phase.title}
                   >
                     <UIcons
                       slug={phase.slug}
@@ -283,23 +284,23 @@ export function BulkActionMenu() {
                       }}
                     />
                     {phase.title}
-                  </PrismMenuItem>
+                  </DropdownMenuItem>
                 ))}
-            </PrismMenuSubContent>
-          </PrismMenuSub>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
 
           {/* Categoria */}
-          <PrismMenuSub>
-            <PrismMenuSubTrigger textValue="Categoria">
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
               <TagIcon /> Alterar Categoria
-            </PrismMenuSubTrigger>
-            <PrismMenuSubContent className="max-h-72 overflow-y-auto">
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
               {Object.values(CATEGORIES)
                 .sort((a, b) => a.title.localeCompare(b.title))
                 .map((category) => (
-                  <PrismMenuItem
+                  <DropdownMenuItem
                     key={category.slug}
-                    onAction={() =>
+                    onClick={() =>
                       runBulk(() =>
                         handleBulkAction(targets, (action) => ({
                           category: category.slug,
@@ -311,7 +312,6 @@ export function BulkActionMenu() {
                         })),
                       )
                     }
-                    textValue={category.title}
                   >
                     <UIcons
                       slug={category.slug}
@@ -320,17 +320,17 @@ export function BulkActionMenu() {
                       }}
                     />
                     {category.title}
-                  </PrismMenuItem>
+                  </DropdownMenuItem>
                 ))}
-            </PrismMenuSubContent>
-          </PrismMenuSub>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
 
           {/* Prioridade */}
-          <PrismMenuSub>
-            <PrismMenuSubTrigger textValue="Prioridade">
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
               <FlagIcon /> Alterar Prioridade
-            </PrismMenuSubTrigger>
-            <PrismMenuSubContent>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
               {Object.values(PRIORITIES).map((priority) => {
                 const className =
                   priority.slug === "low"
@@ -339,59 +339,48 @@ export function BulkActionMenu() {
                       ? "text-error"
                       : "text-warning";
                 return (
-                  <PrismMenuItem
+                  <DropdownMenuItem
                     key={priority.slug}
                     className={className}
-                    onAction={() =>
+                    onClick={() =>
                       performBulkAction({
                         priority: priority.slug,
                       })
                     }
-                    textValue={priority.title}
                   >
                     <FlagIcon />
                     {priority.title}
-                  </PrismMenuItem>
+                  </DropdownMenuItem>
                 );
               })}
-            </PrismMenuSubContent>
-          </PrismMenuSub>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
 
           {/* Sprints — abre o dialog de atribuição de sprints */}
-          <PrismMenuItem
-            onAction={() => setSprintOpen(true)}
-            textValue="Sprints"
-          >
+          <DropdownMenuItem onClick={() => setSprintOpen(true)}>
             <UIcons slug="sprint" /> Alterar Sprints
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
           {/* Data e Hora */}
-          <PrismMenuItem
-            onAction={() => setDateTimeOpen(true)}
-            textValue="Data e Hora"
-          >
+          <DropdownMenuItem onClick={() => setDateTimeOpen(true)}>
             <CalendarIcon /> Alterar Data e Hora
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
           {/* Tópico — só para ações com exatamente os mesmos parceiros */}
           {sharedPartnerSlugs ? (
-            <PrismMenuSub>
-              <PrismMenuSubTrigger textValue="Tópico">
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
                 <PaletteIcon /> Alterar Tópico
-              </PrismMenuSubTrigger>
-              <PrismMenuSubContent className="max-h-72 overflow-y-auto">
-                <PrismMenuItem
-                  onAction={() => applyTopic(null)}
-                  textValue="Sem tópico"
-                >
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+                <DropdownMenuItem onClick={() => applyTopic(null)}>
                   Sem tópico
-                </PrismMenuItem>
+                </DropdownMenuItem>
                 {topicGroups.flatMap((group) =>
                   group.topics.map((topic) => (
-                    <PrismMenuItem
+                    <DropdownMenuItem
                       key={topic.id}
-                      onAction={() => applyTopic(topic.id)}
-                      textValue={`${group.partner.title} ${topic.title}`}
+                      onClick={() => applyTopic(topic.id)}
                     >
                       <span
                         aria-hidden="true"
@@ -403,23 +392,20 @@ export function BulkActionMenu() {
                           ? `${group.partner.title} · ${topic.title}`
                           : topic.title}
                       </span>
-                    </PrismMenuItem>
+                    </DropdownMenuItem>
                   )),
                 )}
                 {topicGroups.every((group) => group.topics.length === 0) && (
-                  <PrismMenuItem isDisabled textValue="Sem tópicos criados">
+                  <DropdownMenuItem disabled>
                     <span className="text-xs">
                       Os parceiros não têm tópicos. Crie em Admin → Parceiro.
                     </span>
-                  </PrismMenuItem>
+                  </DropdownMenuItem>
                 )}
-              </PrismMenuSubContent>
-            </PrismMenuSub>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
           ) : (
-            <PrismMenuItem
-              isDisabled
-              textValue="Alterar Tópico. Só para ações com os mesmos parceiros"
-            >
+            <DropdownMenuItem disabled>
               <PaletteIcon />
               <span className="flex min-w-0 flex-col">
                 <span>Alterar Tópico</span>
@@ -427,35 +413,29 @@ export function BulkActionMenu() {
                   Só funciona com ações dos mesmos parceiros
                 </span>
               </span>
-            </PrismMenuItem>
+            </DropdownMenuItem>
           )}
 
           {/* Responsáveis — abre o dialog de seleção de pessoas */}
-          <PrismMenuItem
-            onAction={() => setResponsiblesOpen(true)}
-            textValue="Responsáveis"
-          >
+          <DropdownMenuItem onClick={() => setResponsiblesOpen(true)}>
             <UserIcon /> Alterar Responsáveis
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
-          <PrismMenuSeparator />
+          <DropdownMenuSeparator />
 
           {/* Arquivar — abre o dialog de confirmação */}
-          <PrismMenuItem
-            onAction={() => setArchiveOpen(true)}
-            textValue="Arquivar"
-          >
+          <DropdownMenuItem onClick={() => setArchiveOpen(true)}>
             <ArchiveIcon /> Arquivar
-          </PrismMenuItem>
+          </DropdownMenuItem>
 
-          <PrismMenuSeparator />
+          <DropdownMenuSeparator />
 
           {/* Limpar Seleção */}
-          <PrismMenuItem onAction={clearSelection} textValue="Limpar Seleção">
+          <DropdownMenuItem onClick={clearSelection}>
             <XIcon /> Limpar Seleção
-          </PrismMenuItem>
-        </PrismMenuContent>
-      </PrismMenu>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </>
   );
 }

@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
 import { AppThemeProvider } from "~/hooks/useAppTheme";
-import { PrismToaster } from "~/components/prism";
+import { Toaster } from "~/components/ui/sonner";
 export interface RouterContext {
   queryClient: QueryClient;
 }
@@ -21,7 +21,7 @@ function RootComponent() {
   return (
     <AppThemeProvider isPublic={isPublic}>
       <Outlet />
-      <PrismToaster richColors />
+      <Toaster richColors />
     </AppThemeProvider>
   );
 }

@@ -15,11 +15,8 @@ import { parseU } from "~/utils/date";
 import { ptBR } from "date-fns/locale";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useMemo, type ReactNode } from "react";
-import {
-  PrismButton,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { CATEGORIES, DATE_TIME_DISPLAY, type CATEGORY } from "~/lib/CONSTANTS";
 import { cn } from "cnfast";
 import { getFormattedDateTime } from "~/utils/date";
@@ -86,39 +83,40 @@ export function ClientCalendar<
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between border-b px-4 py-3">
         <div className="flex items-center gap-2">
-          <PrismButton
+          <Button
             aria-label={view === "week" ? "Semana anterior" : "Mês anterior"}
             onClick={onPrev}
             size="icon-sm"
             variant="ghost"
           >
             <ChevronLeftIcon className="size-4" />
-          </PrismButton>
+          </Button>
           <span className="text-sm font-medium capitalize">{title}</span>
-          <PrismButton
+          <Button
             aria-label={view === "week" ? "Próxima semana" : "Próximo mês"}
             onClick={onNext}
             size="icon-sm"
             variant="ghost"
           >
             <ChevronRightIcon className="size-4" />
-          </PrismButton>
+          </Button>
         </div>
 
         <div className="flex items-center gap-2">
           {setCalendarView && (
-            <PrismToggleGroup
+            <ToggleGroup
               aria-label="Visualização do calendário"
-              selectedKeys={calendarView ? [calendarView] : [view]}
-              onSelectionChange={(keys) => {
-                const selected = Array.from(keys)[0] as "week" | "month";
+              onValueChange={(values) => {
+                const selected = values[0] as "week" | "month" | undefined;
                 if (selected) setCalendarView(selected);
               }}
               size="sm"
+              value={[calendarView ?? view]}
+              variant="outline"
             >
-              <PrismToggleGroupItem id="week">Semana</PrismToggleGroupItem>
-              <PrismToggleGroupItem id="month">Mês</PrismToggleGroupItem>
-            </PrismToggleGroup>
+              <ToggleGroupItem value="week">Semana</ToggleGroupItem>
+              <ToggleGroupItem value="month">Mês</ToggleGroupItem>
+            </ToggleGroup>
           )}
           {endContent}
         </div>
@@ -193,14 +191,14 @@ export function ClientCalendar<
                         : undefined;
                       const actionTime = parseU(action.date);
                       return (
-                        <PrismButton
+                        <button
                           key={action.id}
                           className={cn(
-                            "w-full rounded-xl px-1.5 py-1 text-left font-normal transition-colors squircle not-data-[focus-visible]:hover:bg-secondary",
+                            "w-full cursor-pointer rounded-xl px-1.5 py-1 text-left font-normal transition-colors outline-none squircle hover:bg-secondary focus-visible:ring-[3px] focus-visible:ring-ring/50",
                             view === "week" && "px-2 py-1.5",
                           )}
-                          onPress={() => onActionClick(action)}
-                          variant="unstyled"
+                          onClick={() => onActionClick(action)}
+                          type="button"
                         >
                           <Content action={action} showDate={false} />
                           <div className="mt-2 flex items-center justify-between gap-4">
@@ -225,7 +223,7 @@ export function ClientCalendar<
                               )}
                             </div>
                           </div>
-                        </PrismButton>
+                        </button>
                       );
                     })}
                   </div>

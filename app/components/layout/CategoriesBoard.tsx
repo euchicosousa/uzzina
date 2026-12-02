@@ -5,7 +5,8 @@ import { useAppContext } from "~/contexts/AppContext";
 import { CATEGORIES, type CATEGORY_TYPE, type ORDER_BY } from "~/lib/CONSTANTS";
 import { createActionDraft, UIcons } from "~/utils";
 import { ActionContainer } from "../features/ActionContainer";
-import { PrismBadge, PrismButton } from "../prism";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 
 /**
  * Visualização Kanban/Board de ações agrupadas por categoria.
@@ -73,12 +74,12 @@ function CategoryColumn({
           <span className="truncate text-sm font-medium tracking-tight">
             {category.title}
           </span>
-          <PrismBadge>{actions.length}</PrismBadge>
+          <Badge variant="secondary">{actions.length}</Badge>
         </div>
 
-        <PrismButton
+        <Button
           aria-label={`Criar ação em ${category.title}`}
-          className="opacity-0 group-hover/column:opacity-100 data-[focused]:opacity-100"
+          className="opacity-0 group-hover/column:opacity-100 focus-visible:opacity-100"
           onClick={() =>
             setPrimaryAction(
               createActionDraft({
@@ -91,7 +92,7 @@ function CategoryColumn({
           variant="secondary"
         >
           <PlusIcon className="size-4" />
-        </PrismButton>
+        </Button>
       </div>
 
       {/* Lista de ações */}

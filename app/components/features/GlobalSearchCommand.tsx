@@ -3,15 +3,15 @@ import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { Action, Partner } from "~/types";
 import {
-  PrismCommand,
-  PrismCommandDialog,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismToggle,
-} from "~/components/prism";
+  Command,
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import { Toggle } from "~/components/ui/toggle";
 import { DATE_TIME_DISPLAY, PHASES, type PHASE } from "~/lib/CONSTANTS";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
 import { searchActionsByTitle } from "~/models/actions";
@@ -49,6 +49,7 @@ import {
 } from "~/hooks/useAppTheme";
 import { usePreferencePersistence } from "~/hooks/usePreferencePersistence";
 import { useAppContext } from "~/contexts/AppContext";
+import { useAppearance } from "~/contexts/AppearanceContext";
 import { createActionDraft, resolveDraftPartners } from "~/utils/factory";
 type GlobalSearchCommandProps = {
   open: boolean;
@@ -75,13 +76,19 @@ export function GlobalSearchCommand({
   }, [creatingCelebration, open]);
   const { setTheme, themePreference, primaryColorId, setPrimaryColorId } =
     useAppThemeContext();
+  const { updateAppearance } = useAppearance();
   // Keep the persistence owner mounted when a command closes the search.
   const { queuePreference, hasError, retry } = usePreferencePersistence(person);
   const initialPartnerSlug =
     location.pathname.match(/^\/app\/partner\/([^/]+)\/?$/)?.[1] ?? null;
   return (
     <>
-      <PrismCommandDialog onOpenChange={props.onOpenChange} open={open}>
+      <CommandDialog
+        title="Busca global"
+        description="Busque parceiros, ações ou execute comandos"
+        onOpenChange={props.onOpenChange}
+        open={open}
+      >
         {open && (
           <GlobalSearchContent
             {...props}
@@ -90,6 +97,7 @@ export function GlobalSearchCommand({
             themePreference={themePreference}
             onThemeChange={(theme) => {
               setTheme(theme);
+              updateAppearance({ mode: theme });
               queuePreference({ theme });
             }}
             paletteId={primaryColorId}
@@ -101,7 +109,7 @@ export function GlobalSearchCommand({
             retryPreferences={retry}
           />
         )}
-      </PrismCommandDialog>
+      </CommandDialog>
       {creatingCelebration === "open" && person.admin && (
         <CelebrationDialog
           key={person.user_id}
@@ -141,6 +149,7 @@ function GlobalSearchContent({
   const { person, partnerFilters } = useAppContext();
   const { theme } = useAppThemeContext();
   const navigatingResultsRef = useRef(false);
+  const shiftKeyRef = useRef(false);
   const [searchResults, setSearchResults] = useState<{
     actions: Action[];
   } | null>(null);
@@ -461,7 +470,11 @@ function GlobalSearchContent({
     <div
       // Shrinks with the dialog so the result list scrolls above the keyboard.
       className="flex min-h-0 flex-col"
+      onPointerDownCapture={(event) => {
+        shiftKeyRef.current = event.shiftKey;
+      }}
       onKeyDownCapture={(event) => {
+        shiftKeyRef.current = event.shiftKey;
         if (
           !(event.target instanceof Node) ||
           !event.currentTarget.contains(event.target)
@@ -521,46 +534,46 @@ function GlobalSearchContent({
         }
       }}
     >
-      <PrismCommand
-        inputValue={query}
-        onInputChange={(value) => {
-          navigatingResultsRef.current = false;
-          setQuery(value);
-        }}
-      >
-        <PrismCommandInput
-          placeholder="Faça sua busca..."
-          suffix={
-            <div
-              role="group"
-              aria-label="Filtros da busca"
-              className="flex items-center gap-1"
+      <Command>
+        <div className="flex items-center gap-1 pr-2">
+          <div className="min-w-0 flex-1">
+            <CommandInput
+              placeholder="Faça sua busca..."
+              value={query}
+              onValueChange={(value) => {
+                navigatingResultsRef.current = false;
+                setQuery(value);
+              }}
+            />
+          </div>
+          <div
+            role="group"
+            aria-label="Filtros da busca"
+            className="flex shrink-0 items-center gap-1"
+          >
+            <UPartnersCombobox
+              allowAll
+              size="icon-sm"
+              variant="ghost"
+              selectedPartners={selectedPartners}
+              onSelect={(value) => {
+                navigatingResultsRef.current = false;
+                setSelectedPartners(value);
+              }}
+            />
+            <Toggle
+              aria-label="Incluir arquivadas"
+              size="sm"
+              pressed={includeArchived}
+              onPressedChange={(value) => {
+                navigatingResultsRef.current = false;
+                setIncludeArchived(value);
+              }}
             >
-              <UPartnersCombobox
-                allowAll
-                size="icon-sm"
-                variant="ghost"
-                selectedPartners={selectedPartners}
-                onSelect={(value) => {
-                  navigatingResultsRef.current = false;
-                  setSelectedPartners(value);
-                }}
-              />
-              <PrismToggle
-                aria-label="Incluir arquivadas"
-                size="icon-sm"
-                variant="ghost"
-                isSelected={includeArchived}
-                onChange={(value) => {
-                  navigatingResultsRef.current = false;
-                  setIncludeArchived(value);
-                }}
-              >
-                <ArchiveIcon />
-              </PrismToggle>
-            </div>
-          }
-        />
+              <ArchiveIcon className="size-4" />
+            </Toggle>
+          </div>
+        </div>
         {commandError && (
           <div className="px-4 py-3 text-sm text-error" role="alert">
             Não foi possível executar o comando. Tente novamente.
@@ -571,113 +584,118 @@ function GlobalSearchContent({
             Não foi possível buscar ações. Tente novamente.
           </div>
         )}
-        <PrismCommandList
-          renderEmptyState={() => (
-            <PrismCommandEmpty>
-              {isSearching
-                ? "Buscando..."
-                : searchError
-                  ? "Altere a busca para tentar novamente."
-                  : "Nenhum item foi encontrado."}
-            </PrismCommandEmpty>
-          )}
-        >
+        <CommandList>
+          <CommandEmpty>
+            {isSearching
+              ? "Buscando..."
+              : searchError
+                ? "Altere a busca para tentar novamente."
+                : "Nenhum item foi encontrado."}
+          </CommandEmpty>
           {/* Parceiros */}
-          <PrismCommandGroup aria-label="Parceiros" heading="Parceiros">
-            {filteredPartners.map((partner) => (
-              <PrismCommandItem
-                key={partner.slug}
-                // A partner page is a page change, so open actions close through their guards first.
-                onPress={() =>
-                  void runExclusive(() =>
-                    navigateCommand(`/app/partner/${partner.slug}`),
-                  )
-                }
-                textValue={partner.title}
-              >
-                <UAvatar
-                  fallback={partner.short}
-                  image={partner.image}
-                  size="sm"
-                />
-                <span>{partner.title}</span>
-                <span className="absolute right-4 text-xs tracking-wide opacity-40">
-                  @{partner.slug}
-                </span>
-              </PrismCommandItem>
-            ))}
-          </PrismCommandGroup>
-          {/* Ações */}
-          <PrismCommandGroup aria-label="Ações" heading="Ações">
-            {searchedActions.map((action) => {
-              const phase = PHASES[action.phase as PHASE];
-              const partner =
-                partners.find(
-                  (p) =>
-                    Array.isArray(action.partners) &&
-                    action.partners.includes(p.slug),
-                ) ||
-                partners.find((p) => p.slug === action.partners?.[0]) ||
-                null;
-              return (
-                <PrismCommandItem
-                  key={action.id}
-                  className="w-full justify-between"
-                  data-action-search-result={action.id}
-                  onAction={({ shiftKey }) => {
-                    void openResult(action, shiftKey);
-                  }}
-                  textValue={action.title}
+          {filteredPartners.length > 0 && (
+            <CommandGroup aria-label="Parceiros" heading="Parceiros">
+              {filteredPartners.map((partner) => (
+                <CommandItem
+                  key={partner.slug}
+                  // A partner page is a page change, so open actions close through their guards first.
+                  onSelect={() =>
+                    void runExclusive(() =>
+                      navigateCommand(`/app/partner/${partner.slug}`),
+                    )
+                  }
+                  value={`${partner.title} ${partner.slug}`}
                 >
                   <UAvatar
-                    backgroundColor={partner?.colors?.[0]}
-                    color={partner?.colors?.[1]}
-                    fallback={
-                      partner?.short ??
-                      action.partners?.[0]?.substring(0, 2).toUpperCase() ??
-                      "??"
-                    }
-                    image={partner?.image}
+                    fallback={partner.short}
+                    image={partner.image}
                     size="sm"
                   />
-                  <div className="w-full truncate">{action.title}</div>
-                  {action.archived && (
-                    <ArchiveIcon className="size-3 opacity-60" />
-                  )}
-                  <div className="text-xs opacity-40">
-                    {getFormattedDateTime(
-                      action.date,
-                      DATE_TIME_DISPLAY.DateOnly,
+                  <span>{partner.title}</span>
+                  <span className="ml-auto text-xs tracking-wide opacity-40">
+                    @{partner.slug}
+                  </span>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          )}
+          {/* Ações */}
+          {searchedActions.length > 0 && (
+            <CommandGroup aria-label="Ações" heading="Ações">
+              {searchedActions.map((action) => {
+                const phase = PHASES[action.phase as PHASE];
+                const partner =
+                  partners.find(
+                    (p) =>
+                      Array.isArray(action.partners) &&
+                      action.partners.includes(p.slug),
+                  ) ||
+                  partners.find((p) => p.slug === action.partners?.[0]) ||
+                  null;
+                return (
+                  <CommandItem
+                    key={action.id}
+                    className="w-full justify-between"
+                    data-action-search-result={action.id}
+                    onSelect={() => {
+                      void openResult(action, shiftKeyRef.current);
+                    }}
+                    value={`${action.title} ${query}`}
+                  >
+                    <UAvatar
+                      backgroundColor={partner?.colors?.[0]}
+                      color={partner?.colors?.[1]}
+                      fallback={
+                        partner?.short ??
+                        action.partners?.[0]?.substring(0, 2).toUpperCase() ??
+                        "??"
+                      }
+                      image={partner?.image}
+                      size="sm"
+                    />
+                    <div className="min-w-0 flex-1 truncate">
+                      {action.title}
+                    </div>
+                    {action.archived && (
+                      <ArchiveIcon className="size-3 opacity-60" />
                     )}
-                  </div>
-                  <div className="absolute right-4">
-                    <UPhaseIcon phase={phase} />
-                  </div>
-                </PrismCommandItem>
-              );
-            })}
-          </PrismCommandGroup>
-          <PrismCommandGroup aria-label="Comandos" heading="Comandos">
-            <PrismCommandItem
-              textValue="Criar ação"
+                    <div className="text-xs opacity-40">
+                      {getFormattedDateTime(
+                        action.date,
+                        DATE_TIME_DISPLAY.DateOnly,
+                      )}
+                    </div>
+                    <div className="shrink-0">
+                      <UPhaseIcon phase={phase} />
+                    </div>
+                  </CommandItem>
+                );
+              })}
+            </CommandGroup>
+          )}
+          <CommandGroup aria-label="Comandos" heading="Comandos">
+            <CommandItem
+              value="Criar ação"
               data-action-create-command=""
-              isDisabled={commandPending}
-              onAction={({ shiftKey }) => {
-                void openDraft(shiftKey);
+              disabled={commandPending}
+              onSelect={() => {
+                void openDraft(shiftKeyRef.current);
               }}
             >
               <PlusIcon className="size-4" />
               <span>Criar ação</span>
-            </PrismCommandItem>
+            </CommandItem>
             {commands.map((command) => (
-              <PrismCommandItem
+              <CommandItem
                 key={command.id}
                 id={command.id}
-                textValue={command.label}
+                value={command.label}
                 data-search-command={command.id}
-                isDisabled={commandPending}
-                isSelected={"selected" in command && command.selected}
-                onAction={() => {
+                disabled={commandPending}
+                data-checked={
+                  "selected" in command && command.selected ? "true" : undefined
+                }
+                onSelect={() => {
                   void runCommand(command.id);
                 }}
               >
@@ -691,33 +709,30 @@ function GlobalSearchContent({
                   <command.Icon className="size-4" />
                 )}
                 <span>{command.label}</span>
-              </PrismCommandItem>
+              </CommandItem>
             ))}
-          </PrismCommandGroup>
+          </CommandGroup>
           {adminCommands.length > 0 && (
-            <PrismCommandGroup
-              aria-label="Administração"
-              heading="Administração"
-            >
+            <CommandGroup aria-label="Administração" heading="Administração">
               {adminCommands.map((command) => (
-                <PrismCommandItem
+                <CommandItem
                   key={command.id}
                   id={command.id}
-                  textValue={command.label}
+                  value={command.label}
                   data-search-command={command.id}
-                  isDisabled={commandPending}
-                  onAction={() => {
+                  disabled={commandPending}
+                  onSelect={() => {
                     void runCommand(command.id);
                   }}
                 >
                   <command.Icon className="size-4" />
                   <span>{command.label}</span>
-                </PrismCommandItem>
+                </CommandItem>
               ))}
-            </PrismCommandGroup>
+            </CommandGroup>
           )}
-        </PrismCommandList>
-      </PrismCommand>
+        </CommandList>
+      </Command>
     </div>
   );
 }

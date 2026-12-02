@@ -16,20 +16,22 @@ import {
 } from "@tanstack/react-router";
 import { useState } from "react";
 import { BulkActionMenu } from "~/components/features/BulkActionMenu";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandGroup,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismToggle,
-} from "~/components/prism";
-import { buttonVariants } from "~/components/prism/button";
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Toggle } from "~/components/ui/toggle";
 import { useMultiSelection } from "~/hooks/useMultiSelection";
 import { SIZE } from "~/lib/CONSTANTS";
 import { createActionDraft, resolveDraftPartners } from "~/utils";
@@ -110,7 +112,7 @@ export function AppBar({
           {isSelectionMode ? (
             <BulkActionMenu />
           ) : (
-            <PrismButton
+            <Button
               onClick={() => {
                 setPrimaryAction(
                   createActionDraft({
@@ -127,44 +129,44 @@ export function AppBar({
               <span className="max-sm:hidden">Nova Ação</span>
               <span className="sm:hidden">Ação</span>
               <PlusIcon />
-            </PrismButton>
+            </Button>
           )}
         </div>
         {/* Slot 3: Multi-seleção Toggle */}
         <div className="flex items-center">
           {isSelectionMode ? (
-            <PrismButton
+            <Button
               aria-label="Encerrar seleção de ações"
-              onPress={() => {
+              onClick={() => {
                 toggleSelectionMode();
               }}
-              size={"icon"}
-              variant={"error"}
+              size="icon"
+              variant="destructive"
             >
               <XIcon />
-            </PrismButton>
+            </Button>
           ) : (
-            <PrismButton
+            <Button
               aria-label="Ativar seleção de ações"
-              onPress={() => {
+              onClick={() => {
                 toggleSelectionMode();
               }}
-              size={"icon"}
-              variant={"ghost"}
+              size="icon"
+              variant="ghost"
             >
               <CircleCheckBigIcon />
-            </PrismButton>
+            </Button>
           )}
         </div>
         {/* Slot 4: Busca / CmdK */}
-        <PrismButton
+        <Button
           aria-label="Buscar ações"
           onClick={() => setOpenCmdK(true)}
           size="icon"
           variant="ghost"
         >
           <SearchIcon />
-        </PrismButton>
+        </Button>
       </div>
     </div>
   );
@@ -189,13 +191,18 @@ function PartnerFilterPopover({
   isAtHome,
   navigate,
 }: PartnerFilterPopoverProps) {
+  const [open, setOpen] = useState(false);
   const [isFilterMode, setIsFilterMode] = useState(partnerFilters.length > 0);
   return (
-    <PrismPopoverTrigger>
-      <PrismButton
-        aria-label="Selecionar parceiro"
-        size={partnerFilters.length > 1 ? "default" : "icon"}
-        variant={"ghost"}
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label="Selecionar parceiro"
+            size={partnerFilters.length > 1 ? "default" : "icon"}
+            variant="ghost"
+          />
+        }
       >
         {isAtHome ? (
           partnerFilters.length > 0 ? (
@@ -223,45 +230,42 @@ function PartnerFilterPopover({
         ) : (
           <HandshakeIcon />
         )}
-      </PrismButton>
-      <PrismPopover className="overflow-hidden p-0" size="lg">
-        <PrismCommand className="p-0">
-          <PrismCommandInput
-            placeholder="Parceiro..."
-            suffix={
-              isAtHome && (
-                <PrismToggle
-                  aria-label="Filtrar ações por parceiro"
-                  isSelected={isFilterMode}
-                  onChange={(selected) => {
-                    setIsFilterMode(selected);
-                    if (!selected) {
-                      setPartnerFilters([]);
-                    }
-                  }}
-                  size="icon-sm"
-                >
-                  <FilterIcon />
-                </PrismToggle>
-              )
-            }
-          />
-          <PrismCommandList
-            renderEmptyState={() => (
-              <PrismCommandEmpty>Nenhum parceiro encontrado.</PrismCommandEmpty>
+      </PopoverTrigger>
+      <PopoverContent className="w-72 overflow-hidden p-0" side="top">
+        <Command className="p-0">
+          <div className="flex items-center gap-1 pr-2">
+            <div className="min-w-0 flex-1">
+              <CommandInput placeholder="Parceiro..." />
+            </div>
+            {isAtHome && (
+              <Toggle
+                aria-label="Filtrar ações por parceiro"
+                pressed={isFilterMode}
+                onPressedChange={(selected) => {
+                  setIsFilterMode(selected);
+                  if (!selected) {
+                    setPartnerFilters([]);
+                  }
+                }}
+                size="sm"
+              >
+                <FilterIcon className="size-4" />
+              </Toggle>
             )}
-          >
-            <PrismCommandGroup>
+          </div>
+          <CommandList>
+            <CommandEmpty>Nenhum parceiro encontrado.</CommandEmpty>
+            <CommandGroup>
               {partners.map((partner) => {
                 const isSelected = partnerFilters.includes(partner.slug);
                 const lateActionCount = lateActions.filter((action) =>
                   action.partners.find((p) => p === partner.slug),
                 ).length;
                 return (
-                  <PrismCommandItem
+                  <CommandItem
                     key={partner.slug}
-                    data-selected={isSelected ? "true" : undefined}
-                    onPress={() => {
+                    data-checked={isSelected ? "true" : undefined}
+                    onSelect={() => {
                       if (isFilterMode) {
                         if (isSelected) {
                           setPartnerFilters(
@@ -271,12 +275,13 @@ function PartnerFilterPopover({
                           setPartnerFilters([...partnerFilters, partner.slug]);
                         }
                       } else {
+                        setOpen(false);
                         navigate({
                           to: `/app/partner/${partner.slug}`,
                         });
                       }
                     }}
-                    textValue={partner.title}
+                    value={`${partner.title} ${partner.slug}`}
                   >
                     <UAvatar
                       backgroundColor={partner.colors[0]}
@@ -287,23 +292,26 @@ function PartnerFilterPopover({
                     />
                     <div className="truncate">{partner.title}</div>
                     {lateActionCount > 0 && (
-                      <PrismBadge
+                      <Badge
                         className={cn(
-                          "absolute",
-                          isSelected ? "right-10" : "right-3",
+                          "ml-auto",
+                          lateActionCount < 3 &&
+                            "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400",
                         )}
-                        variant={lateActionCount >= 3 ? "error" : "warning"}
+                        variant={
+                          lateActionCount >= 3 ? "destructive" : "outline"
+                        }
                       >
                         {lateActionCount}
-                      </PrismBadge>
+                      </Badge>
                     )}
-                  </PrismCommandItem>
+                  </CommandItem>
                 );
               })}
-            </PrismCommandGroup>
-          </PrismCommandList>
-        </PrismCommand>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
   );
 }

@@ -15,14 +15,15 @@ import {
 } from "react";
 import { toast } from "sonner";
 import { ActionItem } from "~/components/features/ActionItem";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Slider } from "~/components/ui/slider";
 import {
-  PrismButton,
-  PrismButtonGroup,
-  PrismSlider,
-  PrismSliderOutput,
-  PrismSliderTrack,
-  PrismTooltip,
-} from "~/components/prism";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import { UPeopleCombobox } from "~/components/uzzina/UPeopleCombobox";
 import { useAppContext } from "~/contexts/AppContext";
@@ -465,8 +466,8 @@ function TimelineActionBar({
         </div>
       )}
 
-      <PrismTooltip delay={300} label={tooltipText} placement="top">
-        <div className="w-full">
+      <Tooltip>
+        <TooltipTrigger delay={300} render={<div className="w-full" />}>
           <ActionItem
             action={item.action}
             className="w-full"
@@ -474,8 +475,9 @@ function TimelineActionBar({
             displayFlags={{ showLate: true, showSprint: true }}
             variant={VARIANT.timeline}
           />
-        </div>
-      </PrismTooltip>
+        </TooltipTrigger>
+        <TooltipContent side="top">{tooltipText}</TooltipContent>
+      </Tooltip>
 
       <button
         aria-label={`Ajustar início de ${item.action.title}`}
@@ -838,266 +840,295 @@ export function TimelineGrid({
     if (fit) setCamera(fit);
   }
 
-  return (
-    <div
-      className={cn(
-        "isolate z-0 w-full",
-        fillHeight && "flex h-full min-h-0 flex-col",
-      )}
-    >
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <PrismSlider
-            aria-label="Zoom da linha do tempo"
-            className="flex w-32 flex-row items-center lg:w-48 xl:w-80"
-            maxValue={200}
-            minValue={Math.floor((minScale / TIMELINE_PX_PER_MINUTE) * 100)}
-            onChange={changeZoom}
-            value={Math.round((camera.scale / TIMELINE_PX_PER_MINUTE) * 100)}
-          >
-            <PrismSliderOutput>
-              {({ state }) => `${state.values[0]}%`}
-            </PrismSliderOutput>
-            <PrismSliderTrack />
-          </PrismSlider>
-          <PrismButtonGroup
-            aria-label="Ajustar enquadramento da linha do tempo"
-            attached={false}
-            size="sm"
-          >
-            <PrismTooltip label="Focar ações em aberto">
-              <PrismButton
-                aria-label="Focar ações em aberto"
-                isDisabled={visibleActions.length === 0 || viewportWidth === 0}
-                onPress={() => fitActions(false)}
-                size="icon-sm"
-                variant="secondary"
-              >
-                <FocusIcon />
-              </PrismButton>
-            </PrismTooltip>
-            <PrismTooltip label="Focar todas as ações">
-              <PrismButton
-                aria-label="Focar todas as ações"
-                isDisabled={visibleActions.length === 0 || viewportWidth === 0}
-                onPress={() => fitActions(true)}
-                size="icon-sm"
-                variant="secondary"
-              >
-                <ScanIcon />
-              </PrismButton>
-            </PrismTooltip>
-            <PrismTooltip label="Voltar à posição inicial">
-              <PrismButton
-                aria-label="Voltar à posição inicial"
-                isDisabled={
-                  viewportWidth === 0 ||
-                  (!showNowLine && initialMinute === undefined)
-                }
-                onPress={() => {
-                  setNowMinutes(getCurrentMinutesOfDay());
-                  setCamera({ scale: TIMELINE_PX_PER_MINUTE });
-                }}
-                size="icon-sm"
-                variant="secondary"
-              >
-                <RotateCcwIcon />
-              </PrismButton>
-            </PrismTooltip>
-          </PrismButtonGroup>
-        </div>
-        {person?.admin && (
-          <UPeopleCombobox
-            mode="responsibles"
-            onSelect={setSelectedUserIds}
-            selectedResponsibles={effectiveSelectedUserIds}
-            size="sm"
-            variant="ghost"
-          />
-        )}
-      </div>
+  const zoomPercent = Math.round((camera.scale / TIMELINE_PX_PER_MINUTE) * 100);
+  const minZoomPercent = Math.floor((minScale / TIMELINE_PX_PER_MINUTE) * 100);
 
-      {/* Scroll region intentionally without tabIndex (not a focus stop) */}
+  return (
+    <TooltipProvider>
       <div
         className={cn(
-          "w-full overflow-x-auto",
-          fillHeight && "min-h-0 flex-1 overflow-y-auto",
+          "isolate z-0 w-full",
+          fillHeight && "flex h-full min-h-0 flex-col",
         )}
-        onScroll={(event) => {
-          const width = getViewportWidth();
-          if (width !== settledWidthRef.current) return;
-          viewportCenterRef.current =
-            (event.currentTarget.scrollLeft + width / 2) / camera.scale;
-        }}
-        ref={scrollContainerRef}
       >
-        <div className="relative min-w-max">
-          {/* Header row: sticky person column + hours axis */}
-          <div className="flex border-b border-border">
-            <div
-              aria-label="Responsável"
-              className="sticky left-0 z-30 flex h-10 w-14 shrink-0 items-center justify-center bg-background"
-              ref={personColumnRef}
-            />
-
-            <div
-              className="relative flex h-10 shrink-0"
-              style={{ width: `${trackWidth}px` }}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-32 flex-row items-center gap-2 lg:w-48 xl:w-80">
+              <span className="shrink-0 text-sm font-medium text-foreground tabular-nums">
+                {zoomPercent}%
+              </span>
+              <Slider
+                aria-label="Zoom da linha do tempo"
+                className="flex-1"
+                max={200}
+                min={minZoomPercent}
+                onValueChange={(nextValue) => {
+                  const next = Array.isArray(nextValue)
+                    ? nextValue[0]
+                    : nextValue;
+                  if (typeof next === "number") changeZoom(next);
+                }}
+                value={[zoomPercent]}
+              />
+            </div>
+            <ButtonGroup
+              aria-label="Ajustar enquadramento da linha do tempo"
+              className="gap-px"
             >
-              {HOURS.map((hour) => {
-                const hourLeftPx = hour * hourWidth;
-                const showHourLabel =
-                  hour % hourStep === 0 &&
-                  (!showNowLine ||
-                    !isTimelineLabelOverlappingNow(
-                      hourLeftPx,
-                      HOUR_LABEL_WIDTH_PX,
-                      nowLeftPx,
-                    ));
-
-                return (
-                  <div
-                    className="relative flex h-full shrink-0 items-center border-l border-border pl-2 text-xs font-semibold text-foreground tabular-nums"
-                    key={hour}
-                    style={{ width: `${hourWidth}px` }}
-                  >
-                    {showHourLabel && `${String(hour).padStart(2, "0")}h`}
-                    {minuteMarks.map((minuteOffset) => {
-                      const offsetPx = minuteOffset * pxPerMinute;
-                      const showMinuteLabel =
-                        !showNowLine ||
-                        !isTimelineLabelOverlappingNow(
-                          hourLeftPx + offsetPx,
-                          MINUTE_LABEL_WIDTH_PX,
-                          nowLeftPx,
-                        );
-
-                      return (
-                        <div
-                          className="pointer-events-none absolute inset-y-0 flex items-center border-l pl-1.5 text-xs font-normal text-secondary-foreground tabular-nums"
-                          key={minuteOffset}
-                          style={{ left: `${offsetPx}px` }}
-                        >
-                          {showMinuteLabel &&
-                            `${String(minuteOffset).padStart(2, "0")}`}
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-
-              {showNowLine && (
-                <div
-                  className="pointer-events-none absolute top-1.5 z-20 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground tabular-nums shadow-xs"
-                  style={{ left: `${nowLeftPx}px` }}
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Focar ações em aberto"
+                      disabled={
+                        visibleActions.length === 0 || viewportWidth === 0
+                      }
+                      onClick={() => fitActions(false)}
+                      size="icon-sm"
+                      variant="secondary"
+                    />
+                  }
                 >
-                  Agora · {formatTimelineMinutes(nowMinutes)}
-                </div>
-              )}
-            </div>
+                  <FocusIcon />
+                </TooltipTrigger>
+                <TooltipContent>Focar ações em aberto</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Focar todas as ações"
+                      disabled={
+                        visibleActions.length === 0 || viewportWidth === 0
+                      }
+                      onClick={() => fitActions(true)}
+                      size="icon-sm"
+                      variant="secondary"
+                    />
+                  }
+                >
+                  <ScanIcon />
+                </TooltipTrigger>
+                <TooltipContent>Focar todas as ações</TooltipContent>
+              </Tooltip>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      aria-label="Voltar à posição inicial"
+                      disabled={
+                        viewportWidth === 0 ||
+                        (!showNowLine && initialMinute === undefined)
+                      }
+                      onClick={() => {
+                        setNowMinutes(getCurrentMinutesOfDay());
+                        setCamera({ scale: TIMELINE_PX_PER_MINUTE });
+                      }}
+                      size="icon-sm"
+                      variant="secondary"
+                    />
+                  }
+                >
+                  <RotateCcwIcon />
+                </TooltipTrigger>
+                <TooltipContent>Voltar à posição inicial</TooltipContent>
+              </Tooltip>
+            </ButtonGroup>
           </div>
-
-          {/* Person rows */}
-          {peopleRows.length === 0 ? (
-            <div className="py-8 text-center text-sm text-secondary-foreground">
-              Selecione pelo menos um responsável para exibir a linha do tempo.
-            </div>
-          ) : (
-            <div className="relative divide-y divide-border">
-              {peopleRows.map(({ person: rowPerson, lanes }, personIndex) => {
-                const fullName =
-                  `${rowPerson.name} ${rowPerson.surname}`.trim();
-                return (
-                  <div className="flex" key={rowPerson.user_id}>
-                    {/* Sticky person header (avatar only) */}
-                    <div
-                      aria-label={fullName}
-                      className="sticky left-0 z-40 flex w-14 shrink-0 items-start justify-center bg-background py-3"
-                      title={fullName}
-                    >
-                      <UAvatar
-                        alt={fullName}
-                        fallback={rowPerson.initials}
-                        image={rowPerson.image}
-                        size="md"
-                      />
-                    </div>
-
-                    {/* Time track */}
-                    <div
-                      className="relative shrink-0"
-                      style={{ width: `${trackWidth}px` }}
-                    >
-                      {/* Hour & 5-minute vertical grid lines */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 flex"
-                      >
-                        {HOURS.map((hour) => (
-                          <div
-                            className="relative h-full shrink-0 border-l border-border"
-                            key={hour}
-                            style={{ width: `${hourWidth}px` }}
-                          >
-                            {showFiveMinuteGrid &&
-                              FIVE_MINUTE_OFFSETS.map((minuteOffset) => (
-                                <div
-                                  className="absolute inset-y-0 border-l"
-                                  key={minuteOffset}
-                                  style={{
-                                    left: `${minuteOffset * pxPerMinute}px`,
-                                  }}
-                                />
-                              ))}
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Vertical "Agora" line */}
-                      {showNowLine && (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-primary"
-                          style={{ left: `${nowLeftPx}px` }}
-                        />
-                      )}
-
-                      {/* Lanes */}
-                      <div className="relative flex flex-col divide-y">
-                        {lanes.map((laneItems, laneIndex) => (
-                          <div
-                            className={cn(
-                              "relative grid min-h-9 w-full grid-cols-1 py-1",
-                              personIndex === peopleRows.length - 1 &&
-                                laneIndex === lanes.length - 1 &&
-                                "pb-6",
-                            )}
-                            // biome-ignore lint/suspicious/noArrayIndexKey: The lane is a numbered slot; its actions move between slots.
-                            key={laneIndex}
-                          >
-                            {laneItems.map((item) => (
-                              <TimelineActionBar
-                                item={item}
-                                key={item.action.id}
-                                onCommitInterval={onCommitInterval}
-                                onOpenAction={gallery?.onOpenAction}
-                                personColumnRef={personColumnRef}
-                                pxPerMinute={pxPerMinute}
-                                scrollContainerRef={scrollContainerRef}
-                              />
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+          {person?.admin && (
+            <UPeopleCombobox
+              mode="responsibles"
+              onSelect={setSelectedUserIds}
+              selectedResponsibles={effectiveSelectedUserIds}
+              size="sm"
+              variant="ghost"
+            />
           )}
         </div>
+
+        {/* Scroll region intentionally without tabIndex (not a focus stop) */}
+        <div
+          className={cn(
+            "w-full overflow-x-auto",
+            fillHeight && "min-h-0 flex-1 overflow-y-auto",
+          )}
+          onScroll={(event) => {
+            const width = getViewportWidth();
+            if (width !== settledWidthRef.current) return;
+            viewportCenterRef.current =
+              (event.currentTarget.scrollLeft + width / 2) / camera.scale;
+          }}
+          ref={scrollContainerRef}
+        >
+          <div className="relative min-w-max">
+            {/* Header row: sticky person column + hours axis */}
+            <div className="flex border-b border-border">
+              <div
+                aria-label="Responsável"
+                className="sticky left-0 z-30 flex h-10 w-14 shrink-0 items-center justify-center bg-background"
+                ref={personColumnRef}
+              />
+
+              <div
+                className="relative flex h-10 shrink-0"
+                style={{ width: `${trackWidth}px` }}
+              >
+                {HOURS.map((hour) => {
+                  const hourLeftPx = hour * hourWidth;
+                  const showHourLabel =
+                    hour % hourStep === 0 &&
+                    (!showNowLine ||
+                      !isTimelineLabelOverlappingNow(
+                        hourLeftPx,
+                        HOUR_LABEL_WIDTH_PX,
+                        nowLeftPx,
+                      ));
+
+                  return (
+                    <div
+                      className="relative flex h-full shrink-0 items-center border-l border-border pl-2 text-xs font-semibold text-foreground tabular-nums"
+                      key={hour}
+                      style={{ width: `${hourWidth}px` }}
+                    >
+                      {showHourLabel && `${String(hour).padStart(2, "0")}h`}
+                      {minuteMarks.map((minuteOffset) => {
+                        const offsetPx = minuteOffset * pxPerMinute;
+                        const showMinuteLabel =
+                          !showNowLine ||
+                          !isTimelineLabelOverlappingNow(
+                            hourLeftPx + offsetPx,
+                            MINUTE_LABEL_WIDTH_PX,
+                            nowLeftPx,
+                          );
+
+                        return (
+                          <div
+                            className="pointer-events-none absolute inset-y-0 flex items-center border-l pl-1.5 text-xs font-normal text-secondary-foreground tabular-nums"
+                            key={minuteOffset}
+                            style={{ left: `${offsetPx}px` }}
+                          >
+                            {showMinuteLabel &&
+                              `${String(minuteOffset).padStart(2, "0")}`}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                })}
+
+                {showNowLine && (
+                  <div
+                    className="pointer-events-none absolute top-1.5 z-20 -translate-x-1/2 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold text-primary-foreground tabular-nums shadow-xs"
+                    style={{ left: `${nowLeftPx}px` }}
+                  >
+                    Agora · {formatTimelineMinutes(nowMinutes)}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Person rows */}
+            {peopleRows.length === 0 ? (
+              <div className="py-8 text-center text-sm text-secondary-foreground">
+                Selecione pelo menos um responsável para exibir a linha do
+                tempo.
+              </div>
+            ) : (
+              <div className="relative divide-y divide-border">
+                {peopleRows.map(({ person: rowPerson, lanes }, personIndex) => {
+                  const fullName =
+                    `${rowPerson.name} ${rowPerson.surname}`.trim();
+                  return (
+                    <div className="flex" key={rowPerson.user_id}>
+                      {/* Sticky person header (avatar only) */}
+                      <div
+                        aria-label={fullName}
+                        className="sticky left-0 z-40 flex w-14 shrink-0 items-start justify-center bg-background py-3"
+                        title={fullName}
+                      >
+                        <UAvatar
+                          alt={fullName}
+                          fallback={rowPerson.initials}
+                          image={rowPerson.image}
+                          size="md"
+                        />
+                      </div>
+
+                      {/* Time track */}
+                      <div
+                        className="relative shrink-0"
+                        style={{ width: `${trackWidth}px` }}
+                      >
+                        {/* Hour & 5-minute vertical grid lines */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 flex"
+                        >
+                          {HOURS.map((hour) => (
+                            <div
+                              className="relative h-full shrink-0 border-l border-border"
+                              key={hour}
+                              style={{ width: `${hourWidth}px` }}
+                            >
+                              {showFiveMinuteGrid &&
+                                FIVE_MINUTE_OFFSETS.map((minuteOffset) => (
+                                  <div
+                                    className="absolute inset-y-0 border-l"
+                                    key={minuteOffset}
+                                    style={{
+                                      left: `${minuteOffset * pxPerMinute}px`,
+                                    }}
+                                  />
+                                ))}
+                            </div>
+                          ))}
+                        </div>
+
+                        {/* Vertical "Agora" line */}
+                        {showNowLine && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-primary"
+                            style={{ left: `${nowLeftPx}px` }}
+                          />
+                        )}
+
+                        {/* Lanes */}
+                        <div className="relative flex flex-col divide-y">
+                          {lanes.map((laneItems, laneIndex) => (
+                            <div
+                              className={cn(
+                                "relative grid min-h-9 w-full grid-cols-1 py-1",
+                                personIndex === peopleRows.length - 1 &&
+                                  laneIndex === lanes.length - 1 &&
+                                  "pb-6",
+                              )}
+                              // biome-ignore lint/suspicious/noArrayIndexKey: The lane is a numbered slot; its actions move between slots.
+                              key={laneIndex}
+                            >
+                              {laneItems.map((item) => (
+                                <TimelineActionBar
+                                  item={item}
+                                  key={item.action.id}
+                                  onCommitInterval={onCommitInterval}
+                                  onOpenAction={gallery?.onOpenAction}
+                                  personColumnRef={personColumnRef}
+                                  pxPerMinute={pxPerMinute}
+                                  scrollContainerRef={scrollContainerRef}
+                                />
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </TooltipProvider>
   );
 }

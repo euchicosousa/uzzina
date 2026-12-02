@@ -18,7 +18,7 @@ import type { Action } from "~/types";
 import { ActionItem } from "../features/ActionItem";
 import { DROP_TARGET_HIGHLIGHT, Draggable, Droppable } from "../features/DnD";
 import { DragStateContext } from "../features/DragStateContext";
-import { PrismBadge } from "../prism";
+import { Badge } from "~/components/ui/badge";
 
 // Columns run from the least to the most urgent.
 const PRIORITY_COLUMNS: PRIORITY_TYPE[] = [
@@ -187,7 +187,7 @@ function PriorityColumn({
         >
           <div className="flex shrink-0 items-center gap-2 px-1 py-4 font-medium tracking-tight">
             <h4>{priority.title}</h4>
-            <PrismBadge>{actions.length}</PrismBadge>
+            <Badge variant="secondary">{actions.length}</Badge>
           </div>
           <div
             role="region"

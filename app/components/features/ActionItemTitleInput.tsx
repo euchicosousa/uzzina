@@ -76,8 +76,7 @@ export function ActionItemTitleInput({
           value={localTitle}
         />
       ) : isSelectionMode ? (
-        // Plain text in selection mode: PrismButton's usePress would swallow
-        // the click, so the card (which toggles selection) never received it.
+        // Plain text in selection mode so clicking the card toggles selection.
         <span
           className={cn(
             "block w-full text-left leading-[inherit]",
@@ -90,9 +89,8 @@ export function ActionItemTitleInput({
           {localTitle}
         </span>
       ) : (
-        // A native button, not PrismButton: react-aria's usePress stops the
-        // mousedown/touch events, which would keep dnd-kit's mouse and touch
-        // sensors from starting a drag on the title. A plain click still edits.
+        // Native button so dnd-kit's mouse and touch sensors can start a drag
+        // on the title, while a plain click still opens inline editing.
         <button
           type="button"
           className={cn(

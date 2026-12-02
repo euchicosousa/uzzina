@@ -8,11 +8,9 @@ import type { UViewOptions } from "~/components/uzzina/UViewOptions";
 import { ActionContainer } from "./ActionContainer";
 import { getInstagramFeedActions } from "~/utils/validation";
 import { PlusIcon } from "lucide-react";
-import {
-  PrismBadge,
-  PrismButton,
-  PrismSkeletonGroup,
-} from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Skeleton } from "~/components/ui/skeleton";
 import { useLoading } from "~/hooks/useLoading";
 export type PartnerCelebrationDisplay = {
   linkedIds?: readonly string[];
@@ -89,17 +87,17 @@ export function CalendarDayCell({
           </div>
           {onCreateAction && (
             <div className="isolate opacity-0 transition duration-300 group-hover/column:opacity-100 focus-within:opacity-100">
-              <PrismButton
+              <Button
                 aria-label={`Criar ação em ${format(day, "dd/MM/yyyy")}`}
                 className="rounded-full"
-                onPress={() => {
+                onClick={() => {
                   onCreateAction(day);
                 }}
                 size="icon-xs"
                 variant="default"
               >
                 <PlusIcon className="size-3.5" />
-              </PrismButton>
+              </Button>
             </div>
           )}
         </div>
@@ -111,12 +109,19 @@ export function CalendarDayCell({
           )}
         >
           {isLoading && actions.length === 0 && (
-            <PrismSkeletonGroup
-              className="gap-1"
-              count={skeletonCount}
-              delay={400}
-              orientation="vertical"
-            />
+            <div className="flex flex-col gap-1">
+              {Array.from({ length: skeletonCount }, (_, i) => (
+                <Skeleton
+                  // biome-ignore lint/suspicious/noArrayIndexKey: Static skeleton placeholders.
+                  key={i}
+                  className="h-6 w-full"
+                  style={{
+                    animationDelay: `${400 * i}ms`,
+                    animationFillMode: "both",
+                  }}
+                />
+              ))}
+            </div>
           )}
 
           {viewOptions.variant === VARIANT.content ? (
@@ -205,11 +210,13 @@ function CelebrationList({
         const linked = display?.linkedIds?.includes(id);
         return (
           <li key={id} className="max-w-full leading-none">
-            <PrismBadge
-              variant={linked ? "info" : "ghost"}
+            <Badge
+              variant={linked ? "secondary" : "ghost"}
               className={cn(
                 "max-w-full whitespace-normal",
-                !linked && "opacity-50",
+                linked
+                  ? "border-info-background bg-info-background text-info-foreground"
+                  : "opacity-50",
               )}
             >
               <span
@@ -233,7 +240,7 @@ function CelebrationList({
                     : "Vínculo indisponível."}
                 </span>
               )}
-            </PrismBadge>
+            </Badge>
           </li>
         );
       })}

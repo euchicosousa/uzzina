@@ -1,17 +1,17 @@
 import { useState } from "react";
-import type { Key } from "react-aria-components";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismDialog,
-  PrismDialogDescription,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import type { Person } from "~/lib/supabase.queries";
+
 interface BulkSprintDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -19,6 +19,7 @@ interface BulkSprintDialogProps {
   selectedCount: number;
   onApply: (sprints: string[] | null) => void;
 }
+
 export function BulkSprintDialog({
   open,
   onOpenChange,
@@ -26,83 +27,86 @@ export function BulkSprintDialog({
   selectedCount,
   onApply,
 }: BulkSprintDialogProps) {
-  const [selectedKeys, setSelectedKeys] = useState<Set<Key>>(new Set());
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
   const handleApply = () => {
-    const sprints = Array.from(selectedKeys) as string[];
-    onApply(sprints.length > 0 ? sprints : null);
+    onApply(selectedIds.length > 0 ? selectedIds : null);
+    setSelectedIds([]);
     onOpenChange(false);
   };
+
   const handleClearSprints = () => {
     onApply(null);
+    setSelectedIds([]);
     onOpenChange(false);
   };
+
   const handleOpenChange = (isOpen: boolean) => {
-    if (isOpen) {
-      setSelectedKeys(new Set());
+    if (!isOpen) {
+      setSelectedIds([]);
     }
     onOpenChange(isOpen);
   };
-  if (!open) return null;
+
   return (
-    <PrismDialog isDismissable isOpen={open} onOpenChange={handleOpenChange}>
-      <PrismDialogHeader className="border-b">
-        <PrismDialogTitle>Alterar Sprints</PrismDialogTitle>
-        <PrismDialogDescription>
-          Atribua a sprint de usuários às {selectedCount} ação(ões)
-          selecionada(s) ou limpe todas as sprints.
-        </PrismDialogDescription>
-      </PrismDialogHeader>
+    <Dialog onOpenChange={handleOpenChange} open={open}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Alterar Sprints</DialogTitle>
+          <DialogDescription>
+            Atribua a sprint de usuários às {selectedCount} ação(ões)
+            selecionada(s) ou limpe todas as sprints.
+          </DialogDescription>
+        </DialogHeader>
 
-      <div className="max-h-80 overflow-y-auto p-6">
-        <PrismToggleGroup
-          aria-label="Seleção de Sprints"
-          className="grid w-full grid-cols-3 gap-3 sm:grid-cols-4"
-          onSelectionChange={(keys) => setSelectedKeys(keys as Set<Key>)}
-          selectedKeys={selectedKeys}
-          selectionMode="multiple"
-        >
-          {people.map((person: Person) => (
-            <PrismToggleGroupItem
-              key={person.user_id}
-              className="flex h-auto min-w-0 flex-col items-center justify-center gap-2 rounded-xl p-3 squircle"
-              id={person.user_id}
-            >
-              <UAvatar
-                fallback={person.initials}
-                image={person.image ?? undefined}
-                size="md"
-              />
-              <span className="truncate leading-tight">{person.name}</span>
-            </PrismToggleGroupItem>
-          ))}
-        </PrismToggleGroup>
-      </div>
-
-      <PrismDialogFooter className="border-t">
-        <PrismButton
-          onClick={handleClearSprints}
-          size="sm"
-          variant="error"
-        >
-          Remover das Sprints
-        </PrismButton>
-        <div className="flex gap-2">
-          <PrismButton
-            onClick={() => onOpenChange(false)}
-            size="sm"
-            variant="ghost"
+        <div className="max-h-80 overflow-y-auto py-1">
+          <ToggleGroup
+            aria-label="Seleção de Sprints"
+            className="grid w-full grid-cols-3 gap-3 sm:grid-cols-4"
+            multiple
+            onValueChange={setSelectedIds}
+            value={selectedIds}
+            variant="outline"
           >
-            Cancelar
-          </PrismButton>
-          <PrismButton
-            isDisabled={selectedKeys.size === 0}
-            onClick={handleApply}
-            size="sm"
-          >
-            Aplicar ({selectedKeys.size})
-          </PrismButton>
+            {people.map((person: Person) => (
+              <ToggleGroupItem
+                key={person.user_id}
+                className="flex h-auto min-w-0 flex-col items-center justify-center gap-2 rounded-xl p-3 squircle"
+                value={person.user_id}
+              >
+                <UAvatar
+                  fallback={person.initials}
+                  image={person.image ?? undefined}
+                  size="md"
+                />
+                <span className="truncate leading-tight">{person.name}</span>
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
-      </PrismDialogFooter>
-    </PrismDialog>
+
+        <DialogFooter className="sm:justify-between">
+          <Button onClick={handleClearSprints} size="sm" variant="destructive">
+            Remover das Sprints
+          </Button>
+          <div className="flex gap-2">
+            <Button
+              onClick={() => handleOpenChange(false)}
+              size="sm"
+              variant="ghost"
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={selectedIds.length === 0}
+              onClick={handleApply}
+              size="sm"
+            >
+              Aplicar ({selectedIds.length})
+            </Button>
+          </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
