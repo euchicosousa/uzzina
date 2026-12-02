@@ -3,14 +3,15 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FormSection } from "~/components/layout/FormSection";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismDialog,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismInput,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
 import { UColorPickerDropdown } from "~/components/uzzina/UColorPickerDropdown";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { useAppContext } from "~/contexts/AppContext";
@@ -152,15 +153,15 @@ export function PartnerTopicsEditor({
       )}
 
       <div className="flex items-center gap-3">
-        <PrismButton
-          isDisabled={isCreating || atLimit}
+        <Button
+          disabled={isCreating || atLimit}
           onClick={createTopic}
           size="sm"
           type="button"
           variant="secondary"
         >
           Novo tópico <PlusIcon />
-        </PrismButton>
+        </Button>
         {atLimit && (
           <span className="text-xs text-secondary-foreground">
             Limite de {MAX_TOPICS_PER_PARTNER} tópicos atingido.
@@ -168,52 +169,55 @@ export function PartnerTopicsEditor({
         )}
       </div>
 
-      <PrismDialog
-        isDismissable
-        isOpen={pendingDelete !== null}
+      <Dialog
         onOpenChange={(open) => {
           if (!open && !isDeleting) setPendingDelete(null);
         }}
-        size="sm"
+        open={pendingDelete !== null}
       >
-        <PrismDialogHeader>
-          <PrismDialogTitle>Excluir tópico</PrismDialogTitle>
-        </PrismDialogHeader>
-        <div className="px-5 py-4 text-sm text-secondary-foreground">
-          {pendingDelete && (
-            <>
-              {pendingDelete.actionCount === 0
-                ? "Nenhuma ação usa o tópico "
-                : pendingDelete.actionCount === 1
-                  ? "1 ação usa o tópico "
-                  : `${pendingDelete.actionCount} ações usam o tópico `}
-              <strong className="text-foreground">
-                {pendingDelete.topic.title}
-              </strong>
-              .
-              {pendingDelete.actionCount > 0 &&
-                " Elas ficarão sem tópico e voltarão a mostrar a própria cor."}
-            </>
-          )}
-        </div>
-        <PrismDialogFooter>
-          <PrismButton
-            onClick={() => setPendingDelete(null)}
-            size="sm"
-            variant="ghost"
-          >
-            Cancelar
-          </PrismButton>
-          <PrismButton
-            isDisabled={isDeleting}
-            onClick={confirmDelete}
-            size="sm"
-            variant="error"
-          >
-            Excluir tópico
-          </PrismButton>
-        </PrismDialogFooter>
-      </PrismDialog>
+        <DialogContent className="sm:max-w-sm" showCloseButton={!isDeleting}>
+          <DialogHeader>
+            <DialogTitle>Excluir tópico</DialogTitle>
+          </DialogHeader>
+          <div className="py-2 text-sm text-secondary-foreground">
+            {pendingDelete && (
+              <>
+                {pendingDelete.actionCount === 0
+                  ? "Nenhuma ação usa o tópico "
+                  : pendingDelete.actionCount === 1
+                    ? "1 ação usa o tópico "
+                    : `${pendingDelete.actionCount} ações usam o tópico `}
+                <strong className="text-foreground">
+                  {pendingDelete.topic.title}
+                </strong>
+                .
+                {pendingDelete.actionCount > 0 &&
+                  " Elas ficarão sem tópico e voltarão a mostrar a própria cor."}
+              </>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={isDeleting}
+              onClick={() => setPendingDelete(null)}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={isDeleting}
+              onClick={confirmDelete}
+              size="sm"
+              type="button"
+              variant="destructive"
+            >
+              Excluir tópico
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </FormSection>
   );
 }
@@ -288,7 +292,7 @@ function TopicRow({
         variant="secondary"
       />
       <div className="relative min-w-0 flex-1">
-        <PrismInput
+        <Input
           aria-label="Nome do tópico"
           className="w-full pr-9"
           maxLength={MAX_TOPIC_TITLE_LENGTH}
@@ -310,7 +314,7 @@ function TopicRow({
           </span>
         )}
       </div>
-      <PrismButton
+      <Button
         aria-label={`Excluir tópico ${topic.title}`}
         onClick={onDelete}
         size="icon"
@@ -318,7 +322,7 @@ function TopicRow({
         variant="ghost"
       >
         <Trash2Icon />
-      </PrismButton>
+      </Button>
     </li>
   );
 }

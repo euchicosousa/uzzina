@@ -19,21 +19,17 @@ import { CloudinaryDeleteConfirmDialog } from "~/components/features/CloudinaryD
 import { FileNameLabel } from "~/components/features/media/FileNameLabel";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import {
-  PrismAlert,
-  PrismAlertAction,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismBadge,
-  PrismButton,
-  PrismCheckbox,
-  PrismInput,
-  PrismSeparator,
-  PrismTab,
-  PrismTabList,
-  PrismTabPanel,
-  PrismTabs,
-  buttonVariants,
-} from "~/components/prism";
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
+import { Separator } from "~/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { useAppContext } from "~/contexts/AppContext";
 import {
@@ -105,17 +101,29 @@ function formatDateTimePtBr(value: string): string {
 
 function originBadge(origin: CloudinaryAssetOrigin): {
   label: string;
-  variant: "info" | "default" | "warning";
+  className?: string;
 } {
   if (origin === "uzzina_folder") {
-    return { label: "Pasta uzzina", variant: "info" };
+    return {
+      label: "Pasta uzzina",
+      className:
+        "border-info-background bg-info-background text-info-foreground",
+    };
   }
   if (origin === "partner_legacy_folder") {
-    return { label: "Pasta de parceiro", variant: "default" };
+    return { label: "Pasta de parceiro" };
   }
   if (origin === "former_client_folder")
-    return { label: "Ex-cliente", variant: "warning" };
-  return { label: "Origem desconhecida", variant: "warning" };
+    return {
+      label: "Ex-cliente",
+      className:
+        "border-warning-background bg-warning-background text-warning-foreground",
+    };
+  return {
+    label: "Origem desconhecida",
+    className:
+      "border-warning-background bg-warning-background text-warning-foreground",
+  };
 }
 
 function resourceTypeLabel(resourceType: CloudinaryResourceType): string {
@@ -283,27 +291,27 @@ function SelectionActionBar({
   return (
     <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 squircle">
       <div className="flex flex-wrap items-center gap-2">
-        <PrismButton
-          isDisabled={
+        <Button
+          disabled={
             selectableCount === 0 ||
             selectedCount >= MAX_CLOUDINARY_PERMANENT_BATCH
           }
-          onPress={onSelectVisibleBatch}
+          onClick={onSelectVisibleBatch}
           size="sm"
           type="button"
           variant="outline"
         >
           Selecionar até {MAX_CLOUDINARY_PERMANENT_BATCH} visíveis
-        </PrismButton>
-        <PrismButton
-          isDisabled={selectedCount === 0}
-          onPress={onClearSelection}
+        </Button>
+        <Button
+          disabled={selectedCount === 0}
+          onClick={onClearSelection}
           size="sm"
           type="button"
           variant="ghost"
         >
           Limpar seleção
-        </PrismButton>
+        </Button>
         <span className="text-xs text-secondary-foreground">
           <strong className="text-foreground">{selectedCount}</strong>{" "}
           selecionado(s) · {formatBytes(selectedBytes)} estimados
@@ -316,26 +324,26 @@ function SelectionActionBar({
 
       <div className="flex flex-wrap gap-2">
         {onRequestBackupOnly && (
-          <PrismButton
-            isDisabled={selectedCount === 0 || isDeleting}
-            onPress={onRequestBackupOnly}
+          <Button
+            disabled={selectedCount === 0 || isDeleting}
+            onClick={onRequestBackupOnly}
             size="sm"
             type="button"
             variant="outline"
           >
             Apagar só backups
-          </PrismButton>
+          </Button>
         )}
-        <PrismButton
-          isDisabled={selectedCount === 0 || isDeleting}
-          onPress={onRequestDelete}
+        <Button
+          disabled={selectedCount === 0 || isDeleting}
+          onClick={onRequestDelete}
           size="sm"
           type="button"
-          variant="error"
+          variant="destructive"
         >
           {actionLabel}
           <Trash2Icon />
-        </PrismButton>
+        </Button>
       </div>
     </div>
   );
@@ -391,14 +399,14 @@ function AssetList({
                   key={asset.assetKey}
                 >
                   {selection && (
-                    <PrismCheckbox
+                    <Checkbox
                       aria-label={`Selecionar ${asset.publicId}`}
-                      isDisabled={
+                      checked={isSelected}
+                      disabled={
                         !canSelect || (!isSelected && selection.maxReached)
                       }
-                      isSelected={isSelected}
-                      onChange={(checked) =>
-                        selection.onToggle(asset.assetKey, checked)
+                      onCheckedChange={(checked) =>
+                        selection.onToggle(asset.assetKey, checked === true)
                       }
                     />
                   )}
@@ -412,27 +420,32 @@ function AssetList({
                         extension={asset.format}
                         name={asset.publicId}
                       />
-                      <PrismBadge variant={badge.variant}>
+                      <Badge className={badge.className} variant="secondary">
                         {badge.label}
-                      </PrismBadge>
-                      {asset.backupOnly && <PrismBadge>Só backup</PrismBadge>}
+                      </Badge>
+                      {asset.backupOnly && (
+                        <Badge variant="secondary">Só backup</Badge>
+                      )}
                       {purposes.has("action") && (
-                        <PrismBadge>Arquivo de ação</PrismBadge>
+                        <Badge variant="secondary">Arquivo de ação</Badge>
                       )}
                       {purposes.has("profile") && (
-                        <PrismBadge>Imagem de perfil</PrismBadge>
+                        <Badge variant="secondary">Imagem de perfil</Badge>
                       )}
                       {purposes.has("logo") && (
-                        <PrismBadge>Logotipo</PrismBadge>
+                        <Badge variant="secondary">Logotipo</Badge>
                       )}
-                      <PrismBadge variant="default">
+                      <Badge variant="secondary">
                         {resourceTypeLabel(asset.resourceType)}
-                      </PrismBadge>
+                      </Badge>
                       {asset.status === "in_use" &&
                         !asset.canUnlinkFromActions && (
-                          <PrismBadge variant="warning">
+                          <Badge
+                            className="border-warning-background bg-warning-background text-warning-foreground"
+                            variant="secondary"
+                          >
                             Protegido (uso fora de arquivos de ação)
-                          </PrismBadge>
+                          </Badge>
                         )}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary-foreground">
@@ -461,19 +474,24 @@ function AssetList({
                               ? ` (${ref.partners.join(", ")})`
                               : "";
                           return (
-                            <PrismBadge
+                            <Badge
+                              className={
+                                isActionFile
+                                  ? "border-info-background bg-info-background text-info-foreground"
+                                  : "border-warning-background bg-warning-background text-warning-foreground"
+                              }
                               key={`${ref.source}:${ref.entityId}`}
-                              variant={isActionFile ? "info" : "warning"}
+                              variant="secondary"
                             >
                               {referenceSourceLabel(ref.source)}: {ref.label}
                               {partnerSuffix}
-                            </PrismBadge>
+                            </Badge>
                           );
                         })}
                         {references.length > 4 && (
-                          <PrismBadge variant="default">
+                          <Badge variant="secondary">
                             +{references.length - 4} vínculo(s)
-                          </PrismBadge>
+                          </Badge>
                         )}
                       </div>
                     )}
@@ -500,9 +518,9 @@ function AssetList({
 
           {items.length > visibleItems.length && (
             <div className="flex justify-center">
-              <PrismButton onPress={onShowMore} size="sm" variant="outline">
+              <Button onClick={onShowMore} size="sm" variant="outline">
                 Mostrar mais ({items.length - visibleItems.length} restantes)
-              </PrismButton>
+              </Button>
             </div>
           )}
         </>
@@ -931,9 +949,9 @@ function AdminCloudinaryPage() {
           </p>
         </div>
 
-        <PrismButton
-          isDisabled={isFetching || deleteMutation.isPending}
-          onPress={() => {
+        <Button
+          disabled={isFetching || deleteMutation.isPending}
+          onClick={() => {
             setVisibleLimit(PAGE_LIMIT);
             void refetch();
           }}
@@ -945,7 +963,7 @@ function AdminCloudinaryPage() {
               ? "Atualizar análise"
               : "Carregar análise"}
           <RefreshCwIcon className={isFetching ? "animate-spin" : undefined} />
-        </PrismButton>
+        </Button>
       </div>
 
       {isLoading ? (
@@ -964,41 +982,46 @@ function AdminCloudinaryPage() {
         </p>
       ) : !data ? (
         <div className="flex flex-col gap-4">
-          <PrismAlert variant={missingCredentials ? "warning" : "error"}>
+          <Alert
+            className={
+              missingCredentials
+                ? "border-warning/40 bg-warning-background text-warning-foreground"
+                : undefined
+            }
+            variant={missingCredentials ? "default" : "destructive"}
+          >
             <AlertTriangleIcon />
-            <PrismAlertTitle>
+            <AlertTitle>
               {missingCredentials
                 ? "Credenciais do Cloudinary necessárias no servidor"
                 : "Não foi possível auditar o Cloudinary"}
-            </PrismAlertTitle>
-            <PrismAlertDescription>
+            </AlertTitle>
+            <AlertDescription>
               {missingCredentials
                 ? "Adicione CLOUDINARY_API_KEY e CLOUDINARY_API_SECRET nas variáveis de ambiente privadas do servidor (.env.production.local e Vercel) para listar o catálogo com segurança."
                 : apiError?.message ||
                   error?.message ||
                   "Erro inesperado ao consultar o catálogo."}
-            </PrismAlertDescription>
-          </PrismAlert>
+            </AlertDescription>
+          </Alert>
           <div>
-            <PrismButton onPress={() => void refetch()} variant="outline">
+            <Button onClick={() => void refetch()} variant="outline">
               Tentar novamente
-            </PrismButton>
+            </Button>
           </div>
         </div>
       ) : (
         <>
           {isRefetchError && (
-            <PrismAlert variant="warning">
+            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
               <AlertTriangleIcon />
-              <PrismAlertTitle>
-                Não foi possível atualizar a análise
-              </PrismAlertTitle>
-              <PrismAlertDescription>
+              <AlertTitle>Não foi possível atualizar a análise</AlertTitle>
+              <AlertDescription>
                 A tela mostra a última leitura com as exclusões confirmadas já
                 descontadas. Use Atualizar análise para conferir o catálogo
                 novamente.
-              </PrismAlertDescription>
-            </PrismAlert>
+              </AlertDescription>
+            </Alert>
           )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryCard
@@ -1067,52 +1090,58 @@ function AdminCloudinaryPage() {
           </div>
 
           {awaitingFullReview && (
-            <PrismAlert variant={pendingBackupKeys?.size ? "warning" : "info"}>
-              <PrismAlertTitle>
+            <Alert
+              className={
+                pendingBackupKeys?.size
+                  ? "border-warning/40 bg-warning-background text-warning-foreground"
+                  : "border-info/40 bg-info-background text-info-foreground"
+              }
+            >
+              <AlertTitle>
                 {pendingBackupKeys?.size
                   ? `${pendingBackupKeys.size} backup(s) pendentes de conferência`
                   : "Lista atualizada com as exclusões confirmadas"}
-              </PrismAlertTitle>
-              <PrismAlertDescription>
+              </AlertTitle>
+              <AlertDescription>
                 {pendingBackupKeys?.size
                   ? "O Cloudinary ainda não confirmou todos os itens. Confira o resultado da limpeza antes de iniciar outro lote."
                   : "Os totais já refletem as exclusões confirmadas nesta sessão."}
-              </PrismAlertDescription>
-            </PrismAlert>
+              </AlertDescription>
+            </Alert>
           )}
           {catalogDisagrees && (
-            <PrismAlert variant="warning">
+            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
               <AlertTriangleIcon />
-              <PrismAlertTitle>
+              <AlertTitle>
                 O catálogo ainda mostra arquivos da última limpeza
-              </PrismAlertTitle>
-              <PrismAlertDescription>
+              </AlertTitle>
+              <AlertDescription>
                 Os totais refletem a última leitura do catálogo do Cloudinary.
-              </PrismAlertDescription>
-            </PrismAlert>
+              </AlertDescription>
+            </Alert>
           )}
           {lastDeleteResult && (
-            <PrismAlert
-              variant={
+            <Alert
+              className={
                 lastDeleteResult.failed.length > 0 ||
                 Boolean(lastDeleteResult.backupVerificationPending?.length) ||
                 catalogDisagrees ||
                 lastDeleteResult.deletedCount === 0
-                  ? "warning"
-                  : "success"
+                  ? "border-warning/40 bg-warning-background text-warning-foreground"
+                  : "border-success/40 bg-success-background text-success"
               }
             >
               <CheckCircle2Icon />
-              <PrismAlertAction>
-                <PrismButton
-                  onPress={() => setLastDeleteResult(null)}
+              <AlertAction>
+                <Button
+                  onClick={() => setLastDeleteResult(null)}
                   size="xs"
                   variant="ghost"
                 >
                   Fechar
-                </PrismButton>
-              </PrismAlertAction>
-              <PrismAlertTitle>
+                </Button>
+              </AlertAction>
+              <AlertTitle>
                 {lastDeleteResult.originalsAndDerivativesRemoved === 0
                   ? `Resultado dos backups (${lastDeleteResult.backupsCleared ?? 0} arquivo(s) com limpeza confirmada)`
                   : `Resultado da limpeza (${lastDeleteResult.deletedCount} excluído(s) · ${formatBytes(lastDeleteResult.freedBytes)} em originais`}
@@ -1120,8 +1149,8 @@ function AdminCloudinaryPage() {
                   ? ` · ${lastDeleteResult.unlinkedActionsCount} ação(ões) atualizada(s)`
                   : ""}
                 {lastDeleteResult.originalsAndDerivativesRemoved !== 0 && ")"}
-              </PrismAlertTitle>
-              <PrismAlertDescription>
+              </AlertTitle>
+              <AlertDescription>
                 {lastDeleteResult.originalsAndDerivativesRemoved !==
                   undefined && (
                   <p>
@@ -1189,25 +1218,25 @@ function AdminCloudinaryPage() {
                           : "Todos os arquivos selecionados foram removidos do Cloudinary."}
                     </span>
                   )}
-              </PrismAlertDescription>
-            </PrismAlert>
+              </AlertDescription>
+            </Alert>
           )}
 
           {data.coverage.truncated && (
-            <PrismAlert variant="warning">
+            <Alert className="border-warning/40 bg-warning-background text-warning-foreground">
               <AlertTriangleIcon />
-              <PrismAlertTitle>Varredura parcial do catálogo</PrismAlertTitle>
-              <PrismAlertDescription>
+              <AlertTitle>Varredura parcial do catálogo</AlertTitle>
+              <AlertDescription>
                 A conta atingiu o limite de páginas desta consulta. Alguns
                 arquivos podem não aparecer nesta listagem.
-              </PrismAlertDescription>
-            </PrismAlert>
+              </AlertDescription>
+            </Alert>
           )}
 
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="min-w-60 flex-1 sm:max-w-sm">
-                <PrismInput
+                <Input
                   aria-label="Filtrar arquivos por pasta, nome ou ação vinculada"
                   onChange={(event) => {
                     setSearch(event.target.value);
@@ -1227,9 +1256,9 @@ function AdminCloudinaryPage() {
                     { id: "raw", label: "Outros" },
                   ] as const
                 ).map((option) => (
-                  <PrismButton
+                  <Button
                     key={option.id}
-                    onPress={() => {
+                    onClick={() => {
                       setTypeFilter(option.id);
                       setVisibleLimit(PAGE_LIMIT);
                     }}
@@ -1238,7 +1267,7 @@ function AdminCloudinaryPage() {
                     variant={typeFilter === option.id ? "default" : "outline"}
                   >
                     {option.label}
-                  </PrismButton>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -1255,9 +1284,9 @@ function AdminCloudinaryPage() {
                   { id: "date_asc", label: "Mais antigos" },
                 ] as const
               ).map((option) => (
-                <PrismButton
+                <Button
                   key={option.id}
-                  onPress={() => {
+                  onClick={() => {
                     setSortOrder(option.id);
                     setVisibleLimit(PAGE_LIMIT);
                   }}
@@ -1266,47 +1295,47 @@ function AdminCloudinaryPage() {
                   variant={sortOrder === option.id ? "default" : "outline"}
                 >
                   {option.label}
-                </PrismButton>
+                </Button>
               ))}
             </div>
           </div>
 
-          <PrismSeparator />
+          <Separator />
 
-          <PrismTabs
-            onSelectionChange={(key) => {
-              setActiveTab(String(key) as AuditTabKey);
+          <Tabs
+            onValueChange={(value) => {
+              setActiveTab(String(value) as AuditTabKey);
               setSelectedKeys(new Set());
               setVisibleLimit(PAGE_LIMIT);
             }}
-            selectedKey={activeTab}
+            value={activeTab}
           >
-            <PrismTabList
+            <TabsList
               aria-label="Categorias da auditoria do Cloudinary"
-              className="overflow-x-auto overscroll-x-contain text-sm [&>[role=tab]]:shrink-0 [&>[role=tab]]:px-3"
+              className="max-w-full overflow-x-auto overscroll-x-contain text-sm [&>[role=tab]]:shrink-0 [&>[role=tab]]:px-3"
             >
-              <PrismTab id="orphans">
+              <TabsTrigger value="orphans">
                 Candidatos sem vínculo ({filteredOrphans.length})
-              </PrismTab>
-              <PrismTab id="in_use">
+              </TabsTrigger>
+              <TabsTrigger value="in_use">
                 Em uso na UZZINA ({filteredInUse.length})
-              </PrismTab>
-              <PrismTab id="recent">
+              </TabsTrigger>
+              <TabsTrigger value="recent">
                 Recentes &lt; {data.coverage.recentGraceHours}h (
                 {filteredRecent.length})
-              </PrismTab>
-              <PrismTab id="former">
+              </TabsTrigger>
+              <TabsTrigger value="former">
                 Ex-clientes ({filteredFormer.length})
-              </PrismTab>
-              <PrismTab id="backups">
+              </TabsTrigger>
+              <TabsTrigger value="backups">
                 Backups ({filteredBackups.length})
-              </PrismTab>
-              <PrismTab id="unknown">
+              </TabsTrigger>
+              <TabsTrigger value="unknown">
                 Origem desconhecida ({filteredUnknown.length})
-              </PrismTab>
-            </PrismTabList>
+              </TabsTrigger>
+            </TabsList>
 
-            <PrismTabPanel id="orphans">
+            <TabsContent value="orphans">
               <SelectionActionBar
                 actionLabel="Excluir selecionados"
                 isDeleting={deleteMutation.isPending}
@@ -1340,28 +1369,28 @@ function AdminCloudinaryPage() {
                 }}
                 visibleLimit={visibleLimit}
               />
-            </PrismTabPanel>
+            </TabsContent>
 
-            <PrismTabPanel id="in_use">
+            <TabsContent value="in_use">
               <div
                 role="group"
                 aria-label="Filtrar pelo uso do arquivo"
                 className="flex flex-wrap gap-2 py-3"
               >
                 {purposeOptions.map(([key, label]) => (
-                  <PrismButton
+                  <Button
                     aria-pressed={purpose === key}
                     key={key}
                     size="sm"
                     variant={purpose === key ? "default" : "outline"}
-                    onPress={() => {
+                    onClick={() => {
                       setPurpose(key);
                       setSelectedKeys(new Set());
                       setVisibleLimit(PAGE_LIMIT);
                     }}
                   >
                     {label}
-                  </PrismButton>
+                  </Button>
                 ))}
               </div>
               <SelectionActionBar
@@ -1396,9 +1425,9 @@ function AdminCloudinaryPage() {
                 }}
                 visibleLimit={visibleLimit}
               />
-            </PrismTabPanel>
+            </TabsContent>
 
-            <PrismTabPanel id="recent">
+            <TabsContent value="recent">
               <AssetList
                 emptyMessage="Nenhum arquivo recente sem vínculo no momento."
                 items={filteredRecent}
@@ -1406,7 +1435,7 @@ function AdminCloudinaryPage() {
                 onShowMore={() => setVisibleLimit((prev) => prev + PAGE_LIMIT)}
                 visibleLimit={visibleLimit}
               />
-            </PrismTabPanel>
+            </TabsContent>
 
             {(
               [
@@ -1422,7 +1451,7 @@ function AdminCloudinaryPage() {
                 ],
               ] as const
             ).map(([tab, items, notice]) => (
-              <PrismTabPanel id={tab} key={tab}>
+              <TabsContent key={tab} value={tab}>
                 <SelectionActionBar
                   actionLabel="Excluir definitivamente"
                   isDeleting={deleteMutation.isPending}
@@ -1461,10 +1490,10 @@ function AdminCloudinaryPage() {
                   }}
                   visibleLimit={visibleLimit}
                 />
-              </PrismTabPanel>
+              </TabsContent>
             ))}
 
-            <PrismTabPanel id="unknown">
+            <TabsContent value="unknown">
               <AssetList
                 emptyMessage="Nenhum arquivo em pasta desconhecida encontrado."
                 items={filteredUnknown}
@@ -1472,8 +1501,8 @@ function AdminCloudinaryPage() {
                 onShowMore={() => setVisibleLimit((prev) => prev + PAGE_LIMIT)}
                 visibleLimit={visibleLimit}
               />
-            </PrismTabPanel>
-          </PrismTabs>
+            </TabsContent>
+          </Tabs>
         </>
       )}
 

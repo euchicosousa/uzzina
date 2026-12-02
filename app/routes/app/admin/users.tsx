@@ -1,5 +1,6 @@
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
-import { PrismButton } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
 import { useAppContext } from "~/contexts/AppContext";
 import { PlusIcon } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
@@ -68,9 +69,9 @@ function AdminUsersPage() {
           <p className="text-sm text-error-foreground">
             Não foi possível carregar os usuários.
           </p>
-          <PrismButton onPress={() => void refetch()} size="sm">
+          <Button onClick={() => void refetch()} size="sm">
             Tentar novamente
-          </PrismButton>
+          </Button>
         </div>
       ) : (
         isSuccess &&
@@ -106,12 +107,10 @@ function AdminUsersPage() {
   );
 }
 import { UAdminItemCard } from "~/components/uzzina/UAdminItemCard";
-import { PrismBadge } from "~/components/prism";
-import { buttonVariants } from "~/components/prism/button";
 function UserItem({ person }: { person: Person }) {
   return (
     <UAdminItemCard
-      badge={person.admin && <PrismBadge>Admin</PrismBadge>}
+      badge={person.admin && <Badge>Admin</Badge>}
       fallback={person.initials}
       image={person.image}
       subtitle={person.email}

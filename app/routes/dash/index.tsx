@@ -17,13 +17,8 @@ import { useState } from "react";
 import { useNavigate, createFileRoute } from "@tanstack/react-router";
 import { ClientCalendar } from "~/components/client/ClientCalendar";
 import { InstagramFeedSection } from "~/components/features/InstagramFeedSection";
-import {
-  PrismTabs,
-  PrismTabList,
-  PrismTab,
-  PrismTabPanel,
-  PrismButton,
-} from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { useQuery } from "@tanstack/react-query";
 import { useDashContext } from "~/contexts/DashContext";
 import { fetchDashActions, type DashActionDto } from "~/services/dash-client";
@@ -119,7 +114,7 @@ function DashHome() {
       >
         <h2>Falha ao carregar calendário</h2>
         <p>Não foi possível consultar as ações. Tente novamente.</p>
-        <PrismButton onClick={() => refetch()}>Tentar novamente</PrismButton>
+        <Button onClick={() => refetch()}>Tentar novamente</Button>
       </div>
     );
   }
@@ -163,43 +158,40 @@ function DashHome() {
   return (
     <div className="flex min-h-0 w-full flex-1 overflow-hidden">
       {/* Mobile: abas */}
-      <PrismTabs
-        selectedKey={mobileTab}
-        onSelectionChange={(key) => {
-          if (key === "calendar" || key === "feed") setMobileTab(key);
+      <Tabs
+        value={mobileTab}
+        onValueChange={(value) => {
+          if (value === "calendar" || value === "feed") setMobileTab(value);
         }}
         className="min-h-0 w-full flex-1 lg:hidden"
       >
-        <PrismTabList aria-label="Visualização do portal">
-          <PrismTab id="calendar">Calendário</PrismTab>
-          <PrismTab id="feed">Feed</PrismTab>
-        </PrismTabList>
+        <TabsList aria-label="Visualização do portal" variant="line">
+          <TabsTrigger value="calendar">Calendário</TabsTrigger>
+          <TabsTrigger value="feed">Feed</TabsTrigger>
+        </TabsList>
 
         <div className="min-h-0 flex-1 overflow-hidden">
-          {mobileTab === "calendar" ? (
-            <PrismTabPanel id="calendar" className="h-full">
-              <ClientCalendar
-                actions={calendarActions}
-                calendarView={calendarView}
-                currentDay={currentDay}
-                onActionClick={handleActionClick}
-                onNext={handleNext}
-                onPrev={handlePrev}
-                setCalendarView={setCalendarView}
-                view={calendarView}
-              />
-            </PrismTabPanel>
-          ) : (
-            <PrismTabPanel id="feed" className="h-full w-full overflow-y-auto">
-              <InstagramFeedSection
-                actions={feedActions}
-                currentPartner={currentPartner}
-                onActionClick={handleActionClick}
-              />
-            </PrismTabPanel>
-          )}
+          <TabsContent value="calendar" className="h-full">
+            <ClientCalendar
+              actions={calendarActions}
+              calendarView={calendarView}
+              currentDay={currentDay}
+              onActionClick={handleActionClick}
+              onNext={handleNext}
+              onPrev={handlePrev}
+              setCalendarView={setCalendarView}
+              view={calendarView}
+            />
+          </TabsContent>
+          <TabsContent value="feed" className="h-full w-full overflow-y-auto">
+            <InstagramFeedSection
+              actions={feedActions}
+              currentPartner={currentPartner}
+              onActionClick={handleActionClick}
+            />
+          </TabsContent>
         </div>
-      </PrismTabs>
+      </Tabs>
 
       {/* Desktop (lg+): calendário + feed lado a lado */}
       <div className="hidden min-h-0 flex-1 overflow-hidden lg:flex">
@@ -215,7 +207,7 @@ function DashHome() {
             setCalendarView={setCalendarView}
             view={calendarView}
             endContent={
-              <PrismButton
+              <Button
                 aria-label={
                   isSidebarVisible
                     ? "Ocultar feed do Instagram"
@@ -232,7 +224,7 @@ function DashHome() {
                 ) : (
                   <PanelRightOpenIcon />
                 )}
-              </PrismButton>
+              </Button>
             }
           />
         </div>

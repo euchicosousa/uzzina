@@ -9,14 +9,14 @@ import {
   createFileRoute,
 } from "@tanstack/react-router";
 import { LogOutIcon, AlertCircleIcon } from "lucide-react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismSelect,
-  PrismSelectContent,
-  PrismSelectItem,
-  PrismSelectTrigger,
-  PrismSelectValue,
-} from "~/components/prism";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { MultiSelectionProvider } from "~/hooks/useMultiSelection";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -161,15 +161,15 @@ function DashLayout() {
         </p>
         {logoutError && <p role="alert">{logoutError}</p>}
         <div className="flex items-center gap-3">
-          <PrismButton
+          <Button
             size="sm"
             onClick={() => setBootstrapAttempt((attempt) => attempt + 1)}
           >
             Tentar novamente
-          </PrismButton>
-          <PrismButton size="sm" variant="ghost" onClick={handleLogout}>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={handleLogout}>
             Sair e entrar novamente
-          </PrismButton>
+          </Button>
         </div>
       </div>
     );
@@ -214,30 +214,35 @@ function DashLayout() {
                   </span>
                 </div>
               ) : (
-                <PrismSelect
-                  aria-label="Selecione o parceiro"
-                  className="w-full min-w-0"
-                  onSelectionChange={(key) => {
-                    if (key) handlePartnerChange(String(key));
+                <Select
+                  items={partners.map((partner) => ({
+                    value: partner.slug,
+                    label: partner.title,
+                  }))}
+                  onValueChange={(value) => {
+                    if (value) handlePartnerChange(value);
                   }}
-                  selectedKey={currentPartnerSlug}
+                  value={currentPartnerSlug ?? ""}
                 >
-                  <PrismSelectTrigger className="w-full min-w-0 text-sm font-semibold shadow-none">
-                    <PrismSelectValue className="block! min-w-0 truncate" />
-                  </PrismSelectTrigger>
-                  <PrismSelectContent>
+                  <SelectTrigger
+                    aria-label="Selecione o parceiro"
+                    className="w-full min-w-0 text-sm font-semibold shadow-none"
+                  >
+                    <SelectValue className="block! min-w-0 truncate" />
+                  </SelectTrigger>
+                  <SelectContent>
                     {partners.map((partner) => (
-                      <PrismSelectItem key={partner.slug} id={partner.slug}>
+                      <SelectItem key={partner.slug} value={partner.slug}>
                         {partner.title}
-                      </PrismSelectItem>
+                      </SelectItem>
                     ))}
-                  </PrismSelectContent>
-                </PrismSelect>
+                  </SelectContent>
+                </Select>
               )}
             </div>
           )}
 
-          <PrismButton
+          <Button
             aria-label="Sair"
             className="shrink-0 gap-2 px-2 sm:px-3"
             onClick={handleLogout}
@@ -246,7 +251,7 @@ function DashLayout() {
           >
             <span className="sr-only sm:not-sr-only">Sair</span>
             <LogOutIcon aria-hidden="true" className="size-4" />
-          </PrismButton>
+          </Button>
         </header>
         {logoutError && (
           <p role="alert" className="px-4 text-error sm:px-6">

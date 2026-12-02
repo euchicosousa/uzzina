@@ -17,12 +17,12 @@ import type { ReactNode } from "react";
 import { z } from "zod";
 import { LeadCard } from "~/components/features/leads/LeadCard";
 import { LeadDetail } from "~/components/features/leads/LeadDetail";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupInput,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "~/components/ui/input-group";
 import { useIsDesktop } from "~/hooks/useIsDesktop";
 import { cn } from "~/lib/utils";
 import { QUERY_KEYS } from "~/lib/query-keys";
@@ -248,11 +248,11 @@ function AppLeads() {
               </span>
             </div>
 
-            <PrismInputGroup size="sm">
-              <PrismInputGroupAddon align="inline-start">
+            <InputGroup className="h-8">
+              <InputGroupAddon align="inline-start">
                 <SearchIcon className="ml-1 size-4" />
-              </PrismInputGroupAddon>
-              <PrismInputGroupInput
+              </InputGroupAddon>
+              <InputGroupInput
                 aria-label="Buscar leads"
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                   setSearchTerm(e.target.value)
@@ -260,7 +260,7 @@ function AppLeads() {
                 placeholder="Buscar por nome ou telefone..."
                 value={searchTerm}
               />
-            </PrismInputGroup>
+            </InputGroup>
           </div>
 
           <div
@@ -283,9 +283,9 @@ function AppLeads() {
                 role="alert"
               >
                 <p>Não foi possível carregar os leads.</p>
-                <PrismButton onPress={() => refetch()} size="sm">
+                <Button onClick={() => refetch()} size="sm">
                   Tentar novamente
-                </PrismButton>
+                </Button>
               </div>
             ) : filteredLeads.length === 0 ? (
               <div className="p-8 text-center text-sm text-secondary-foreground">
@@ -313,15 +313,15 @@ function AppLeads() {
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background">
           {showsBackButton && (
             <div className="flex shrink-0 items-center border-b px-2 py-2">
-              <PrismButton
-                onPress={handleBackToList}
+              <Button
+                onClick={handleBackToList}
                 ref={backButtonRef}
                 size="sm"
                 variant="ghost"
               >
                 <ChevronLeftIcon />
                 Voltar para leads
-              </PrismButton>
+              </Button>
             </div>
           )}
           {renderDetail()}

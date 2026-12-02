@@ -8,19 +8,16 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate, createFileRoute } from "@tanstack/react-router";
-import { TextField } from "react-aria-components";
 import { UZZINALogo } from "~/components/logo";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
 import {
-  PrismAlert,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismButton,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupButton,
-  PrismInputGroupInput,
-  PrismLabel,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
 import { authenticateClient } from "~/models/clients";
 import { PortalHttpError } from "~/services/portal-http";
 export const Route = createFileRoute("/dash/login")({
@@ -73,62 +70,69 @@ function DashLogin() {
           <UZZINALogo className="h-12" />
         </div>
         {error && (
-          <PrismAlert variant="error">
+          <Alert variant="destructive">
             <AlertTriangleIcon />
-            <PrismAlertTitle>Erro ao fazer login</PrismAlertTitle>
-            <PrismAlertDescription>{error}</PrismAlertDescription>
-          </PrismAlert>
+            <AlertTitle>Erro ao fazer login</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         <form aria-label="Acesso à UZZINA" onSubmit={handleSubmit}>
-          <TextField
-            className="mb-6"
-            isRequired
-            name="email"
-            onChange={setEmail}
-            value={email}
-          >
-            <PrismLabel className="mb-1.5 block cursor-pointer">
+          <div className="mb-6">
+            <Label
+              className="mb-1.5 block cursor-pointer"
+              htmlFor="dash-login-email"
+            >
               E-mail
-            </PrismLabel>
-            <PrismInputGroup>
-              <PrismInputGroupAddon align="inline-start" className="pr-1 pl-4">
+            </Label>
+            <InputGroup>
+              <InputGroupAddon align="inline-start" className="pr-1 pl-4">
                 <AtSignIcon className="size-5 opacity-40" />
-              </PrismInputGroupAddon>
-              <PrismInputGroupInput
-                className="h-full px-3"
+              </InputGroupAddon>
+              <InputGroupInput
                 autoComplete="email"
                 autoFocus
-                placeholder="name@example.com"
-                type="email"
-              />
-            </PrismInputGroup>
-          </TextField>
-
-          <TextField
-            className="mb-6"
-            isRequired
-            name="password"
-            onChange={setPassword}
-            value={password}
-          >
-            <div className="mb-1.5 flex w-full items-center justify-between">
-              <PrismLabel className="block cursor-pointer">Senha</PrismLabel>
-            </div>
-            <PrismInputGroup>
-              <PrismInputGroupAddon align="inline-start" className="pr-1 pl-4">
-                <LockIcon className="size-5 opacity-40" />
-              </PrismInputGroupAddon>
-              <PrismInputGroupInput
                 className="h-full px-3"
-                autoComplete="current-password"
-                placeholder="••••••••"
-                type={showPassword ? "text" : "password"}
+                id="dash-login-email"
+                name="email"
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="name@example.com"
+                required
+                type="email"
+                value={email}
               />
-              <PrismInputGroupAddon align="inline-end" className="pr-2 pl-1">
-                <PrismInputGroupButton
+            </InputGroup>
+          </div>
+
+          <div className="mb-6">
+            <div className="mb-1.5 flex w-full items-center justify-between">
+              <Label
+                className="block cursor-pointer"
+                htmlFor="dash-login-password"
+              >
+                Senha
+              </Label>
+            </div>
+            <InputGroup>
+              <InputGroupAddon align="inline-start" className="pr-1 pl-4">
+                <LockIcon className="size-5 opacity-40" />
+              </InputGroupAddon>
+              <InputGroupInput
+                autoComplete="current-password"
+                className="h-full px-3"
+                id="dash-login-password"
+                name="password"
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+                type={showPassword ? "text" : "password"}
+                value={password}
+              />
+              <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+                <InputGroupButton
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}
+                  size="icon-xs"
                   type="button"
                 >
                   {showPassword ? (
@@ -136,20 +140,16 @@ function DashLogin() {
                   ) : (
                     <EyeOffIcon className="size-4" />
                   )}
-                </PrismInputGroupButton>
-              </PrismInputGroupAddon>
-            </PrismInputGroup>
-          </TextField>
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
+          </div>
 
           <div className="mt-6 flex justify-end">
-            <PrismButton
-              isDisabled={isSubmitting}
-              type="submit"
-              variant="default"
-            >
+            <Button disabled={isSubmitting} type="submit" variant="default">
               {isSubmitting ? "Entrando..." : "Fazer Login"}
               <LogInIcon />
-            </PrismButton>
+            </Button>
           </div>
         </form>
       </div>

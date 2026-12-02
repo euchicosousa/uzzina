@@ -10,31 +10,24 @@ import {
   PrinterIcon,
   Trash2Icon,
 } from "lucide-react";
-import { parseTime } from "@internationalized/date";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminGuard } from "~/components/features/AdminGuard";
 import {
   DEFAULT_INSTAGRAM_FEED_TIME,
   DEFAULT_INSTAGRAM_STORIES_TIME,
-  formatPostTime,
   normalizePostTime,
 } from "~/lib/partner-post-times";
 import { PartnerInstagramConnection } from "~/components/features/PartnerInstagramConnection";
 import { PartnerTopicsEditor } from "~/components/features/PartnerTopicsEditor";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { FormSection } from "~/components/layout/FormSection";
-import {
-  PrismButton,
-  PrismInput,
-  PrismLabel,
-  PrismSkeleton,
-  PrismTextarea,
-  PrismTimeField,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-  buttonVariants,
-} from "~/components/prism";
+import { Button, buttonVariants } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import { Skeleton } from "~/components/ui/skeleton";
+import { Textarea } from "~/components/ui/textarea";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAvatarSelector } from "~/components/uzzina/UAvatarSelector";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
 import { ULoader } from "~/components/uzzina/ULoader";
@@ -349,10 +342,6 @@ function AdminPartnerEditPage() {
       });
     }
   };
-  const pendingTimes = useRef<{
-    instagram_feed_time?: string;
-    instagram_stories_time?: string;
-  }>({});
   const handleBlurField = <K extends keyof typeof stateRef.current>(
     fieldName: K,
     value: (typeof stateRef.current)[K],
@@ -410,9 +399,9 @@ function AdminPartnerEditPage() {
     return (
       <div className="mx-auto flex max-w-3xl flex-col items-start gap-4 p-8">
         <p role="alert">Não foi possível carregar o parceiro.</p>
-        <PrismButton onPress={() => refetchPartner()} variant="outline">
+        <Button onClick={() => refetchPartner()} variant="outline">
           Tentar novamente
-        </PrismButton>
+        </Button>
       </div>
     );
   }
@@ -479,8 +468,8 @@ function AdminPartnerEditPage() {
                 Clique para fazer upload e recortar
               </div>
               {imageUrl && (
-                <PrismButton
-                  onPress={() => {
+                <Button
+                  onClick={() => {
                     setImageUrl(null);
                     triggerAutoSave({
                       image: null,
@@ -488,20 +477,21 @@ function AdminPartnerEditPage() {
                   }}
                   className="absolute bottom-0 left-16"
                   size="icon-sm"
-                  variant="error"
+                  type="button"
+                  variant="destructive"
                 >
                   <Trash2Icon />
-                </PrismButton>
+                </Button>
               )}
             </div>
           </div>
 
           <div className="grid gap-4">
             <div className="flex items-center justify-between gap-2">
-              <PrismLabel htmlFor="title">Nome</PrismLabel>
+              <Label htmlFor="title">Nome</Label>
               {savingFields.has("title") && <ULoader />}
             </div>
-            <PrismInput
+            <Input
               defaultValue={partner?.title}
               id="title"
               name="title"
@@ -513,10 +503,10 @@ function AdminPartnerEditPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="grid gap-4">
               <div className="flex items-center justify-between gap-2">
-                <PrismLabel htmlFor="short">Sigla (4 letras)</PrismLabel>
+                <Label htmlFor="short">Sigla (4 letras)</Label>
                 {savingFields.has("short") && <ULoader />}
               </div>
-              <PrismInput
+              <Input
                 defaultValue={partner?.short}
                 id="short"
                 name="short"
@@ -527,10 +517,10 @@ function AdminPartnerEditPage() {
 
             <div className="grid gap-4">
               <div className="flex items-center justify-between gap-2">
-                <PrismLabel htmlFor="slug">Slug</PrismLabel>
+                <Label htmlFor="slug">Slug</Label>
                 {savingFields.has("slug") && <ULoader />}
               </div>
-              <PrismInput
+              <Input
                 defaultValue={partner?.slug}
                 disabled={!isNew}
                 id="slug"
@@ -564,13 +554,13 @@ function AdminPartnerEditPage() {
         >
           <div className="grid gap-4">
             <div className="flex items-center justify-between gap-2">
-              <PrismLabel
+              <Label
                 htmlFor="context"
                 id="context-label"
                 onClick={() => document.getElementById("context")?.focus()}
               >
                 Contexto
-              </PrismLabel>
+              </Label>
               {savingFields.has("context") && <ULoader />}
             </div>
             <input name="context" type="hidden" value={contextValue} />
@@ -578,7 +568,7 @@ function AdminPartnerEditPage() {
               data-focus-editor=""
               className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input text-base transition-[color,box-shadow] duration-200 outline-none squircle md:text-sm"
             >
-              <Suspense fallback={<PrismSkeleton className="h-full w-full" />}>
+              <Suspense fallback={<Skeleton className="h-full w-full" />}>
                 <Tiptap
                   aria-labelledby="context-label"
                   id="context"
@@ -598,13 +588,13 @@ function AdminPartnerEditPage() {
 
           <div className="grid gap-4">
             <div className="flex items-center justify-between gap-2">
-              <PrismLabel
+              <Label
                 htmlFor="voice"
                 id="voice-label"
                 onClick={() => document.getElementById("voice")?.focus()}
               >
                 Tom de Voz
-              </PrismLabel>
+              </Label>
               {savingFields.has("voice") && <ULoader />}
             </div>
             <input name="voice" type="hidden" value={voiceValue} />
@@ -612,7 +602,7 @@ function AdminPartnerEditPage() {
               data-focus-editor=""
               className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input text-base transition-[color,box-shadow] duration-200 outline-none squircle md:text-sm"
             >
-              <Suspense fallback={<PrismSkeleton className="h-full w-full" />}>
+              <Suspense fallback={<Skeleton className="h-full w-full" />}>
                 <Tiptap
                   aria-labelledby="voice-label"
                   id="voice"
@@ -632,9 +622,7 @@ function AdminPartnerEditPage() {
 
           <div className="grid gap-4">
             <div className="flex flex-col gap-1">
-              <PrismLabel htmlFor="planning-instructions">
-                Direcionamento
-              </PrismLabel>
+              <Label htmlFor="planning-instructions">Direcionamento</Label>
               <p
                 className="text-xs text-secondary-foreground"
                 id="planning-instructions-description"
@@ -642,7 +630,7 @@ function AdminPartnerEditPage() {
                 Orientações padrão da marca para o planejamento de conteúdo.
               </p>
             </div>
-            <PrismTextarea
+            <Textarea
               aria-describedby="planning-instructions-description"
               className="min-h-20"
               id="planning-instructions"
@@ -679,29 +667,25 @@ function AdminPartnerEditPage() {
                   ).map(([field, label]) => (
                     <div className="grid gap-2" key={field}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-sm font-medium">{label}</span>
+                        <Label htmlFor={field}>{label}</Label>
                         {savingFields.has(field) && <ULoader />}
                       </div>
-                      <PrismTimeField
+                      <Input
                         aria-label={label}
-                        defaultValue={parseTime(
-                          stateRef.current[field] ??
-                            (field === "instagram_feed_time"
-                              ? DEFAULT_INSTAGRAM_FEED_TIME
-                              : DEFAULT_INSTAGRAM_STORIES_TIME),
-                        )}
-                        hourCycle={24}
-                        onBlur={() => {
-                          const time = pendingTimes.current[field];
+                        className="w-fit"
+                        defaultValue={
+                          normalizePostTime(partner?.[field]) ??
+                          (field === "instagram_feed_time"
+                            ? DEFAULT_INSTAGRAM_FEED_TIME
+                            : DEFAULT_INSTAGRAM_STORIES_TIME)
+                        }
+                        id={field}
+                        name={field}
+                        onBlur={(e) => {
+                          const time = normalizePostTime(e.target.value);
                           if (time) handleBlurField(field, time);
                         }}
-                        onChange={(value) => {
-                          if (value)
-                            pendingTimes.current[field] = formatPostTime(
-                              value.hour,
-                              value.minute,
-                            );
-                        }}
+                        type="time"
                       />
                     </div>
                   ))}
@@ -712,12 +696,12 @@ function AdminPartnerEditPage() {
 
           <div className="grid gap-4">
             <div className="flex items-center justify-between gap-2">
-              <PrismLabel htmlFor="instagram_caption_tail">
+              <Label htmlFor="instagram_caption_tail">
                 Assinatura do Instagram
-              </PrismLabel>
+              </Label>
               {savingFields.has("instagram_caption_tail") && <ULoader />}
             </div>
-            <PrismTextarea
+            <Textarea
               className="min-h-20"
               defaultValue={partner?.instagram_caption_tail || ""}
               id="instagram_caption_tail"
@@ -792,29 +776,34 @@ function AdminPartnerEditPage() {
               </div>
               <div className="flex w-full items-center gap-4">
                 <input name="sow" type="hidden" value={sowValue} />
-                <PrismToggleGroup className={"grid w-full grid-cols-3"}>
+                <ToggleGroup
+                  className="grid w-full grid-cols-3"
+                  onValueChange={(values) => {
+                    const next = values[0] as
+                      "marketing" | "socialmedia" | "demand" | undefined;
+                    if (next && next !== sowValue) {
+                      setSowValue(next);
+                      stateRef.current.sow = next;
+                      triggerAutoSave({
+                        sow: next,
+                      });
+                    }
+                  }}
+                  value={[sowValue]}
+                >
                   {sow_list.map((item) => (
-                    <PrismToggleGroupItem
+                    <ToggleGroupItem
                       key={item.id}
-                      className={"h-auto py-4"}
-                      isSelected={sowValue === item.id}
-                      onChange={(isSelected) => {
-                        if (isSelected) {
-                          setSowValue(item.id);
-                          stateRef.current.sow = item.id;
-                          triggerAutoSave({
-                            sow: item.id,
-                          });
-                        }
-                      }}
+                      className="h-auto py-4"
+                      value={item.id}
                     >
                       <div className="flex flex-col items-center justify-center gap-2">
                         {item.icon}
                         <div className="text-lg">{item.title}</div>
                       </div>
-                    </PrismToggleGroupItem>
+                    </ToggleGroupItem>
                   ))}
-                </PrismToggleGroup>
+                </ToggleGroup>
               </div>
             </div>
           </div>
@@ -825,9 +814,9 @@ function AdminPartnerEditPage() {
         <div className="flex items-center justify-between gap-4">
           {isArchived && <input name="archived" type="hidden" value="on" />}
           <div className="flex items-center gap-3">
-            <PrismButton
-              isDisabled={isSubmitting || savingFields.has("archived")}
-              onPress={async () => {
+            <Button
+              disabled={isSubmitting || savingFields.has("archived")}
+              onClick={async () => {
                 const archived = !isArchived;
                 if (!isNew && !(await triggerAutoSave({ archived }))) return;
                 if (!isCurrentSession()) return;
@@ -845,19 +834,19 @@ function AdminPartnerEditPage() {
               ) : (
                 <ArchiveIcon className="size-4" />
               )}
-            </PrismButton>
+            </Button>
 
             {!isNew &&
               partner &&
               isArchived &&
               (savingFields.has("archived") || isSubmitting ? (
-                <PrismButton isDisabled type="button" variant="error">
+                <Button disabled type="button" variant="destructive">
                   Excluir
                   <Trash2Icon />
-                </PrismButton>
+                </Button>
               ) : (
                 <Link
-                  className={buttonVariants({ variant: "error" })}
+                  className={buttonVariants({ variant: "destructive" })}
                   params={{ slug: partner.slug }}
                   to="/app/admin/partner/$slug/delete"
                 >
@@ -867,9 +856,9 @@ function AdminPartnerEditPage() {
               ))}
           </div>
 
-          <PrismButton
+          <Button
             className="rounded-2xl squircle"
-            isDisabled={isSubmitting}
+            disabled={isSubmitting}
             type="submit"
           >
             {isSubmitting ? (
@@ -879,7 +868,7 @@ function AdminPartnerEditPage() {
                 Salvar Tudo <CloudIcon />
               </>
             )}
-          </PrismButton>
+          </Button>
         </div>
       </form>
       <AppBarSpacer />

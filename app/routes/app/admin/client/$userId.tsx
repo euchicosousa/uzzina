@@ -5,15 +5,15 @@ import { useRef } from "react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, createFileRoute } from "@tanstack/react-router";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
 import {
-  PrismButton,
-  PrismInput,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupButton,
-  PrismInputGroupInput,
-  PrismLabel,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
 import { UAvatarSelector } from "~/components/uzzina/UAvatarSelector";
 import {
@@ -192,20 +192,21 @@ function AdminClientPage() {
                 Clique para fazer upload e recortar
               </p>
               {imageUrl && (
-                <PrismButton
-                  onPress={() => setImageUrl(null)}
+                <Button
+                  onClick={() => setImageUrl(null)}
                   size="xs"
+                  type="button"
                   variant="link"
                 >
                   Remover imagem
-                </PrismButton>
+                </Button>
               )}
             </div>
           </div>
 
           <div className="grid gap-2">
-            <PrismLabel htmlFor="name">Nome</PrismLabel>
-            <PrismInput
+            <Label htmlFor="name">Nome</Label>
+            <Input
               defaultValue={client?.name || ""}
               id="name"
               name="name"
@@ -223,8 +224,8 @@ function AdminClientPage() {
         >
           <div className="grid gap-4 md:grid-cols-2">
             <div className="grid gap-2">
-              <PrismLabel htmlFor="email">E-mail</PrismLabel>
-              <PrismInput
+              <Label htmlFor="email">E-mail</Label>
+              <Input
                 defaultValue={client?.email || ""}
                 id="email"
                 name="email"
@@ -235,9 +236,9 @@ function AdminClientPage() {
             </div>
 
             <div className="grid gap-2">
-              <PrismLabel htmlFor="password">Senha</PrismLabel>
-              <PrismInputGroup>
-                <PrismInputGroupInput
+              <Label htmlFor="password">Senha</Label>
+              <InputGroup>
+                <InputGroupInput
                   id="password"
                   name="password"
                   placeholder={
@@ -248,8 +249,8 @@ function AdminClientPage() {
                   required={isNew}
                   type={showPassword ? "text" : "password"}
                 />
-                <PrismInputGroupAddon align="inline-end" className="pr-2 pl-1">
-                  <PrismInputGroupButton
+                <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+                  <InputGroupButton
                     aria-label={
                       showPassword ? "Ocultar senha" : "Mostrar senha"
                     }
@@ -264,9 +265,9 @@ function AdminClientPage() {
                     ) : (
                       <EyeOffIcon className="size-4" />
                     )}
-                  </PrismInputGroupButton>
-                </PrismInputGroupAddon>
-              </PrismInputGroup>
+                  </InputGroupButton>
+                </InputGroupAddon>
+              </InputGroup>
             </div>
           </div>
         </FormSection>
@@ -301,31 +302,27 @@ function AdminClientPage() {
         <div className="flex items-center justify-between gap-4">
           {!isNew && (
             <div className="flex gap-2">
-              <PrismButton
-                isDisabled={isSubmitting}
+              <Button
+                disabled={isSubmitting}
                 onClick={() => {
                   if (confirm("Tem certeza que deseja ocultar este cliente?")) {
                     archiveMutation.mutate();
                   }
                 }}
                 type="button"
-                variant="error"
+                variant="destructive"
               >
                 Arquivar cliente
-              </PrismButton>
+              </Button>
             </div>
           )}
-          <PrismButton
-            className="ml-auto"
-            isDisabled={isSubmitting}
-            type="submit"
-          >
+          <Button className="ml-auto" disabled={isSubmitting} type="submit">
             {isSubmitting
               ? "Salvando..."
               : isNew
                 ? "Criar cliente"
                 : "Salvar cliente"}
-          </PrismButton>
+          </Button>
         </div>
       </form>
       <AppBarSpacer />

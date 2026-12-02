@@ -1,10 +1,8 @@
-import { I18nProvider } from "react-aria";
 import { CelebrationDialog } from "~/components/features/CelebrationDialog";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { UCelebrationPartnersSelector } from "~/components/uzzina/UCelebrationPartnersSelector";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { useAppContext } from "~/contexts/AppContext";
-import { CalendarDate } from "@internationalized/date";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
@@ -13,13 +11,12 @@ import { PencilIcon, PlusIcon, TrashIcon } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { Celebration } from "~/types";
-import {
-  PrismBadge,
-  PrismButton,
-  PrismCalendar,
-  PrismCheckbox,
-  PrismInput,
-} from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Calendar } from "~/components/ui/calendar";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
 import {
@@ -201,34 +198,24 @@ function AdminCelebrationsPage() {
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-4">
-            <I18nProvider locale="pt-BR">
-              <PrismCalendar
-                aria-label="Data"
-                captionLayout="dropdown"
-                className="w-full bg-transparent **:data-outside-month:invisible [&_[data-today]>div]:after:absolute [&_[data-today]>div]:after:bottom-1 [&_[data-today]>div]:after:size-1 [&_[data-today]>div]:after:rounded-full [&_[data-today]>div]:after:bg-current [&_td>div]:aspect-auto [&_td>div>div]:mx-auto [&_td>div>div]:size-(--cell-size)"
-                isDisabled={isSubmitting}
-                onChange={(day) => {
-                  if (day)
-                    setSelectedDate(new Date(day.year, day.month - 1, day.day));
-                }}
-                value={
-                  selectedDate
-                    ? new CalendarDate(
-                        selectedDate.getFullYear(),
-                        selectedDate.getMonth() + 1,
-                        selectedDate.getDate(),
-                      )
-                    : undefined
-                }
-              />
-            </I18nProvider>
+            <Calendar
+              captionLayout="dropdown"
+              className="w-full bg-transparent"
+              disabled={isSubmitting}
+              locale={ptBR}
+              mode="single"
+              onSelect={(day) => {
+                if (day) setSelectedDate(day);
+              }}
+              selected={selectedDate}
+            />
 
             <form
               id={createFormId}
               className="flex w-full flex-col gap-3"
               onSubmit={handleCreate}
             >
-              <PrismInput
+              <Input
                 aria-label="Nome do feriado/data"
                 disabled={!selectedDate || isSubmitting}
                 name="title"
@@ -241,13 +228,16 @@ function AdminCelebrationsPage() {
                 value={title}
               />
               <div className="flex items-center justify-between px-1">
-                <PrismCheckbox
-                  isSelected={isHoliday}
-                  onChange={setIsHoliday}
-                  isDisabled={!selectedDate || isSubmitting}
-                >
-                  <span className="text-sm font-medium">É feriado</span>
-                </PrismCheckbox>
+                <Label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                  <Checkbox
+                    checked={isHoliday}
+                    disabled={!selectedDate || isSubmitting}
+                    onCheckedChange={(checked) =>
+                      setIsHoliday(checked === true)
+                    }
+                  />
+                  <span>É feriado</span>
+                </Label>
               </div>
               {createError && (
                 <p role="alert" className="text-base text-error">
@@ -256,17 +246,17 @@ function AdminCelebrationsPage() {
               )}
               <div className="flex items-center justify-end gap-2 pt-1">
                 {hasDraftChanges && (
-                  <PrismButton
+                  <Button
                     type="button"
                     variant="ghost"
-                    isDisabled={isSubmitting}
-                    onPress={resetCreateForm}
+                    disabled={isSubmitting}
+                    onClick={resetCreateForm}
                   >
                     Cancelar
-                  </PrismButton>
+                  </Button>
                 )}
-                <PrismButton
-                  isDisabled={!selectedDate || isSubmitting || !title.trim()}
+                <Button
+                  disabled={!selectedDate || isSubmitting || !title.trim()}
                   type="submit"
                 >
                   {isCreating ? (
@@ -280,7 +270,7 @@ function AdminCelebrationsPage() {
                       <PlusIcon />
                     </>
                   )}
-                </PrismButton>
+                </Button>
               </div>
             </form>
           </div>
@@ -312,9 +302,9 @@ function AdminCelebrationsPage() {
           <p className="text-base text-error">
             Não foi possível carregar as datas comemorativas.
           </p>
-          <PrismButton onPress={() => void refetch()} size="sm">
+          <Button onClick={() => void refetch()} size="sm">
             Tentar novamente
-          </PrismButton>
+          </Button>
         </div>
       ) : isSuccess ? (
         <CelebrationsList
@@ -415,28 +405,33 @@ export function CelebrationsList({
                         {celebration.title}
                       </span>
                       {celebration.is_holiday && (
-                        <PrismBadge variant="warning">Feriado</PrismBadge>
+                        <Badge
+                          className="border-warning-background bg-warning-background text-warning-foreground"
+                          variant="secondary"
+                        >
+                          Feriado
+                        </Badge>
                       )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1 opacity-100 transition-opacity md:[@media(hover:hover)_and_(pointer:fine)]:opacity-0 md:[@media(hover:hover)_and_(pointer:fine)]:group-focus-within:opacity-100 md:[@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100">
-                      <PrismButton
+                      <Button
                         aria-label={`Editar ${celebration.title}`}
-                        isDisabled={isSubmitting}
+                        disabled={isSubmitting}
                         onClick={() => onEdit(celebration)}
                         size="icon-xs"
                         variant="ghost"
                       >
                         <PencilIcon />
-                      </PrismButton>
-                      <PrismButton
+                      </Button>
+                      <Button
                         aria-label={`Apagar ${celebration.title}`}
-                        isDisabled={isSubmitting}
+                        disabled={isSubmitting}
                         onClick={() => onDelete(celebration.id)}
                         size="icon-xs"
-                        variant="error"
+                        variant="destructive"
                       >
                         <TrashIcon />
-                      </PrismButton>
+                      </Button>
                     </div>
                   </div>
                 ))}

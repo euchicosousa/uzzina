@@ -1,7 +1,7 @@
 import type React from "react";
 import { Link } from "@tanstack/react-router";
 import { ShieldAlertIcon } from "lucide-react";
-import { buttonVariants } from "~/components/prism/button";
+import { buttonVariants } from "~/components/ui/button";
 import { useAppContext } from "~/contexts/AppContext";
 
 interface AdminGuardProps {

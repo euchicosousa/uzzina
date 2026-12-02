@@ -7,14 +7,14 @@ import {
   type ReactNode,
 } from "react";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
+import { Kbd } from "~/components/ui/kbd";
 import {
-  PrismKbd,
-  PrismSelect,
-  PrismSelectContent,
-  PrismSelectItem,
-  PrismSelectTrigger,
-  PrismSelectValue,
-} from "~/components/prism";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { useAppContext } from "~/contexts/AppContext";
 import { useFillScrollViewport } from "~/hooks/useFillScrollViewport";
 import { cn } from "~/lib/utils";
@@ -32,7 +32,7 @@ function Keys({ keys }: { keys: string[] }) {
       {keys.map((key, index) => (
         <span className="inline-flex items-center gap-1" key={key}>
           {index > 0 && <span className="text-secondary-foreground">+</span>}
-          <PrismKbd>{key}</PrismKbd>
+          <Kbd>{key}</Kbd>
         </span>
       ))}
     </span>
@@ -291,33 +291,37 @@ export function HelpPage() {
           Ajuda e documentação
         </h1>
         <div className="mt-4 lg:hidden">
-          <PrismSelect
-            aria-label="Ir para a seção"
-            className="w-full"
-            selectedKey={active}
-            onSelectionChange={(key) => {
-              if (key) {
-                const sectionId = String(key);
-                setActive(sectionId);
-                scrollToSection(contentRef.current, sectionId);
+          <Select
+            items={sections.map((section) => ({
+              label: section.title,
+              value: section.id,
+            }))}
+            onValueChange={(value) => {
+              if (value) {
+                setActive(value);
+                scrollToSection(contentRef.current, value);
               }
             }}
+            value={active}
           >
-            <PrismSelectTrigger className="data-[size=default]:h-auto data-[size=default]:min-h-10 *:data-[slot=select-value]:line-clamp-none">
-              <PrismSelectValue className="min-w-0 wrap-anywhere whitespace-normal" />
-            </PrismSelectTrigger>
-            <PrismSelectContent>
+            <SelectTrigger
+              aria-label="Ir para a seção"
+              className="w-full data-[size=default]:h-auto data-[size=default]:min-h-10 *:data-[slot=select-value]:line-clamp-none"
+            >
+              <SelectValue className="min-w-0 wrap-anywhere whitespace-normal" />
+            </SelectTrigger>
+            <SelectContent>
               {sections.map((section) => (
-                <PrismSelectItem
+                <SelectItem
                   key={section.id}
                   className="pr-8 [&>span:first-child]:min-w-0 [&>span:first-child]:shrink [&>span:first-child]:wrap-anywhere [&>span:first-child]:whitespace-normal"
-                  id={section.id}
+                  value={section.id}
                 >
                   {section.title}
-                </PrismSelectItem>
+                </SelectItem>
               ))}
-            </PrismSelectContent>
-          </PrismSelect>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       <div className="flex min-h-0 flex-1">

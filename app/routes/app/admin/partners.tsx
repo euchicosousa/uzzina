@@ -8,10 +8,9 @@ import { useQuery } from "@tanstack/react-query";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
 import { getAllPartners } from "~/models/partners";
 import type { Partner } from "~/types";
-import { buttonVariants } from "~/components/prism/button";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import { AdminGuard } from "~/components/features/AdminGuard";
-import { PrismButton } from "~/components/prism";
+import { Button, buttonVariants } from "~/components/ui/button";
 export const Route = createFileRoute("/app/admin/partners")({
   component: AdminPartnersPageWrapper,
 });
@@ -58,9 +57,9 @@ function AdminPartnersPage() {
         <p className="text-sm text-error-foreground">
           Não foi possível carregar os parceiros.
         </p>
-        <PrismButton onPress={() => void refetch()} size="sm">
+        <Button onClick={() => void refetch()} size="sm">
           Tentar novamente
-        </PrismButton>
+        </Button>
       </div>
     );
   }

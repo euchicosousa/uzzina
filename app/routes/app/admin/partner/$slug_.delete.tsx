@@ -16,16 +16,12 @@ import { toast } from "sonner";
 import { AdminGuard } from "~/components/features/AdminGuard";
 import { PartnerDeleteConfirmDialog } from "~/components/features/PartnerDeleteConfirmDialog";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
-import {
-  PrismAlert,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismBadge,
-  PrismButton,
-  PrismCheckbox,
-  PrismSeparator,
-  buttonVariants,
-} from "~/components/prism";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Label } from "~/components/ui/label";
+import { Separator } from "~/components/ui/separator";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { useAppContext } from "~/contexts/AppContext";
@@ -139,16 +135,18 @@ function SectionCard({
         </div>
         {badge}
       </div>
-      <PrismSeparator />
+      <Separator />
       {children}
-      <PrismSeparator />
-      <PrismCheckbox
-        className="w-fit text-foreground"
-        isSelected={acknowledgment.isSelected}
-        onChange={acknowledgment.onChange}
-      >
-        {acknowledgment.label}
-      </PrismCheckbox>
+      <Separator />
+      <Label className="flex w-fit cursor-pointer items-center gap-2 text-foreground">
+        <Checkbox
+          checked={acknowledgment.isSelected}
+          onCheckedChange={(checked) =>
+            acknowledgment.onChange(checked === true)
+          }
+        />
+        <span>{acknowledgment.label}</span>
+      </Label>
     </section>
   );
 }
@@ -319,20 +317,27 @@ function AdminPartnerDeletePage() {
           </Link>
         </div>
 
-        <PrismAlert variant={notArchived ? "warning" : "error"}>
+        <Alert
+          className={
+            notArchived
+              ? "border-warning/40 bg-warning-background text-warning-foreground"
+              : undefined
+          }
+          variant={notArchived ? "default" : "destructive"}
+        >
           <ShieldAlertIcon />
-          <PrismAlertTitle>
+          <AlertTitle>
             {notArchived
               ? "Parceiro precisa estar arquivado"
               : notFound
                 ? "Parceiro não encontrado"
                 : "Erro ao levantar os dados"}
-          </PrismAlertTitle>
-          <PrismAlertDescription>
+          </AlertTitle>
+          <AlertDescription>
             {apiError?.message ||
               "Não foi possível consultar os vínculos deste parceiro."}
-          </PrismAlertDescription>
-        </PrismAlert>
+          </AlertDescription>
+        </Alert>
 
         <div className="flex flex-wrap gap-3">
           {notArchived ? (
@@ -353,9 +358,9 @@ function AdminPartnerDeletePage() {
               Voltar para parceiros
             </Link>
           ) : (
-            <PrismButton onPress={() => void refetch()} variant="outline">
+            <Button onClick={() => void refetch()} variant="outline">
               Tentar novamente
-            </PrismButton>
+            </Button>
           )}
         </div>
         <AppBarSpacer />
@@ -405,7 +410,12 @@ function AdminPartnerDeletePage() {
             <h1 className="text-2xl font-bold text-foreground">
               Excluir {preview.partner.title}
             </h1>
-            <PrismBadge variant="warning">Arquivado</PrismBadge>
+            <Badge
+              className="border-warning-background bg-warning-background text-warning-foreground"
+              variant="secondary"
+            >
+              Arquivado
+            </Badge>
           </div>
           <p className="text-sm text-secondary-foreground">
             Identificador:{" "}
@@ -416,16 +426,16 @@ function AdminPartnerDeletePage() {
         </div>
       </header>
 
-      <PrismAlert variant="error">
+      <Alert variant="destructive">
         <AlertTriangleIcon />
-        <PrismAlertTitle>Revisão obrigatória antes de excluir</PrismAlertTitle>
-        <PrismAlertDescription>
+        <AlertTitle>Revisão obrigatória antes de excluir</AlertTitle>
+        <AlertDescription>
           Revise cada seção abaixo. Ao confirmar no botão ao final da página,
           este parceiro e seus registros exclusivos serão apagados do banco de
           forma definitiva. Ações e clientes compartilhados com outros parceiros
           serão mantidos sem esta marca.
-        </PrismAlertDescription>
-      </PrismAlert>
+        </AlertDescription>
+      </Alert>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <MetricBox
@@ -459,11 +469,13 @@ function AdminPartnerDeletePage() {
             setSectionAcknowledged("exclusiveActions", checked),
         }}
         badge={
-          <PrismBadge
-            variant={preview.exclusiveActions.length > 0 ? "error" : "default"}
+          <Badge
+            variant={
+              preview.exclusiveActions.length > 0 ? "destructive" : "secondary"
+            }
           >
             {preview.exclusiveActions.length} ação(ões)
-          </PrismBadge>
+          </Badge>
         }
         description="Ações ligadas apenas a este parceiro serão apagadas junto com seus comentários, notificações e histórico de estratégias."
         icon={<FileTextIcon className="size-5" />}
@@ -515,7 +527,7 @@ function AdminPartnerDeletePage() {
                   </div>
                 </div>
                 {action.archived && (
-                  <PrismBadge variant="default">Arquivada</PrismBadge>
+                  <Badge variant="secondary">Arquivada</Badge>
                 )}
               </li>
             ))}
@@ -532,11 +544,16 @@ function AdminPartnerDeletePage() {
             setSectionAcknowledged("sharedActions", checked),
         }}
         badge={
-          <PrismBadge
-            variant={preview.sharedActions.length > 0 ? "info" : "default"}
+          <Badge
+            className={
+              preview.sharedActions.length > 0
+                ? "border-info-background bg-info-background text-info-foreground"
+                : undefined
+            }
+            variant="secondary"
           >
             {preview.sharedActions.length} ação(ões)
-          </PrismBadge>
+          </Badge>
         }
         description="Estas ações também pertencem a outros parceiros. Elas continuam existindo e apenas perdem o vínculo com esta marca."
         icon={<LayersIcon className="size-5" />}
@@ -566,7 +583,12 @@ function AdminPartnerDeletePage() {
                   </div>
                 </div>
                 {action.clearsPartnerTopic && (
-                  <PrismBadge variant="warning">Tópico será limpo</PrismBadge>
+                  <Badge
+                    className="border-warning-background bg-warning-background text-warning-foreground"
+                    variant="secondary"
+                  >
+                    Tópico será limpo
+                  </Badge>
                 )}
               </li>
             ))}
@@ -582,10 +604,10 @@ function AdminPartnerDeletePage() {
           onChange: (checked) => setSectionAcknowledged("clients", checked),
         }}
         badge={
-          <PrismBadge variant="default">
+          <Badge variant="secondary">
             {preview.exclusiveClients.length} excluída(s) ·{" "}
             {preview.sharedClients.length} mantida(s)
-          </PrismBadge>
+          </Badge>
         }
         description="Contas que acessavam apenas este parceiro são removidas junto com suas sessões do portal. Contas com outras marcas continuam ativas sem este parceiro."
         icon={<UsersIcon className="size-5" />}
@@ -611,7 +633,7 @@ function AdminPartnerDeletePage() {
                       <span className="truncate font-medium text-foreground">
                         {client.name || "Sem nome"}
                       </span>
-                      <PrismBadge variant="error">Excluir</PrismBadge>
+                      <Badge variant="destructive">Excluir</Badge>
                     </div>
                     <div className="truncate text-xs text-secondary-foreground">
                       {client.email}
@@ -641,7 +663,12 @@ function AdminPartnerDeletePage() {
                       <span className="truncate font-medium text-foreground">
                         {client.name || "Sem nome"}
                       </span>
-                      <PrismBadge variant="info">Desvincular</PrismBadge>
+                      <Badge
+                        className="border-info-background bg-info-background text-info-foreground"
+                        variant="secondary"
+                      >
+                        Desvincular
+                      </Badge>
                     </div>
                     <div className="truncate text-xs text-secondary-foreground">
                       {client.email}
@@ -734,9 +761,7 @@ function AdminPartnerDeletePage() {
             "Entendi que os arquivos do Cloudinary não serão apagados nesta etapa.",
           onChange: (checked) => setSectionAcknowledged("media", checked),
         }}
-        badge={
-          <PrismBadge variant="default">Preservados nesta etapa</PrismBadge>
-        }
+        badge={<Badge variant="secondary">Preservados nesta etapa</Badge>}
         description="A exclusão do parceiro não apaga mídias no Cloudinary. Os arquivos exclusivos ficam listados para revisão na etapa separada de limpeza do Cloudinary."
         icon={<CloudIcon className="size-5" />}
         title="Arquivos e imagens no Cloudinary"
@@ -797,18 +822,18 @@ function AdminPartnerDeletePage() {
               para liberar a exclusão.
             </span>
           )}
-          <PrismButton
-            isDisabled={!allAcknowledged}
-            onPress={() => {
+          <Button
+            disabled={!allAcknowledged}
+            onClick={() => {
               setConfirmError(null);
               setIsConfirmOpen(true);
             }}
             type="button"
-            variant="error"
+            variant="destructive"
           >
             Excluir parceiro
             <Trash2Icon />
-          </PrismButton>
+          </Button>
         </div>
       </div>
 

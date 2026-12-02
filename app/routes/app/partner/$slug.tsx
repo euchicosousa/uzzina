@@ -28,18 +28,25 @@ import {
   useUViewOptions,
 } from "~/components/uzzina/UViewOptions";
 import { UCalendarToolbar } from "~/components/uzzina/UCalendarToolbar";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
 import {
-  buttonVariants,
-  PrismBadge,
-  PrismButton,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupInput,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismToggle,
-  PrismTooltip,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Toggle } from "~/components/ui/toggle";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import { PHASES, SIZE } from "~/lib/CONSTANTS";
 import { filterActions, getInstagramFeedActions } from "~/utils";
@@ -177,17 +184,21 @@ function PartnerPage() {
               size={SIZE.md}
             />
             {lateCount > 0 && (
-              <PrismPopoverTrigger>
-                <PrismButton
-                  className="isolate -mt-4 -ml-4 cursor-pointer outline-none select-none"
-                  variant="unstyled"
+              <Popover>
+                <PopoverTrigger
+                  render={
+                    <Button
+                      className="isolate -mt-4 -ml-4 h-auto cursor-pointer p-0 outline-none select-none hover:bg-transparent"
+                      variant="ghost"
+                    />
+                  }
                 >
-                  <PrismBadge>{lateCount}</PrismBadge>
-                </PrismButton>
-                <PrismPopover
-                  className="max-h-100 space-y-4 overflow-y-auto"
-                  size="lg"
-                  placement="bottom start"
+                  <Badge>{lateCount}</Badge>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  className="max-h-100 w-96 space-y-4 overflow-y-auto"
+                  side="bottom"
                 >
                   <h5>Ações Atrasadas ({lateCount})</h5>
                   <ActionContainer
@@ -195,14 +206,14 @@ function PartnerPage() {
                     onClick={(action) => setPrimaryAction?.(action)}
                     variant="line"
                   />
-                </PrismPopover>
-              </PrismPopoverTrigger>
+                </PopoverContent>
+              </Popover>
             )}
             <div className="hidden truncate p-0 py-2 text-lg font-medium sm:block">
               {partner.title}
             </div>
             {person.admin && person.visible && (
-              <PrismButton
+              <Button
                 aria-label={`Planejar conteúdo para ${partner.title}`}
                 className="shrink-0"
                 onClick={async () => {
@@ -216,7 +227,7 @@ function PartnerPage() {
                 variant="ghost"
               >
                 <CalendarRangeIcon />
-              </PrismButton>
+              </Button>
             )}
             <Link
               params={{
@@ -243,16 +254,16 @@ function PartnerPage() {
             showDate
           />
 
-          <PrismInputGroup className="w-auto" size="sm">
-            <PrismInputGroupAddon>
+          <InputGroup className="h-8 w-auto">
+            <InputGroupAddon>
               <SearchIcon />
-            </PrismInputGroupAddon>
-            <PrismInputGroupInput
+            </InputGroupAddon>
+            <InputGroupInput
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar ação..."
               value={query}
             />
-          </PrismInputGroup>
+          </InputGroup>
         </div>
         {/* Mobile Bottom */}
         <div className="order-3 w-full overflow-hidden p-2 lg:contents">
@@ -260,19 +271,25 @@ function PartnerPage() {
           <UViewOptions
             className="lg:contents"
             endComponents={
-              <PrismTooltip label="Feed do Instagram">
-                <PrismToggle
-                  aria-label="Alternar Visão Feed"
-                  isSelected={view === "feed"}
-                  onChange={() => {
-                    const v = view === "calendar" ? "feed" : "calendar";
-                    setView(v);
-                  }}
-                  size="sm"
-                >
-                  <Grid3X3Icon />
-                </PrismToggle>
-              </PrismTooltip>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <Toggle
+                        aria-label="Alternar Visão Feed"
+                        onPressedChange={(pressed) => {
+                          setView(pressed ? "feed" : "calendar");
+                        }}
+                        pressed={view === "feed"}
+                        size="sm"
+                      />
+                    }
+                  >
+                    <Grid3X3Icon />
+                  </TooltipTrigger>
+                  <TooltipContent>Feed do Instagram</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             }
             setViewOptions={setViewOptions}
             viewOptions={viewOptions}

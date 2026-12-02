@@ -2,18 +2,17 @@ import { useState } from "react";
 import { FormSection } from "~/components/layout/FormSection";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
 import { EyeIcon, EyeOffIcon, SaveIcon } from "lucide-react";
+import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Input } from "~/components/ui/input";
 import {
-  PrismButton,
-  PrismCheckbox,
-  PrismInput,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupButton,
-  PrismInputGroupInput,
-  PrismLabel,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "../prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 interface Area {
   slug: string;
   title: string;
@@ -69,30 +68,26 @@ export function AdminUserForm({
               Clique para fazer upload e recortar
             </p>
             {imageUrl && (
-              <PrismButton
-                onPress={() => setImageUrl(null)}
+              <Button
+                onClick={() => setImageUrl(null)}
                 size="xs"
+                type="button"
                 variant="link"
               >
                 Remover imagem
-              </PrismButton>
+              </Button>
             )}
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-4">
-            <PrismLabel htmlFor="name">Nome</PrismLabel>
-            <PrismInput
-              defaultValue={person?.name}
-              id="name"
-              name="name"
-              required
-            />
+            <Label htmlFor="name">Nome</Label>
+            <Input defaultValue={person?.name} id="name" name="name" required />
           </div>
           <div className="grid gap-4">
-            <PrismLabel htmlFor="surname">Sobrenome</PrismLabel>
-            <PrismInput
+            <Label htmlFor="surname">Sobrenome</Label>
+            <Input
               defaultValue={person?.surname}
               id="surname"
               name="surname"
@@ -103,8 +98,8 @@ export function AdminUserForm({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid gap-4">
-            <PrismLabel htmlFor="initials">Iniciais</PrismLabel>
-            <PrismInput
+            <Label htmlFor="initials">Iniciais</Label>
+            <Input
               defaultValue={person?.initials}
               id="initials"
               maxLength={2}
@@ -114,8 +109,8 @@ export function AdminUserForm({
             />
           </div>
           <div className="grid gap-4">
-            <PrismLabel htmlFor="short">Nome Curto</PrismLabel>
-            <PrismInput
+            <Label htmlFor="short">Nome Curto</Label>
+            <Input
               defaultValue={person?.short || ""}
               id="short"
               name="short"
@@ -125,8 +120,8 @@ export function AdminUserForm({
         </div>
 
         <div className="grid gap-4">
-          <PrismLabel htmlFor="email">E-mail</PrismLabel>
-          <PrismInput
+          <Label htmlFor="email">E-mail</Label>
+          <Input
             defaultValue={person?.email || ""}
             id="email"
             name="email"
@@ -149,17 +144,17 @@ export function AdminUserForm({
       >
         {isNew && (
           <div className="grid gap-4">
-            <PrismLabel htmlFor="password">Senha Provisória</PrismLabel>
-            <PrismInputGroup>
-              <PrismInputGroupInput
+            <Label htmlFor="password">Senha Provisória</Label>
+            <InputGroup>
+              <InputGroupInput
                 id="password"
                 minLength={6}
                 name="password"
                 required
                 type={showPassword ? "text" : "password"}
               />
-              <PrismInputGroupAddon align="inline-end" className="pr-2 pl-1">
-                <PrismInputGroupButton
+              <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+                <InputGroupButton
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}
                   type="button"
@@ -169,29 +164,29 @@ export function AdminUserForm({
                   ) : (
                     <EyeIcon className="size-4" />
                   )}
-                </PrismInputGroupButton>
-              </PrismInputGroupAddon>
-            </PrismInputGroup>
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
           </div>
         )}
 
         {areas.length > 0 && (
           <div className="grid gap-4">
             <span className="font-medium">Áreas</span>
-            <PrismToggleGroup
+            <ToggleGroup
               aria-label="Áreas de atuação"
-              selectedKeys={selectedAreas}
-              onSelectionChange={(keys) =>
-                setSelectedAreas(Array.from(keys) as string[])
-              }
-              selectionMode="multiple"
+              className="flex-wrap"
+              multiple
+              onValueChange={setSelectedAreas}
+              value={selectedAreas}
+              variant="outline"
             >
               {areas.map((area) => (
-                <PrismToggleGroupItem id={area.slug} key={area.slug}>
+                <ToggleGroupItem key={area.slug} value={area.slug}>
                   {area.title}
-                </PrismToggleGroupItem>
+                </ToggleGroupItem>
               ))}
-            </PrismToggleGroup>
+            </ToggleGroup>
             {/* Input oculto para submissão nativa do form com nome 'areas' */}
             {selectedAreas.map((areaSlug) => (
               <input
@@ -205,35 +200,43 @@ export function AdminUserForm({
         )}
 
         <div className="flex flex-wrap items-center gap-6">
-          <PrismCheckbox
-            defaultSelected={person?.visible ?? true}
-            name="visible"
-            value="on"
-          >
-            Ativo / Visível
-          </PrismCheckbox>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              defaultChecked={person?.visible ?? true}
+              id="visible"
+              name="visible"
+              value="on"
+            />
+            <Label className="cursor-pointer select-none" htmlFor="visible">
+              Ativo / Visível
+            </Label>
+          </div>
 
-          <PrismCheckbox
-            defaultSelected={person?.admin ?? false}
-            name="admin"
-            value="on"
-          >
-            Admin
-          </PrismCheckbox>
+          <div className="flex items-center gap-2">
+            <Checkbox
+              defaultChecked={person?.admin ?? false}
+              id="admin"
+              name="admin"
+              value="on"
+            />
+            <Label className="cursor-pointer select-none" htmlFor="admin">
+              Admin
+            </Label>
+          </div>
         </div>
       </FormSection>
 
       <hr />
 
       <div className="flex justify-end gap-4">
-        <PrismButton isDisabled={isSubmitting} type="submit">
+        <Button disabled={isSubmitting} type="submit">
           {isSubmitting
             ? "Salvando..."
             : isNew
               ? "Criar usuário"
               : "Salvar usuário"}
           <SaveIcon className="size-4" />
-        </PrismButton>
+        </Button>
       </div>
     </form>
   );

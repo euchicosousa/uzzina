@@ -1,8 +1,8 @@
 import { formatDistanceToNow, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CheckCircle2Icon, ClockIcon } from "lucide-react";
-import { PrismBadge, PrismButton } from "~/components/prism";
-import { cn } from "cnfast";
+import { Badge } from "~/components/ui/badge";
+import { cn } from "~/lib/utils";
 interface LeadCardProps {
   lead: Lead;
   isSelected: boolean;
@@ -16,16 +16,14 @@ export function LeadCard({ lead, isSelected, onClick }: LeadCardProps) {
       })
     : null;
   return (
-    <PrismButton
+    <button
       className={cn(
-        "flex w-full cursor-pointer flex-col gap-2 rounded-2xl p-4 text-left font-normal transition-all outline-none squircle",
-        isSelected
-          ? "bg-primary text-background"
-          : "not-data-[focus-visible]:hover:bg-secondary",
+        "flex w-full cursor-pointer flex-col gap-2 rounded-2xl p-4 text-left font-normal transition-all outline-none squircle focus-visible:ring-2 focus-visible:ring-ring",
+        isSelected ? "bg-primary text-background" : "hover:bg-secondary",
       )}
       data-lead-id={lead.id}
-      onPress={onClick}
-      variant="unstyled"
+      onClick={onClick}
+      type="button"
     >
       <div className="flex w-full items-start justify-between gap-2">
         <span className="min-w-0 truncate font-medium">{lead.name}</span>
@@ -38,12 +36,12 @@ export function LeadCard({ lead, isSelected, onClick }: LeadCardProps) {
 
       <div className="flex w-full items-center justify-between gap-2 text-xs opacity-50">
         {lead.main_need ? (
-          <PrismBadge
+          <Badge
             className="h-5 max-w-[65%] min-w-0 shrink justify-start border border-current px-2 py-0 capitalize"
             variant="ghost"
           >
             {lead.main_need}
-          </PrismBadge>
+          </Badge>
         ) : (
           <span />
         )}
@@ -52,6 +50,6 @@ export function LeadCard({ lead, isSelected, onClick }: LeadCardProps) {
           <span className="shrink-0 text-xs">{formattedTime}</span>
         )}
       </div>
-    </PrismButton>
+    </button>
   );
 }

@@ -3,7 +3,7 @@ import { format, isValid } from "date-fns";
 import { BellIcon, CheckIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 import { useAppContext } from "~/contexts/AppContext";
 import { useFillScrollViewport } from "~/hooks/useFillScrollViewport";
 import { useNotifications } from "~/hooks/useNotifications";
@@ -79,14 +79,15 @@ export function NotificationsPage() {
     >
       <div className="flex shrink-0 items-center justify-between gap-4 border-b px-4 py-4 lg:px-8 lg:py-6">
         <h1 className="text-3xl font-semibold lg:text-5xl">Notificações</h1>
-        <PrismButton
-          isDisabled={unreadCount === 0 || isMarkingAllRead}
-          onPress={markAllAsRead}
+        <Button
+          disabled={unreadCount === 0 || isMarkingAllRead}
+          onClick={markAllAsRead}
           size="sm"
+          type="button"
           variant="ghost"
         >
           Marcar todas como lidas
-        </PrismButton>
+        </Button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         {unavailable ? (
@@ -109,9 +110,9 @@ export function NotificationsPage() {
             <p className="text-sm text-error">
               Não foi possível carregar as notificações.
             </p>
-            <PrismButton onPress={() => refetch()} size="sm">
+            <Button onClick={() => refetch()} size="sm" type="button">
               Tentar novamente
-            </PrismButton>
+            </Button>
           </div>
         ) : notifications.length === 0 ? (
           <div className="flex flex-col items-center gap-2 p-8 text-secondary-foreground">
@@ -140,10 +141,10 @@ export function NotificationsPage() {
                       unread ? "bg-primary" : "bg-transparent",
                     )}
                   />
-                  <PrismButton
-                    className="flex min-w-0 flex-1 flex-col items-start gap-1.5 rounded-md text-left font-normal outline-none squircle"
-                    onPress={() => openAction(notification)}
-                    variant="unstyled"
+                  <button
+                    className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1.5 rounded-md text-left font-normal outline-none squircle focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={() => openAction(notification)}
+                    type="button"
                   >
                     {/* The excerpt is the notification; who/where/when is supporting context. */}
                     {excerpt ? (
@@ -175,17 +176,18 @@ export function NotificationsPage() {
                         {unread ? "Não lida" : "Lida"}
                       </span>
                     </span>
-                  </PrismButton>
+                  </button>
                   {unread ? (
-                    <PrismButton
+                    <Button
                       aria-label={`Marcar como lida: ${notification.action_title}`}
-                      isDisabled={isMarkingRead}
-                      onPress={() => markAsRead([notification.id])}
+                      disabled={isMarkingRead}
+                      onClick={() => markAsRead([notification.id])}
                       size="icon-sm"
+                      type="button"
                       variant="ghost"
                     >
                       <CheckIcon className="size-4" />
-                    </PrismButton>
+                    </Button>
                   ) : null}
                 </li>
               );
@@ -194,13 +196,14 @@ export function NotificationsPage() {
         )}
         {mayHaveEarlier && !isLoading && !error ? (
           <div className="flex justify-center p-4">
-            <PrismButton
-              onPress={() => setLimit((current) => current + PAGE_SIZE)}
+            <Button
+              onClick={() => setLimit((current) => current + PAGE_SIZE)}
               size="sm"
+              type="button"
               variant="ghost"
             >
               Carregar anteriores
-            </PrismButton>
+            </Button>
           </div>
         ) : null}
         <AppBarSpacer />

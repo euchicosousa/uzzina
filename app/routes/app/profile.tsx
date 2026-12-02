@@ -20,12 +20,9 @@ import {
   KanbanIcon,
   FlagIcon,
   ImageIcon,
-  LaptopIcon,
   LayoutGridIcon,
   ListIcon,
-  MoonIcon,
   RefreshCwIcon,
-  SunIcon,
 } from "lucide-react";
 import {
   isValidElement,
@@ -41,30 +38,24 @@ import { getQuerySessionGeneration } from "~/lib/query-client";
 import { useFillScrollViewport } from "~/hooks/useFillScrollViewport";
 import { preferenceRecord } from "~/lib/preference-persistence";
 import { toast } from "sonner";
-import { Theme, useAppThemeContext } from "~/hooks/useAppTheme";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import { getMyAIAllowance } from "~/models/ai-usage";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
-  PrismTabs,
-  PrismTabList,
-  PrismTab,
-  PrismTabPanel,
-  PrismButton,
-  PrismBadge,
-  PrismSelect,
-  PrismSelectContent,
-  PrismSelectItem,
-  PrismSelectTrigger,
-  PrismSelectValue,
-  PrismInput,
-  PrismLabel,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "~/components/prism";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
+import { UAppearancePanel } from "~/components/uzzina/UAppearancePanel";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
-import { UThemeSwatch } from "~/components/uzzina/UThemeSwatch";
 import { useAppContext } from "~/contexts/AppContext";
-import { PALLETE } from "~/lib/palettes";
 import {
   applyVividPreferences,
   getUserPreferences,
@@ -103,12 +94,12 @@ type ProfileTab = (typeof PROFILE_TABS)[number]["id"];
 const isProfileTab = (value: unknown): value is ProfileTab =>
   PROFILE_TABS.some((tab) => tab.id === value);
 
-// Text-labelled choices need more horizontal room than the icon-sized Prism toggle default.
+// Text-labelled choices need more horizontal room than the icon-sized toggle default.
 const PROFILE_CHOICE_CLASS_NAME =
-  "max-w-full px-4 whitespace-normal [overflow-wrap:anywhere]";
+  "max-w-full flex-1 px-4 whitespace-normal [overflow-wrap:anywhere]";
 // Contain visually hidden color inputs and leave room for focus rings and shadows.
 const PROFILE_PANEL_CLASS_NAME =
-  "relative grid min-h-0 flex-1 content-start gap-8 overflow-y-auto overscroll-y-contain p-4 md:px-2";
+  "relative grid min-h-0 flex-1 content-start gap-8 overflow-y-auto overscroll-y-contain p-4 data-hidden:hidden md:px-2";
 
 const VIVID_PREVIEW_PHASES = Object.values(PHASES);
 
@@ -187,8 +178,7 @@ function ProfileSetting({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           {typeof title === "string" ? <h5>{title}</h5> : title}
-          {badge &&
-            (isValidElement(badge) ? badge : <PrismBadge>{badge}</PrismBadge>)}
+          {badge && (isValidElement(badge) ? badge : <Badge>{badge}</Badge>)}
         </div>
         {description && (
           <span className="text-sm text-secondary-foreground">
@@ -339,18 +329,11 @@ function ProfilePage() {
     useState<ActionAIModelId[]>();
   const [captionModelsDraft, setCaptionModelsDraft] =
     useState<ActionAIModelId[]>();
-  const { theme, setTheme, previewColorId } = useAppThemeContext();
   const [imageUrl, setImageUrl] = useState<string | null>(person.image || null);
   const [nameDraft, setNameDraft] = useState(person.name || "");
   const [surnameDraft, setSurnameDraft] = useState(person.surname || "");
   const [initialsDraft, setInitialsDraft] = useState(person.initials || "");
   const [shortDraft, setShortDraft] = useState(person.short || "");
-  const [selectedTheme, setSelectedTheme] = useState<
-    "light" | "dark" | "system"
-  >(preferences.theme);
-  const [selectedThemeColor, setSelectedThemeColor] = useState<string>(
-    preferences.themeColor,
-  );
   const [selectedVariant, setSelectedVariant] = useState<
     "line" | "block" | "content"
   >(preferences.defaultViewVariant);
@@ -388,8 +371,6 @@ function ProfilePage() {
     shortDraft !== initialRef.current.short;
 
   const isAppearanceDirty =
-    selectedTheme !== initialRef.current.theme ||
-    selectedThemeColor !== initialRef.current.themeColor ||
     phaseColor !== initialRef.current.phaseColor ||
     vividDarkTone !== initialRef.current.vividDarkTone ||
     vividTextTone !== initialRef.current.vividTextTone;
@@ -453,17 +434,6 @@ function ProfilePage() {
     refetchOnMount: "always",
   });
 
-  // Aplica preview do tema na UI quando o usuário apenas seleciona
-  const handleThemeChange = (val: "light" | "dark" | "system") => {
-    setSelectedTheme(val);
-    setTheme(val);
-  };
-
-  // Aplica preview da cor na UI quando o usuário apenas seleciona
-  const handleColorChange = (id: string) => {
-    setSelectedThemeColor(id);
-    previewColorId(id);
-  };
   // Previews the vivid phase color tones on the page; saved on submit.
   const handleVividDarkToneChange = (value: VividDarkTone) => {
     setVividDarkTone(value);
@@ -505,10 +475,7 @@ function ProfilePage() {
       const short = formData.get("short") as string;
       const image = (formData.get("image") as string) || null;
       const initial = initialRef.current;
-      const colorChanged = selectedThemeColor !== initial.themeColor;
       const newPreferences: Record<string, unknown> = {
-        ...(selectedTheme !== initial.theme ? { theme: selectedTheme } : {}),
-        ...(colorChanged ? { themeColor: selectedThemeColor } : {}),
         ...(selectedVariant !== initial.defaultViewVariant
           ? { defaultViewVariant: selectedVariant }
           : {}),
@@ -593,11 +560,6 @@ function ProfilePage() {
       setCaptionModelsDraft(undefined);
 
       // Sync local preferences to storage / context
-      if ("themeColor" in newPreferences) {
-        localStorage.setItem("uzzina-theme-color", selectedThemeColor);
-        localStorage.removeItem("uzzina-theme-color-index");
-        localStorage.removeItem("uzzina-accent-color-index");
-      }
       window.dispatchEvent(new Event("uzzina-storage-update"));
       toast.success("Perfil e preferências salvos com sucesso!");
     } catch (err) {
@@ -709,11 +671,11 @@ function ProfilePage() {
   };
 
   return (
-    <PrismTabs
+    <Tabs
       ref={pageRef}
-      selectedKey={section}
-      onSelectionChange={(key) => {
-        if (isProfileTab(key)) setSection(key);
+      value={section}
+      onValueChange={(value) => {
+        if (isProfileTab(value)) setSection(value);
       }}
       className="mx-auto flex min-h-0 w-full flex-col overflow-hidden md:max-w-2xl"
     >
@@ -723,10 +685,10 @@ function ProfilePage() {
         </h1>
         {/* Idle and disabled while everything is saved; primary with the
             label "Salvar alterações" once any tab has a change (the tabs keep the dot). */}
-        <PrismButton
+        <Button
           data-dirty={hasUnsavedChanges ? "true" : undefined}
+          disabled={isSubmitting || !hasUnsavedChanges}
           form="profile-form"
-          isDisabled={isSubmitting || !hasUnsavedChanges}
           type="submit"
           variant={hasUnsavedChanges || isSubmitting ? "default" : "ghost"}
         >
@@ -742,21 +704,22 @@ function ProfilePage() {
           ) : (
             <CloudCheckIcon />
           )}
-        </PrismButton>
+        </Button>
       </div>
 
-      <PrismTabList
+      <TabsList
         aria-label="Seção da conta"
-        className="h-12 shrink-0 scrollbar-none overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        className="h-12 w-full shrink-0 scrollbar-none justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
+        variant="line"
       >
         {PROFILE_TABS.map((tab) => {
           const isDirty = dirtyMap[tab.id];
           return (
-            <PrismTab
+            <TabsTrigger
               className="shrink-0 whitespace-nowrap"
               data-dirty={isDirty ? "true" : undefined}
-              id={tab.id}
               key={tab.id}
+              value={tab.id}
             >
               <span>{tab.label}</span>
               {isDirty && (
@@ -767,10 +730,10 @@ function ProfilePage() {
                   title="Alterações não salvas"
                 />
               )}
-            </PrismTab>
+            </TabsTrigger>
           );
         })}
-      </PrismTabList>
+      </TabsList>
       <form
         id="profile-form"
         className="flex min-h-0 flex-1 flex-col"
@@ -792,9 +755,9 @@ function ProfilePage() {
           value={String(showInstagramSidebar)}
         />
 
-        <PrismTabPanel
-          id="personal"
-          shouldForceMount
+        <TabsContent
+          value="personal"
+          keepMounted
           data-tab-id="personal"
           className={PROFILE_PANEL_CLASS_NAME}
         >
@@ -817,13 +780,14 @@ function ProfilePage() {
                   Clique na imagem para enviar uma nova
                 </span>
                 {imageUrl && (
-                  <PrismButton
-                    onPress={() => setImageUrl(null)}
+                  <Button
+                    onClick={() => setImageUrl(null)}
                     size="xs"
+                    type="button"
                     variant="link"
                   >
                     Remover foto
-                  </PrismButton>
+                  </Button>
                 )}
               </div>
             </div>
@@ -831,8 +795,8 @@ function ProfilePage() {
             {/* Fields */}
             <div className="grid gap-4">
               <div className="grid gap-2">
-                <PrismLabel htmlFor="name">Nome</PrismLabel>
-                <PrismInput
+                <Label htmlFor="name">Nome</Label>
+                <Input
                   id="name"
                   name="name"
                   value={nameDraft}
@@ -842,8 +806,8 @@ function ProfilePage() {
               </div>
 
               <div className="grid gap-2">
-                <PrismLabel htmlFor="surname">Sobrenome</PrismLabel>
-                <PrismInput
+                <Label htmlFor="surname">Sobrenome</Label>
+                <Input
                   id="surname"
                   name="surname"
                   value={surnameDraft}
@@ -854,8 +818,8 @@ function ProfilePage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="grid gap-2">
-                  <PrismLabel htmlFor="initials">Iniciais</PrismLabel>
-                  <PrismInput
+                  <Label htmlFor="initials">Iniciais</Label>
+                  <Input
                     id="initials"
                     maxLength={2}
                     name="initials"
@@ -867,8 +831,8 @@ function ProfilePage() {
                 </div>
 
                 <div className="grid gap-2">
-                  <PrismLabel htmlFor="short">Nome Curto</PrismLabel>
-                  <PrismInput
+                  <Label htmlFor="short">Nome Curto</Label>
+                  <Input
                     id="short"
                     name="short"
                     placeholder="Nome de exibição preferido"
@@ -889,115 +853,49 @@ function ProfilePage() {
             </ProfileSetting>
             <AppBarSpacer />
           </div>
-        </PrismTabPanel>
+        </TabsContent>
 
-        <PrismTabPanel
-          id="appearance"
-          shouldForceMount
+        <TabsContent
+          value="appearance"
+          keepMounted
           data-tab-id="appearance"
           className={PROFILE_PANEL_CLASS_NAME}
         >
-          {/* Theme Preference Selection */}
-          <ProfileSetting title="Tema do App">
-            <PrismToggleGroup
-              fullWidth
-              aria-label="Tema do App"
-              selectedKeys={[selectedTheme]}
-              variant={"outline"}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0] as "light" | "dark" | "system";
-                if (val) handleThemeChange(val);
-              }}
-            >
-              <PrismToggleGroupItem
-                className={PROFILE_CHOICE_CLASS_NAME}
-                id="light"
-              >
-                <SunIcon />
-                Claro
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
-                className={PROFILE_CHOICE_CLASS_NAME}
-                id="dark"
-              >
-                <MoonIcon />
-                Escuro
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
-                className={PROFILE_CHOICE_CLASS_NAME}
-                id="system"
-              >
-                <LaptopIcon />
-                Sistema
-              </PrismToggleGroupItem>
-            </PrismToggleGroup>
-          </ProfileSetting>
-
-          {/* Theme Palette Color Selection */}
-          <ProfileSetting
-            title="Cor de Destaque"
-            description="Selecione a paleta de cores primárias para a interface do
-                  aplicativo."
-          >
-            <PrismToggleGroup
-              aria-label="Cor de Destaque"
-              className="grid w-full grid-cols-2 md:grid-cols-3"
-              selectedKeys={[selectedThemeColor]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0];
-                if (typeof val === "string") handleColorChange(val);
-              }}
-            >
-              {PALLETE.map((palette) => (
-                <PrismToggleGroupItem
-                  className={cn(PROFILE_CHOICE_CLASS_NAME, "justify-start")}
-                  id={palette.id}
-                  key={palette.id}
-                >
-                  <UThemeSwatch
-                    mode={theme === Theme.DARK ? "dark" : "light"}
-                    palette={palette}
-                    size="sm"
-                  />
-                  {palette.label}
-                </PrismToggleGroupItem>
-              ))}
-            </PrismToggleGroup>
-          </ProfileSetting>
+          <UAppearancePanel />
 
           <ProfileSetting
             title="Cor da fase"
             description="Pinta cada item da Ação com a cor da fase em que ele está, em todas as telas. Suave usa um tom leve; Viva usa a cor cheia."
           >
-            <PrismToggleGroup
-              fullWidth
+            <ToggleGroup
               aria-label="Cor da fase"
-              selectedKeys={[phaseColor]}
+              className="w-full"
+              value={[phaseColor]}
               variant="outline"
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0];
+              onValueChange={(values) => {
+                const val = values[0];
                 if (isPhaseColorMode(val)) setPhaseColor(val);
               }}
             >
-              <PrismToggleGroupItem
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="off"
+                value="off"
               >
                 Desligada
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="soft"
+                value="soft"
               >
                 Suave
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="vivid"
+                value="vivid"
               >
                 Viva
-              </PrismToggleGroupItem>
-            </PrismToggleGroup>
+              </ToggleGroupItem>
+            </ToggleGroup>
           </ProfileSetting>
 
           {/* The two vivid tones keep their saved values while hidden. */}
@@ -1008,29 +906,29 @@ function ProfilePage() {
                 description="Como a opção Viva de Cor da fase aparece no tema escuro: a cor da fase pura ou atenuada."
               >
                 <div className="flex flex-col gap-4">
-                  <PrismToggleGroup
-                    fullWidth
+                  <ToggleGroup
                     aria-label="Cor viva no escuro"
-                    selectedKeys={[vividDarkTone]}
+                    className="w-full"
+                    value={[vividDarkTone]}
                     variant="outline"
-                    onSelectionChange={(keys) => {
-                      const val = Array.from(keys)[0];
+                    onValueChange={(values) => {
+                      const val = values[0];
                       if (isVividDarkTone(val)) handleVividDarkToneChange(val);
                     }}
                   >
-                    <PrismToggleGroupItem
+                    <ToggleGroupItem
                       className={PROFILE_CHOICE_CLASS_NAME}
-                      id="pure"
+                      value="pure"
                     >
                       Pura
-                    </PrismToggleGroupItem>
-                    <PrismToggleGroupItem
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
                       className={PROFILE_CHOICE_CLASS_NAME}
-                      id="dim"
+                      value="dim"
                     >
                       Atenuada
-                    </PrismToggleGroupItem>
-                  </PrismToggleGroup>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                   <VividPhasePreview
                     darkTone={vividDarkTone}
                     mode="dark"
@@ -1044,29 +942,29 @@ function ProfilePage() {
                 description="Tom do texto e dos ícones sobre a cor viva da fase."
               >
                 <div className="flex flex-col gap-4">
-                  <PrismToggleGroup
-                    fullWidth
+                  <ToggleGroup
                     aria-label="Texto na cor viva"
-                    selectedKeys={[vividTextTone]}
+                    className="w-full"
+                    value={[vividTextTone]}
                     variant="outline"
-                    onSelectionChange={(keys) => {
-                      const val = Array.from(keys)[0];
+                    onValueChange={(values) => {
+                      const val = values[0];
                       if (isVividTextTone(val)) handleVividTextToneChange(val);
                     }}
                   >
-                    <PrismToggleGroupItem
+                    <ToggleGroupItem
                       className={PROFILE_CHOICE_CLASS_NAME}
-                      id="dark"
+                      value="dark"
                     >
                       Escuro
-                    </PrismToggleGroupItem>
-                    <PrismToggleGroupItem
+                    </ToggleGroupItem>
+                    <ToggleGroupItem
                       className={PROFILE_CHOICE_CLASS_NAME}
-                      id="light"
+                      value="light"
                     >
                       Claro
-                    </PrismToggleGroupItem>
-                  </PrismToggleGroup>
+                    </ToggleGroupItem>
+                  </ToggleGroup>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <VividPhasePreview
                       darkTone={vividDarkTone}
@@ -1086,11 +984,11 @@ function ProfilePage() {
             </>
           )}
           <AppBarSpacer />
-        </PrismTabPanel>
+        </TabsContent>
 
-        <PrismTabPanel
-          id="behavior"
-          shouldForceMount
+        <TabsContent
+          value="behavior"
+          keepMounted
           data-tab-id="behavior"
           className={PROFILE_PANEL_CLASS_NAME}
         >
@@ -1099,97 +997,98 @@ function ProfilePage() {
             title="Layout Padrão"
             description="Escolha o layout de visualização inicial especificamente para os painéis de clientes."
           >
-            <PrismToggleGroup
-              fullWidth
-              variant={"outline"}
+            <ToggleGroup
+              className="w-full"
+              variant="outline"
               aria-label="Layout padrão"
-              selectedKeys={[selectedVariant]}
-              onSelectionChange={(keys) => {
-                const val = Array.from(keys)[0] as "line" | "block" | "content";
+              value={[selectedVariant]}
+              onValueChange={(values) => {
+                const val = values[0] as
+                  "line" | "block" | "content" | undefined;
                 if (val) setSelectedVariant(val);
               }}
             >
-              <PrismToggleGroupItem
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="line"
+                value="line"
               >
                 <ListIcon />
                 Linha
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="block"
+                value="block"
               >
                 <LayoutGridIcon />
                 Bloco
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="content"
+                value="content"
               >
                 <ImageIcon />
                 Conteúdo
-              </PrismToggleGroupItem>
-            </PrismToggleGroup>
+              </ToggleGroupItem>
+            </ToggleGroup>
           </ProfileSetting>
 
           <ProfileSetting
             title="Visualização inicial do Hoje"
             description="Escolha como abrir o Hoje na Home e na página Hoje. As trocas de visualização durante o uso continuam temporárias."
           >
-            <PrismToggleGroup
+            <ToggleGroup
               aria-label="Visualização inicial do Hoje"
-              fullWidth
-              variant={"outline"}
-              selectedKeys={[selectedTodayView]}
-              onSelectionChange={(keys) => {
-                const value = Array.from(keys)[0];
+              className="w-full"
+              variant="outline"
+              value={[selectedTodayView]}
+              onValueChange={(values) => {
+                const value = values[0];
                 if (isTodayViewMode(value)) setSelectedTodayView(value);
               }}
             >
-              <PrismToggleGroupItem
+              <ToggleGroupItem
+                aria-label="Kanban"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="kanban"
+                value="kanban"
               >
                 <KanbanIcon />
-                {/* Kanban */}
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Categorias"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="categories"
+                value="categories"
               >
                 <Grid3x3Icon />
-                {/* <div className="truncate">Categorias</div> */}
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Feed"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="feed"
+                value="feed"
               >
                 <BlocksIcon />
-                {/* Feed */}
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Parceiros"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="partners"
+                value="partners"
               >
                 <HeartHandshakeIcon />
-                {/* <div className="truncate">Parceiros</div> */}
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Prioridade"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="priority"
+                value="priority"
               >
                 <FlagIcon />
-                {/* <div className="truncate">Prioridade</div> */}
-              </PrismToggleGroupItem>
-              <PrismToggleGroupItem
+              </ToggleGroupItem>
+              <ToggleGroupItem
+                aria-label="Linha do tempo"
                 className={PROFILE_CHOICE_CLASS_NAME}
-                id="timeline"
+                value="timeline"
               >
                 <GanttChartIcon />
-                {/* <div className="truncate">Linha do tempo</div> */}
-              </PrismToggleGroupItem>
-            </PrismToggleGroup>
+              </ToggleGroupItem>
+            </ToggleGroup>
           </ProfileSetting>
 
           {/* Show Instagram Sidebar by Default Toggle */}
@@ -1198,40 +1097,40 @@ function ProfilePage() {
             description="Decida se o painel do feed do Instagram inicia aberto nas páginas dos clientes."
           >
             <div className="flex flex-col gap-4">
-              <PrismToggleGroup
+              <ToggleGroup
                 aria-label="Sidebar do Instagram por padrão"
-                fullWidth
+                className="w-full"
                 variant="outline"
-                selectedKeys={[showInstagramSidebar ? "show" : "hide"]}
-                onSelectionChange={(keys) => {
-                  const val = Array.from(keys)[0];
+                value={[showInstagramSidebar ? "show" : "hide"]}
+                onValueChange={(values) => {
+                  const val = values[0];
                   if (val !== undefined)
                     setShowInstagramSidebar(val === "show");
                 }}
               >
-                <PrismToggleGroupItem
+                <ToggleGroupItem
                   className={PROFILE_CHOICE_CLASS_NAME}
-                  id="hide"
+                  value="hide"
                 >
                   Não mostrar sidebar do Instagram
-                </PrismToggleGroupItem>
-                <PrismToggleGroupItem
+                </ToggleGroupItem>
+                <ToggleGroupItem
                   className={PROFILE_CHOICE_CLASS_NAME}
-                  id="show"
+                  value="show"
                 >
                   Mostrar sidebar do Instagram
-                </PrismToggleGroupItem>
-              </PrismToggleGroup>
+                </ToggleGroupItem>
+              </ToggleGroup>
 
               <PartnerPageMockup showSidebar={showInstagramSidebar} />
             </div>
           </ProfileSetting>
           <AppBarSpacer />
-        </PrismTabPanel>
+        </TabsContent>
 
-        <PrismTabPanel
-          id="ai"
-          shouldForceMount
+        <TabsContent
+          value="ai"
+          keepMounted
           data-tab-id="ai"
           className={PROFILE_PANEL_CLASS_NAME}
         >
@@ -1253,13 +1152,14 @@ function ProfilePage() {
                     role="status"
                   >
                     <span>Não foi possível consultar o consumo de IA.</span>
-                    <PrismButton
+                    <Button
                       size="xs"
+                      type="button"
                       variant="ghost"
-                      onPress={() => void refetchAIUsage()}
+                      onClick={() => void refetchAIUsage()}
                     >
                       Tentar novamente
-                    </PrismButton>
+                    </Button>
                   </div>
                 ) : aiUsage ? (
                   <UAIAllowanceMeter percentage={aiUsage.percentage}>
@@ -1357,13 +1257,11 @@ function ProfilePage() {
                       <span className="text-sm font-medium text-foreground">
                         {task.label}
                       </span>
-                      <PrismSelect<(typeof actionAIModels)[number], "multiple">
-                        aria-label={`Modelos disponíveis para ${task.name}`}
-                        className="w-full min-w-0"
-                        selectionMode="multiple"
+                      <Select
+                        multiple
                         value={task.models}
-                        isDisabled={isSubmitting}
-                        onChange={(keys) => {
+                        disabled={isSubmitting}
+                        onValueChange={(keys) => {
                           const next = new Set(keys.map(String));
                           for (const model of actionAIModels) {
                             const was = task.models.includes(model.id);
@@ -1374,8 +1272,12 @@ function ProfilePage() {
                           }
                         }}
                       >
-                        <PrismSelectTrigger size="sm" className="bg-secondary">
-                          <PrismSelectValue>
+                        <SelectTrigger
+                          aria-label={`Modelos disponíveis para ${task.name}`}
+                          size="sm"
+                          className="w-full min-w-0 bg-secondary"
+                        >
+                          <SelectValue>
                             {() => (
                               <span
                                 className="flex min-w-0 items-center gap-2"
@@ -1400,21 +1302,19 @@ function ProfilePage() {
                                 </span>
                               </span>
                             )}
-                          </PrismSelectValue>
-                        </PrismSelectTrigger>
-                        <PrismSelectContent>
+                          </SelectValue>
+                        </SelectTrigger>
+                        <SelectContent>
                           {actionAIModels.map((model) => (
-                            <PrismSelectItem
-                              key={model.id}
-                              id={model.id}
-                              textValue={model.name}
-                            >
-                              <AIModelIcon model={model} compact />
-                              <span>{model.name}</span>
-                            </PrismSelectItem>
+                            <SelectItem key={model.id} value={model.id}>
+                              <span className="flex items-center gap-2">
+                                <AIModelIcon model={model} compact />
+                                <span>{model.name}</span>
+                              </span>
+                            </SelectItem>
                           ))}
-                        </PrismSelectContent>
-                      </PrismSelect>
+                        </SelectContent>
+                      </Select>
                       <div className="flex min-w-0 items-center gap-1">
                         <UAIModelSelect
                           ariaLabel={`Modelo padrão para ${task.label.toLowerCase()}`}
@@ -1432,15 +1332,16 @@ function ProfilePage() {
                           isDisabled={isSubmitting}
                         />
                         {task.value !== lunaModelId && (
-                          <PrismButton
+                          <Button
                             aria-label={`Voltar ao modelo padrão de ${task.name}`}
                             variant="ghost"
                             size="icon-sm"
-                            isDisabled={isSubmitting}
+                            type="button"
+                            disabled={isSubmitting}
                             onClick={() => handleResetTaskDefault(task.id)}
                           >
                             <RefreshCwIcon />
-                          </PrismButton>
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -1450,29 +1351,25 @@ function ProfilePage() {
                   <span className="text-sm font-medium text-secondary-foreground">
                     Planejamento
                   </span>
-                  <PrismSelect<(typeof actionAIModels)[number], "multiple">
-                    aria-label="Modelos disponíveis para planejamento (em breve)"
-                    className="w-full min-w-0"
-                    selectionMode="multiple"
-                    value={[]}
-                    isDisabled
-                  >
-                    <PrismSelectTrigger size="sm" className="bg-secondary">
-                      <PrismSelectValue>{() => "Em breve"}</PrismSelectValue>
-                    </PrismSelectTrigger>
-                    <PrismSelectContent>
+                  <Select multiple value={[]} disabled>
+                    <SelectTrigger
+                      aria-label="Modelos disponíveis para planejamento (em breve)"
+                      size="sm"
+                      className="w-full min-w-0 bg-secondary"
+                    >
+                      <SelectValue>{() => "Em breve"}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
                       {actionAIModels.map((model) => (
-                        <PrismSelectItem
-                          key={model.id}
-                          id={model.id}
-                          textValue={model.name}
-                        >
-                          <AIModelIcon model={model} compact />
-                          <span>{model.name}</span>
-                        </PrismSelectItem>
+                        <SelectItem key={model.id} value={model.id}>
+                          <span className="flex items-center gap-2">
+                            <AIModelIcon model={model} compact />
+                            <span>{model.name}</span>
+                          </span>
+                        </SelectItem>
                       ))}
-                    </PrismSelectContent>
-                  </PrismSelect>
+                    </SelectContent>
+                  </Select>
                   <UAIModelSelect
                     ariaLabel="Modelo padrão para planejamento (em breve)"
                     models={actionAIModels}
@@ -1490,8 +1387,8 @@ function ProfilePage() {
 
             <AppBarSpacer />
           </div>
-        </PrismTabPanel>
+        </TabsContent>
       </form>
-    </PrismTabs>
+    </Tabs>
   );
 }

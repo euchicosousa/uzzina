@@ -2,18 +2,18 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { UnplugIcon } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
 import {
-  PrismButton,
-  PrismButtonGroup,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogClose,
-  PrismDialogDescription,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismDialogTrigger,
-} from "~/components/prism";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
 import type { PartnerInstagramConnection as PartnerInstagramConnectionData } from "~/lib/partner-instagram-contract";
 import {
   disconnectPartnerInstagram,
@@ -312,72 +312,79 @@ export function PartnerInstagramConnection({
               </div>
             </section>
             <div className="flex flex-wrap justify-between gap-4 py-2">
-              <PrismButtonGroup
-                aria-label="Conexão do Instagram"
-                className="w-fit"
-                size="sm"
-              >
-                <PrismButton
-                  isDisabled={
+              <ButtonGroup aria-label="Conexão do Instagram" className="w-fit">
+                <Button
+                  disabled={
                     connectionQuery.isError ||
                     connectMutation.isPending ||
                     callbackPending
                   }
-                  onPress={() => connectMutation.mutate()}
+                  onClick={() => connectMutation.mutate()}
                   size="sm"
                   type="button"
                   variant="outline"
                 >
                   {connectMutation.isPending && <ULoader className="size-4" />}
                   Reconectar
-                </PrismButton>
+                </Button>
                 {(connection.status === "active" ||
                   connection.status === "attention") && (
-                  <PrismDialogTrigger>
-                    <PrismButton
-                      aria-label="Desconectar Instagram"
-                      isDisabled={
-                        disconnectMutation.isPending || callbackPending
+                  <Dialog>
+                    <DialogTrigger
+                      render={
+                        <Button
+                          aria-label="Desconectar Instagram"
+                          disabled={
+                            disconnectMutation.isPending || callbackPending
+                          }
+                          size="icon-sm"
+                          type="button"
+                          variant="outline"
+                        />
                       }
-                      size="icon-sm"
-                      type="button"
-                      variant="outline"
                     >
                       {disconnectMutation.isPending ? (
                         <ULoader className="size-4" />
                       ) : (
                         <UnplugIcon />
                       )}
-                    </PrismButton>
-                    <PrismDialog>
-                      <PrismDialogHeader>
-                        <PrismDialogTitle>
-                          Desconectar o Instagram?
-                        </PrismDialogTitle>
-                        <PrismDialogDescription className="text-base">
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Desconectar o Instagram?</DialogTitle>
+                        <DialogDescription className="text-base">
                           O Composio tentará revogar o acesso de{" "}
                           {connection.profileUsername}. Se a revogação estiver
                           indisponível, a conexão será desativada no Composio.
-                        </PrismDialogDescription>
-                      </PrismDialogHeader>
-                      <PrismDialogBody className="text-base">
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="text-base">
                         A UZZINA mantém as conexões separadas por parceiro e só
                         altera a referência deste parceiro.
-                      </PrismDialogBody>
-                      <PrismDialogFooter>
-                        <PrismDialogClose>Cancelar</PrismDialogClose>
-                        <PrismDialogClose
-                          isDisabled={disconnectMutation.isPending}
-                          onPress={() => disconnectMutation.mutate()}
-                          variant="error"
+                      </div>
+                      <DialogFooter>
+                        <DialogClose
+                          render={<Button type="button" variant="outline" />}
+                        >
+                          Cancelar
+                        </DialogClose>
+                        <DialogClose
+                          render={
+                            <Button
+                              disabled={disconnectMutation.isPending}
+                              onClick={() => disconnectMutation.mutate()}
+                              type="button"
+                              variant="destructive"
+                            />
+                          }
                         >
                           Desconectar
-                        </PrismDialogClose>
-                      </PrismDialogFooter>
-                    </PrismDialog>
-                  </PrismDialogTrigger>
+                        </DialogClose>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
                 )}
-              </PrismButtonGroup>
+              </ButtonGroup>
               {connection.status === "active" && connectedContent}
             </div>
           </>
@@ -394,33 +401,33 @@ export function PartnerInstagramConnection({
       </div>
 
       {callbackMessage && callbackQuery && !callbackPending && (
-        <PrismButton
+        <Button
           className="w-fit"
-          onPress={() =>
+          onClick={() =>
             setCallbackQuery((current) => (current ? { ...current } : null))
           }
           type="button"
           variant="outline"
         >
           Tentar confirmar novamente
-        </PrismButton>
+        </Button>
       )}
 
       {!connection && (
-        <PrismButton
+        <Button
           className="w-fit"
-          isDisabled={
+          disabled={
             connectionQuery.isError ||
             connectMutation.isPending ||
             callbackPending
           }
-          onPress={() => connectMutation.mutate()}
+          onClick={() => connectMutation.mutate()}
           type="button"
           variant="outline"
         >
           {connectMutation.isPending && <ULoader className="size-4" />}
           Conectar Instagram
-        </PrismButton>
+        </Button>
       )}
     </div>
   );

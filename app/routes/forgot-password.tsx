@@ -6,19 +6,16 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { TextField } from "react-aria-components";
 import { UZZINALogo } from "~/components/logo";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
 import {
-  PrismAlert,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismButton,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupInput,
-  PrismLabel,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
 export const Route = createFileRoute("/forgot-password")({
   component: ForgotPassword,
 });
@@ -73,11 +70,11 @@ function ForgotPassword() {
         </div>
 
         {error && (
-          <PrismAlert variant="error">
+          <Alert variant="destructive">
             <AlertTriangleIcon />
-            <PrismAlertTitle>Erro ao solicitar</PrismAlertTitle>
-            <PrismAlertDescription>{error}</PrismAlertDescription>
-          </PrismAlert>
+            <AlertTitle>Erro ao solicitar</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {success ? (
@@ -103,41 +100,34 @@ function ForgotPassword() {
               </p>
             </div>
 
-            <div>
-              <TextField
-                className="mb-6"
-                isRequired
-                name="email"
-                onChange={setEmail}
-                value={email}
+            <div className="mb-6">
+              <Label
+                className="mb-1.5 block cursor-pointer"
+                htmlFor="forgot-email"
               >
-                <PrismLabel className="mb-1.5 block cursor-pointer">
-                  E-mail
-                </PrismLabel>
-                <PrismInputGroup>
-                  <PrismInputGroupAddon
-                    align="inline-start"
-                    className="pr-1 pl-4"
-                  >
-                    <AtSignIcon className="size-5 opacity-40" />
-                  </PrismInputGroupAddon>
-                  <PrismInputGroupInput
-                    className="h-full px-3"
-                    placeholder="seu-email@dominio.com"
-                    type="email"
-                  />
-                </PrismInputGroup>
-              </TextField>
+                E-mail
+              </Label>
+              <InputGroup>
+                <InputGroupAddon align="inline-start" className="pr-1 pl-4">
+                  <AtSignIcon className="size-5 opacity-40" />
+                </InputGroupAddon>
+                <InputGroupInput
+                  className="h-full px-3"
+                  id="forgot-email"
+                  name="email"
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu-email@dominio.com"
+                  required
+                  type="email"
+                  value={email}
+                />
+              </InputGroup>
             </div>
 
             <div className="mt-6 flex justify-end">
-              <PrismButton
-                isDisabled={isSubmitting}
-                type="submit"
-                variant="default"
-              >
+              <Button disabled={isSubmitting} type="submit" variant="default">
                 {isSubmitting ? "Enviando..." : "Enviar E-mail de Recuperação"}
-              </PrismButton>
+              </Button>
             </div>
           </form>
         )}

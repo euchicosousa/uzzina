@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { PrismBadge, PrismButton, buttonVariants } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
 import { CommentInput } from "~/components/features/ActionComments/CommentInput";
 import { CommentList } from "~/components/features/ActionComments/CommentList";
 import { FileManagerDialog } from "~/components/features/media/FileManagerDialog";
@@ -298,9 +299,9 @@ function DashActionDetail({ actionId }: { actionId: string }) {
           >
             Voltar ao painel
           </Link>
-          <PrismButton size="sm" onClick={() => refetchAction()}>
+          <Button size="sm" onClick={() => refetchAction()}>
             Tentar novamente
-          </PrismButton>
+          </Button>
         </div>
       </div>
     );
@@ -371,7 +372,7 @@ function DashActionDetail({ actionId }: { actionId: string }) {
               </div>
               <div className="flex items-center gap-2">
                 <UPhaseIcon phase={currentPhase} variant="icon" />
-                <PrismBadge
+                <Badge
                   style={{
                     backgroundColor: `color-mix(in oklab, ${currentPhase?.color} 13.33%, transparent)`,
                     color: currentPhase?.color,
@@ -379,7 +380,7 @@ function DashActionDetail({ actionId }: { actionId: string }) {
                   variant="secondary"
                 >
                   {currentPhase?.title ?? action.phase}
-                </PrismBadge>
+                </Badge>
               </div>
             </div>
           </div>
@@ -436,16 +437,16 @@ function DashActionDetail({ actionId }: { actionId: string }) {
               </CloudinaryUpload>
 
               {workFiles.length > 0 && (
-                <PrismButton
+                <Button
                   aria-label={`Gerenciar arquivos, ${workFiles.length} arquivo${workFiles.length !== 1 ? "s" : ""}`}
-                  isDisabled={updateWorkFilesMutation.isPending}
-                  onPress={() => setWorkFilesOpen(true)}
+                  disabled={updateWorkFilesMutation.isPending}
+                  onClick={() => setWorkFilesOpen(true)}
                   size="xs"
                   variant="ghost"
                 >
                   {`${workFiles.length} arquivo${workFiles.length !== 1 ? "s" : ""}`}
                   <SlidersHorizontalIcon className="size-3.5" />
-                </PrismButton>
+                </Button>
               )}
             </div>
           </div>
@@ -487,9 +488,9 @@ function DashActionDetail({ actionId }: { actionId: string }) {
               ) : commentsError ? (
                 <div role="alert">
                   <p>Não foi possível carregar as observações.</p>
-                  <PrismButton onClick={() => refetchComments()}>
+                  <Button onClick={() => refetchComments()}>
                     Tentar novamente
-                  </PrismButton>
+                  </Button>
                 </div>
               ) : (
                 <CommentList

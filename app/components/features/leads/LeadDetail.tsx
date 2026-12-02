@@ -3,7 +3,8 @@ import { format, parseISO } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CheckCircle2Icon, ClockIcon, PhoneIcon } from "lucide-react";
 import { useMemo } from "react";
-import { PrismBadge, buttonVariants } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { buttonVariants } from "~/components/ui/button";
 interface LeadDetailProps {
   lead: Lead;
 }
@@ -52,19 +53,25 @@ export function LeadDetail({ lead }: LeadDetailProps) {
 
           <div className="mt-1 flex flex-wrap items-center gap-2">
             {lead.main_need && (
-              <PrismBadge className="capitalize" variant="secondary">
+              <Badge className="capitalize" variant="secondary">
                 Necessidade: {lead.main_need}
-              </PrismBadge>
+              </Badge>
             )}
 
             {lead.completed ? (
-              <PrismBadge variant="success">
+              <Badge
+                className="bg-success-background text-success"
+                variant="secondary"
+              >
                 <CheckCircle2Icon className="size-3.5" /> Concluído
-              </PrismBadge>
+              </Badge>
             ) : (
-              <PrismBadge variant="warning">
+              <Badge
+                className="bg-warning-background text-warning"
+                variant="secondary"
+              >
                 <ClockIcon className="size-3.5" /> Em andamento
-              </PrismBadge>
+              </Badge>
             )}
           </div>
         </div>

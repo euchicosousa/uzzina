@@ -1,18 +1,20 @@
-import { CalendarDate, parseDate } from "@internationalized/date";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale/pt-BR";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { I18nProvider } from "react-aria";
 import { toast } from "sonner";
+import { Button } from "~/components/ui/button";
+import { Calendar } from "~/components/ui/calendar";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
-  PrismButton,
-  PrismCalendar,
-  PrismCheckbox,
-  PrismDialog,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismInput,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import { UCelebrationPartnersSelector } from "~/components/uzzina/UCelebrationPartnersSelector";
 import { useAppContext } from "~/contexts/AppContext";
 import { getQuerySessionGeneration } from "~/lib/query-client";
@@ -25,6 +27,11 @@ import {
   updateCelebration,
 } from "~/models/celebrations";
 import type { Celebration } from "~/types";
+
+function parseLocalDate(isoDate: string): Date {
+  const [year, month, day] = isoDate.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
 
 function hasSameIdSet(left: string[], right: string[]): boolean {
   const leftSet = new Set(left);
@@ -47,6 +54,7 @@ export function CelebrationDialog({
   const client = useQueryClient();
   const titleId = useId();
   const titleErrorId = useId();
+  const holidayId = useId();
   const formId = useId();
 
   const activePartners = useMemo(
@@ -66,14 +74,10 @@ export function CelebrationDialog({
   );
 
   const [title, setTitle] = useState(celebration?.title ?? "");
-  const [date, setDate] = useState<CalendarDate | null>(() => {
-    if (celebration) return parseDate(celebration.date);
+  const [date, setDate] = useState<Date | undefined>(() => {
+    if (celebration) return parseLocalDate(celebration.date);
     const now = new Date();
-    return new CalendarDate(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      now.getDate(),
-    );
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate());
   });
   const [isHoliday, setIsHoliday] = useState(celebration?.is_holiday ?? false);
   const [selectedPartnerIds, setSelectedPartnerIds] = useState<string[]>([]);
@@ -157,18 +161,19 @@ export function CelebrationDialog({
     const existing = persistedCelebrationRef.current;
     try {
       const supabase = createSupabaseBrowserClient();
+      const formattedDate = format(date, "yyyy-MM-dd");
       const saved = existing
         ? await updateCelebration(
             supabase,
             existing.id,
             title.trim(),
-            date.toString(),
+            formattedDate,
             isHoliday,
           )
         : await createCelebration(
             supabase,
             title.trim(),
-            date.toString(),
+            formattedDate,
             isHoliday,
           );
       persistedCelebrationRef.current = saved;
@@ -246,140 +251,141 @@ export function CelebrationDialog({
   if (!person.admin) return null;
 
   return (
-    <PrismDialog
-      className="flex flex-col overflow-hidden"
-      size="xl"
-      isOpen
-      isDismissable={!pending}
-      isKeyboardDismissDisabled={pending}
+    <Dialog
+      open
       onOpenChange={(open) => {
-        if (!open && !saving.current) onClose();
+        if (!open && !saving.current && !pending) onClose();
       }}
-      showCloseButton={false}
     >
-      <div className="flex min-h-0 flex-col">
-        <PrismDialogHeader className="shrink-0">
-          <PrismDialogTitle>
-            {celebration
-              ? "Editar data comemorativa"
-              : "Criar data comemorativa"}
-          </PrismDialogTitle>
-        </PrismDialogHeader>
-        {/* Only the title lives in the form: the calendar renders a visually
-            hidden button without a type, which would otherwise become the
-            default button and move the month when Enter submits. */}
+      <DialogContent
+        className="flex max-h-[90dvh] flex-col overflow-hidden p-0 sm:max-w-3xl"
+        showCloseButton={false}
+      >
+        <div className="flex min-h-0 flex-col">
+          <DialogHeader className="shrink-0 px-5 pt-5 pb-2">
+            <DialogTitle>
+              {celebration
+                ? "Editar data comemorativa"
+                : "Criar data comemorativa"}
+            </DialogTitle>
+          </DialogHeader>
+          {/* Only the title lives in the form so Enter in the title submits
+              directly without triggering calendar navigation controls. */}
 
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto px-5 py-1 md:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)]">
-            <div className="flex flex-col gap-4">
-              <form
-                id={formId}
-                className="grid gap-2"
-                noValidate
-                onSubmit={submit}
-              >
-                <PrismInput
-                  aria-label="Título"
-                  autoFocus
-                  id={titleId}
-                  name="title"
-                  required
-                  disabled={pending}
-                  value={title}
-                  aria-invalid={titleError ? true : undefined}
-                  aria-describedby={titleError ? titleErrorId : undefined}
-                  onChange={(event) => {
-                    setTitle(event.target.value);
-                    setTitleError(null);
-                  }}
-                />
-                {titleError && (
-                  <p
-                    id={titleErrorId}
-                    role="alert"
-                    className="text-base text-error"
-                  >
-                    {titleError}
-                  </p>
-                )}
-              </form>
-              <div className="pt-1">
-                <PrismCheckbox
-                  isSelected={isHoliday}
-                  onChange={setIsHoliday}
-                  isDisabled={pending}
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto px-5 py-1 md:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)]">
+              <div className="flex flex-col gap-4">
+                <form
+                  id={formId}
+                  className="grid gap-2"
+                  noValidate
+                  onSubmit={submit}
                 >
-                  <span className="text-sm font-medium">É feriado</span>
-                </PrismCheckbox>
-              </div>
-              <div className="grid gap-2">
-                {/* The grid spans the dialog width while each day keeps a fixed
-                    square, so the calendar fills the space without oversized
-                    rows; today gets a dot so it stays distinct from the
-                    selected day, and days of other months (not selectable)
-                    are hidden while keeping their space. */}
-                <I18nProvider locale="pt-BR">
-                  <PrismCalendar
-                    aria-label="Data"
-                    captionLayout="dropdown"
-                    className="w-full bg-transparent **:data-outside-month:invisible [&_[data-today]>div]:after:absolute [&_[data-today]>div]:after:bottom-1 [&_[data-today]>div]:after:size-1 [&_[data-today]>div]:after:rounded-full [&_[data-today]>div]:after:bg-current [&_td>div]:aspect-auto [&_td>div>div]:mx-auto [&_td>div>div]:size-(--cell-size)"
-                    value={date}
-                    onChange={setDate}
-                    isDisabled={pending}
+                  <Input
+                    aria-label="Título"
+                    autoFocus
+                    id={titleId}
+                    name="title"
+                    required
+                    disabled={pending}
+                    value={title}
+                    aria-invalid={titleError ? true : undefined}
+                    aria-describedby={titleError ? titleErrorId : undefined}
+                    onChange={(event) => {
+                      setTitle(event.target.value);
+                      setTitleError(null);
+                    }}
                   />
-                </I18nProvider>
+                  {titleError && (
+                    <p
+                      id={titleErrorId}
+                      role="alert"
+                      className="text-base text-error"
+                    >
+                      {titleError}
+                    </p>
+                  )}
+                </form>
+                <div className="flex items-center gap-2 pt-1">
+                  <Checkbox
+                    checked={isHoliday}
+                    disabled={pending}
+                    id={holidayId}
+                    onCheckedChange={(checked) =>
+                      setIsHoliday(Boolean(checked))
+                    }
+                  />
+                  <Label
+                    className="cursor-pointer text-sm font-medium select-none"
+                    htmlFor={holidayId}
+                  >
+                    É feriado
+                  </Label>
+                </div>
+                <div className="grid gap-2">
+                  <Calendar
+                    captionLayout="dropdown"
+                    className="w-full bg-transparent"
+                    defaultMonth={date}
+                    disabled={pending}
+                    locale={ptBR}
+                    mode="single"
+                    onSelect={(selected) => setDate(selected)}
+                    selected={date}
+                    showOutsideDays={false}
+                  />
+                </div>
+              </div>
+
+              <div className="flex min-h-0 flex-col border-t border-border pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
+                <UCelebrationPartnersSelector
+                  partners={activePartners}
+                  selectedIds={selectedPartnerIds}
+                  onChange={setSelectedPartnerIds}
+                  isLoading={Boolean(celebration) && isLoadingPartners}
+                  loadError={
+                    celebration && isPartnersError
+                      ? "Não foi possível carregar os parceiros vinculados."
+                      : null
+                  }
+                  onRetryLoad={() => void refetchPartners()}
+                  isDisabled={pending}
+                  listClassName="md:max-h-[340px] md:overflow-y-auto"
+                />
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-col border-t border-border pt-4 md:border-t-0 md:border-l md:pt-0 md:pl-6">
-              <UCelebrationPartnersSelector
-                partners={activePartners}
-                selectedIds={selectedPartnerIds}
-                onChange={setSelectedPartnerIds}
-                isLoading={Boolean(celebration) && isLoadingPartners}
-                loadError={
-                  celebration && isPartnersError
-                    ? "Não foi possível carregar os parceiros vinculados."
-                    : null
-                }
-                onRetryLoad={() => void refetchPartners()}
-                isDisabled={pending}
-                listClassName="md:max-h-[340px] md:overflow-y-auto"
-              />
-            </div>
+            {error && (
+              <p
+                role="alert"
+                className="shrink-0 px-5 pt-2 text-base text-error"
+              >
+                {error}
+              </p>
+            )}
+
+            <DialogFooter className="shrink-0 flex-row justify-end px-5 py-3">
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={pending}
+                onClick={onClose}
+              >
+                Cancelar
+              </Button>
+              <Button type="submit" form={formId} disabled={isSubmitBlocked}>
+                {pending
+                  ? celebration
+                    ? "Salvando..."
+                    : "Criando..."
+                  : celebration
+                    ? "Salvar alterações"
+                    : "Criar data"}
+              </Button>
+            </DialogFooter>
           </div>
-
-          {error && (
-            <p role="alert" className="shrink-0 px-5 pt-2 text-base text-error">
-              {error}
-            </p>
-          )}
-
-          <PrismDialogFooter className="shrink-0 flex-row justify-end py-3">
-            <PrismButton
-              type="button"
-              variant="ghost"
-              isDisabled={pending}
-              onClick={onClose}
-            >
-              Cancelar
-            </PrismButton>
-            <PrismButton
-              type="submit"
-              form={formId}
-              isDisabled={isSubmitBlocked}
-            >
-              {pending
-                ? celebration
-                  ? "Salvando..."
-                  : "Criando..."
-                : celebration
-                  ? "Salvar alterações"
-                  : "Criar data"}
-            </PrismButton>
-          </PrismDialogFooter>
         </div>
-      </div>
-    </PrismDialog>
+      </DialogContent>
+    </Dialog>
   );
 }

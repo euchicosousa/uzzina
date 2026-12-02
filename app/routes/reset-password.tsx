@@ -7,22 +7,19 @@ import {
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate, createFileRoute } from "@tanstack/react-router";
-import { TextField } from "react-aria-components";
 import { toast } from "sonner";
 import { UZZINALogo } from "~/components/logo";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
 import {
-  PrismAlert,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismButton,
-  PrismInputGroup,
-  PrismInputGroupAddon,
-  PrismInputGroupButton,
-  PrismInputGroupInput,
-  PrismLabel,
-} from "~/components/prism";
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "~/components/ui/input-group";
+import { Label } from "~/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   component: ResetPassword,
 });
@@ -150,11 +147,11 @@ function ResetPassword() {
         </div>
 
         {error && (
-          <PrismAlert variant="error">
+          <Alert variant="destructive">
             <AlertTriangleIcon />
-            <PrismAlertTitle>Erro ao redefinir</PrismAlertTitle>
-            <PrismAlertDescription>{error}</PrismAlertDescription>
-          </PrismAlert>
+            <AlertTitle>Erro ao redefinir</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         )}
 
         {checkingSession ? (
@@ -174,37 +171,34 @@ function ResetPassword() {
             </div>
 
             <div>
-              <TextField
-                className="mb-6"
-                isRequired
-                name="password"
-                onChange={setPassword}
-                value={password}
-              >
-                <PrismLabel className="mb-1.5 block cursor-pointer">
+              <div className="mb-6">
+                <Label
+                  className="mb-1.5 block cursor-pointer"
+                  htmlFor="reset-password"
+                >
                   Nova Senha
-                </PrismLabel>
-                <PrismInputGroup>
-                  <PrismInputGroupAddon
-                    align="inline-start"
-                    className="pr-1 pl-4"
-                  >
+                </Label>
+                <InputGroup>
+                  <InputGroupAddon align="inline-start" className="pr-1 pl-4">
                     <LockIcon className="size-5 opacity-40" />
-                  </PrismInputGroupAddon>
-                  <PrismInputGroupInput
+                  </InputGroupAddon>
+                  <InputGroupInput
                     className="h-full px-3"
+                    id="reset-password"
+                    name="password"
+                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
+                    required
                     type={showPassword ? "text" : "password"}
+                    value={password}
                   />
-                  <PrismInputGroupAddon
-                    align="inline-end"
-                    className="pr-2 pl-1"
-                  >
-                    <PrismInputGroupButton
+                  <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+                    <InputGroupButton
                       aria-label={
                         showPassword ? "Ocultar senha" : "Mostrar senha"
                       }
                       onClick={() => setShowPassword(!showPassword)}
+                      size="icon-xs"
                       type="button"
                     >
                       {showPassword ? (
@@ -212,46 +206,45 @@ function ResetPassword() {
                       ) : (
                         <EyeOffIcon className="size-4" />
                       )}
-                    </PrismInputGroupButton>
-                  </PrismInputGroupAddon>
-                </PrismInputGroup>
-              </TextField>
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+              </div>
 
-              <TextField
-                className="mb-6"
-                isRequired
-                name="confirmPassword"
-                onChange={setConfirmPassword}
-                value={confirmPassword}
-              >
-                <PrismLabel className="mb-1.5 block cursor-pointer">
+              <div className="mb-6">
+                <Label
+                  className="mb-1.5 block cursor-pointer"
+                  htmlFor="reset-confirm-password"
+                >
                   Confirmar Nova Senha
-                </PrismLabel>
-                <PrismInputGroup>
-                  <PrismInputGroupAddon
-                    align="inline-start"
-                    className="pr-1 pl-4"
-                  >
+                </Label>
+                <InputGroup>
+                  <InputGroupAddon align="inline-start" className="pr-1 pl-4">
                     <LockIcon className="size-5 opacity-40" />
-                  </PrismInputGroupAddon>
-                  <PrismInputGroupInput
+                  </InputGroupAddon>
+                  <InputGroupInput
                     className="h-full px-3"
+                    id="reset-confirm-password"
+                    name="confirmPassword"
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repita a nova senha"
+                    required
                     type="password"
+                    value={confirmPassword}
                   />
-                </PrismInputGroup>
-              </TextField>
+                </InputGroup>
+              </div>
             </div>
 
             <div className="mt-6 flex justify-end">
-              <PrismButton
-                isDisabled={loading || !!error}
+              <Button
+                disabled={loading || !!error}
                 type="submit"
                 variant="default"
               >
                 {loading ? "Salvando..." : "Redefinir Senha e Entrar"}
                 {!loading && <KeyIcon className="size-3.5" />}
-              </PrismButton>
+              </Button>
             </div>
           </form>
         )}
