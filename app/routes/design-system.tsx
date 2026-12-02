@@ -41,6 +41,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "~/components/ui/alert-dialog";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarGroup,
+  AvatarGroupCount,
+} from "~/components/ui/avatar";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -1078,7 +1084,99 @@ function DesignSystemPage() {
             </Card>
           </section>
 
-          {/* 10. Tooltip & Sonner Toast */}
+          {/* 10. Avatar & AvatarGroup */}
+          <section className="flex flex-col gap-4">
+            <h2 className="text-lg font-semibold">Avatar &amp; AvatarGroup</h2>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Escalas (xs, sm, default, lg)</CardTitle>
+                  <CardDescription>
+                    Recorte transparente em meia-lua sem borda branca.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  {(["xs", "sm", "default", "lg"] as const).map((size) => (
+                    <div key={size} className="flex items-center gap-4">
+                      <span className="w-16 font-mono text-xs text-muted-foreground">
+                        {size}
+                      </span>
+                      <AvatarGroup>
+                        <Avatar size={size}>
+                          <AvatarFallback className="bg-amber-500 text-white">
+                            CH
+                          </AvatarFallback>
+                        </Avatar>
+                        <Avatar size={size}>
+                          <AvatarFallback className="bg-sky-600 text-white">
+                            MA
+                          </AvatarFallback>
+                        </Avatar>
+                        <Avatar size={size}>
+                          <AvatarFallback className="bg-emerald-600 text-white">
+                            LU
+                          </AvatarFallback>
+                        </Avatar>
+                        <AvatarGroupCount>+3</AvatarGroupCount>
+                      </AvatarGroup>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Sobre superfícies coloridas</CardTitle>
+                  <CardDescription>
+                    O recorte deixa a cor do card aparecer entre os avatares.
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3">
+                  <div
+                    className="phase-surface flex items-center justify-between rounded-2xl p-4 ring-1"
+                    style={
+                      {
+                        "--phase-color": "oklch(0.7049 0.1867 47.6)",
+                      } as React.CSSProperties
+                    }
+                  >
+                    <span className="text-sm font-medium">Fase suave</span>
+                    <AvatarGroup>
+                      <Avatar size="sm">
+                        <AvatarFallback className="bg-neutral-900 text-white">
+                          CN
+                        </AvatarFallback>
+                      </Avatar>
+                      <Avatar size="sm">
+                        <AvatarFallback className="bg-amber-600 text-white">
+                          PK
+                        </AvatarFallback>
+                      </Avatar>
+                      <AvatarGroupCount>+2</AvatarGroupCount>
+                    </AvatarGroup>
+                  </div>
+                  <div className="late-surface flex items-center justify-between rounded-2xl p-4 ring-1">
+                    <span className="text-sm font-medium">Ação atrasada</span>
+                    <AvatarGroup>
+                      <Avatar size="xs">
+                        <AvatarFallback className="bg-neutral-900 text-white">
+                          C
+                        </AvatarFallback>
+                      </Avatar>
+                      <Avatar size="xs">
+                        <AvatarFallback className="bg-rose-600 text-white">
+                          M
+                        </AvatarFallback>
+                      </Avatar>
+                      <AvatarGroupCount>+4</AvatarGroupCount>
+                    </AvatarGroup>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </section>
+
+          {/* 11. Tooltip & Sonner Toast */}
           <section className="flex flex-col gap-4 pb-12">
             <h2 className="text-lg font-semibold">
               Tooltip &amp; Sonner Toast

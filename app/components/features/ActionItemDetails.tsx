@@ -1,6 +1,7 @@
 import { cn } from "~/lib/utils";
 import { SignalIcon } from "lucide-react";
-import { UAvatarGroup } from "~/components/uzzina/UAvatar";
+import { AvatarGroup } from "~/components/ui/avatar";
+import { UAvatar } from "~/components/uzzina/UAvatar";
 import { useAppContext } from "~/contexts/AppContext";
 import {
   PRIORITIES,
@@ -39,43 +40,29 @@ export function ActionItemPartners({
   partners: Partner[];
   size?: (typeof SIZE)[keyof typeof SIZE];
 }) {
+  const title = partners.map((p) => p.short.toLocaleUpperCase()).join(", ");
+  const renderGroup = (resolvedSize: (typeof SIZE)[keyof typeof SIZE]) => (
+    <AvatarGroup title={title}>
+      {partners.map((partner) => (
+        <UAvatar
+          key={`${action.id}-${partner.id}`}
+          id={`${action.id}-${partner.id}`}
+          fallback={partner.short.toLocaleUpperCase()}
+          image={partner.image}
+          backgroundColor={partner.colors[0]}
+          color={partner.colors[1]}
+          size={resolvedSize}
+        />
+      ))}
+    </AvatarGroup>
+  );
+
   return size ? (
-    <UAvatarGroup
-      avatars={partners.map((partner) => ({
-        id: `${action.id}-${partner.id}`,
-        fallback: partner.short.toLocaleUpperCase(),
-        image: partner.image,
-        backgroundColor: partner.colors[0],
-        color: partner.colors[1],
-      }))}
-      size={size}
-    />
+    renderGroup(size)
   ) : (
     <>
-      <div className="@xs:hidden">
-        <UAvatarGroup
-          avatars={partners.map((partner) => ({
-            id: `${action.id}-${partner.id}`,
-            fallback: partner.short.toLocaleUpperCase(),
-            image: partner.image,
-            backgroundColor: partner.colors[0],
-            color: partner.colors[1],
-          }))}
-          size={SIZE.xs}
-        />
-      </div>
-      <div className="hidden @xs:block">
-        <UAvatarGroup
-          avatars={partners.map((partner) => ({
-            id: `${action.id}-${partner.id}`,
-            fallback: partner.short.toLocaleUpperCase(),
-            image: partner.image,
-            backgroundColor: partner.colors[0],
-            color: partner.colors[1],
-          }))}
-          size={SIZE.sm}
-        />
-      </div>
+      <div className="@xs:hidden">{renderGroup(SIZE.xs)}</div>
+      <div className="hidden @xs:block">{renderGroup(SIZE.sm)}</div>
     </>
   );
 }
@@ -90,14 +77,19 @@ export function ActionItemResponsibles({
   size?: (typeof SIZE)[keyof typeof SIZE];
 }) {
   return (
-    <UAvatarGroup
-      avatars={responsibles.map((person) => ({
-        id: `${action.id}-${person.id}`,
-        fallback: person.short.toLocaleUpperCase(),
-        image: person.image,
-      }))}
-      size={size || SIZE.sm}
-    />
+    <AvatarGroup
+      title={responsibles.map((p) => p.short.toLocaleUpperCase()).join(", ")}
+    >
+      {responsibles.map((person) => (
+        <UAvatar
+          key={`${action.id}-${person.id}`}
+          id={`${action.id}-${person.id}`}
+          fallback={person.short.toLocaleUpperCase()}
+          image={person.image}
+          size={size || SIZE.sm}
+        />
+      ))}
+    </AvatarGroup>
   );
 }
 

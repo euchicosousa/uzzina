@@ -16,7 +16,8 @@ import { useAppContext } from "~/contexts/AppContext";
 import { cn } from "~/lib/utils";
 import type { Partner } from "~/types";
 import { getFormattedPartnersName } from "~/utils";
-import { UAvatar, UAvatarGroup } from "./UAvatar";
+import { AvatarGroup, AvatarGroupCount } from "~/components/ui/avatar";
+import { UAvatar } from "./UAvatar";
 import {
   UComboboxTrigger,
   getTriggerAvatarPadding,
@@ -109,17 +110,24 @@ export function UPartnersCombobox({
         }
       >
         {hasSelection ? (
-          <UAvatarGroup
-            avatars={currentPartners.map((partner) => ({
-              id: partner.id,
-              fallback: partner?.short,
-              image: partner.image,
-              backgroundColor: partner?.colors[0],
-              color: partner?.colors[1],
-            }))}
-            clampAt={2}
-            size={footerAvatarSize}
-          />
+          <AvatarGroup
+            title={currentPartners.map((p) => p.short).join(", ")}
+          >
+            {currentPartners.slice(0, 2).map((partner) => (
+              <UAvatar
+                key={partner.id}
+                id={partner.id}
+                fallback={partner?.short}
+                image={partner.image}
+                backgroundColor={partner?.colors[0]}
+                color={partner?.colors[1]}
+                size={footerAvatarSize}
+              />
+            ))}
+            {currentPartners.length > 2 && (
+              <AvatarGroupCount>+{currentPartners.length - 2}</AvatarGroupCount>
+            )}
+          </AvatarGroup>
         ) : (
           <UAvatar fallback="P" size={footerAvatarSize} />
         )}

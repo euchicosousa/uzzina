@@ -1,16 +1,8 @@
-import { useId } from "react";
 import { SIZE } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
-type UAvatarGroupProps = {
-  avatars: UAvatarItem[];
-  size?: (typeof SIZE)[keyof typeof SIZE];
-  clampAt?: number;
-  title?: string;
-  /** Overrides the size classes of every avatar in the group. */
-  avatarClassName?: string;
-};
-type UAvatarItem = {
+
+export type UAvatarItem = {
   id?: string;
   fallback: string;
   image?: string | null | undefined;
@@ -20,49 +12,24 @@ type UAvatarItem = {
   backgroundColor?: string;
   color?: string;
 };
-export function UAvatarGroup({
-  avatars,
-  size = SIZE.md,
-  clampAt,
-  title,
-  avatarClassName,
-}: UAvatarGroupProps) {
-  const groupId = useId();
-  const sizeClasses =
-    {
-      xs: "-space-x-0.5",
-      sm: "-space-x-0.5",
-      md: "-space-x-1",
-      lg: "-space-x-2",
-      xl: "-space-x-2",
-      "2xl": "-space-x-2",
-    }[size as keyof typeof SIZE] || "-space-x-2";
-  const effectiveClampAt = clampAt || avatars.length;
-  return (
-    <div
-      className={cn(sizeClasses, "flex")}
-      title={title || avatars.map((avatar) => avatar.fallback).join(", ")}
-    >
-      {avatars.slice(0, effectiveClampAt).map((avatar, index) => (
-        <UAvatar
-          {...avatar}
-          className={cn(avatarClassName, avatar.className)}
-          id={avatar.id ? `${groupId}-${avatar.id}` : undefined}
-          // biome-ignore lint/suspicious/noArrayIndexKey: index is required to guarantee uniqueness when duplicate avatars are mapped
-          key={`${avatar.id || avatar.fallback}-${index}`}
-          size={size}
-        />
-      ))}
-      {effectiveClampAt < avatars.length && (
-        <UAvatar
-          className={avatarClassName}
-          fallback={`+${avatars.length - effectiveClampAt}`}
-          size={size}
-        />
-      )}
-    </div>
-  );
+
+function toShadcnAvatarSize(
+  size: (typeof SIZE)[keyof typeof SIZE],
+): "xs" | "sm" | "default" | "lg" {
+  switch (size) {
+    case SIZE.xs:
+      return "xs";
+    case SIZE.sm:
+      return "sm";
+    case SIZE.lg:
+    case SIZE.xl:
+    case SIZE["2xl"]:
+      return "lg";
+    default:
+      return "default";
+  }
 }
+
 export function UAvatar({
   id,
   fallback,
@@ -80,19 +47,20 @@ export function UAvatar({
         ? fallback.substring(0, 2)
         : fallback
   ).toUpperCase();
-  const sizeClasses =
-    {
-      xs: `size-4`,
-      sm: `size-6`,
-      md: `size-8`,
-      lg: `size-12`,
-      xl: `size-18`,
-      "2xl": `size-24`,
-    }[size as keyof typeof SIZE] || `size-8`;
+
+  const extraSizeClass =
+    size === SIZE.lg
+      ? "size-12"
+      : size === SIZE.xl
+        ? "size-18"
+        : size === SIZE["2xl"]
+          ? "size-24"
+          : undefined;
+
   const textClasses =
     fallbackText.length <= 2
       ? {
-          xs: "text-[10px]",
+          xs: "text-[8px]",
           sm: "text-[10px]",
           md: "text-[12px]",
           lg: "text-[18px]",
@@ -116,6 +84,7 @@ export function UAvatar({
             xl: "text-[20px] tracking-[2px]",
             "2xl": "text-[30px] tracking-[2px]",
           }[size as keyof typeof SIZE];
+
   const styles =
     backgroundColor && color
       ? {
@@ -123,10 +92,12 @@ export function UAvatar({
           color,
         }
       : undefined;
+
   return (
     <Avatar
+      size={toShadcnAvatarSize(size)}
       className={cn(
-        sizeClasses,
+        extraSizeClass,
         textClasses,
         "p-0 leading-none font-bold",
         className,
@@ -143,6 +114,7 @@ export function UAvatar({
     </Avatar>
   );
 }
+
 export function getShortText(text: string) {
   return text.length <= 3 ? (
     text

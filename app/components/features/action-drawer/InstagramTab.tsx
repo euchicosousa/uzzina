@@ -9,7 +9,8 @@ import { useRef, useState } from "react";
 import { ContentFilesManager } from "~/components/features/media/InstagramContent";
 import { InstagramPreview } from "~/components/features/media/InstagramPreview";
 import { RichTextEditor } from "~/components/features/RichTextEditor";
-import { UAvatarGroup } from "~/components/uzzina/UAvatar";
+import { AvatarGroup } from "~/components/ui/avatar";
+import { UAvatar } from "~/components/uzzina/UAvatar";
 import { Button } from "~/components/ui/button";
 import { ButtonGroup } from "~/components/ui/button-group";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
@@ -232,14 +233,19 @@ export function InstagramTab({
               data-writing-controls
             >
               <div className="flex min-w-0 shrink items-center gap-2">
-                <UAvatarGroup
-                  avatars={currentPartners.map((partner) => ({
-                    fallback: partner.short,
-                    backgroundColor: partner.colors[0],
-                    color: partner.colors[1],
-                    image: partner.image,
-                  }))}
-                />
+                <AvatarGroup
+                  title={currentPartners.map((p) => p.short).join(", ")}
+                >
+                  {currentPartners.map((partner) => (
+                    <UAvatar
+                      key={partner.id}
+                      fallback={partner.short}
+                      backgroundColor={partner.colors[0]}
+                      color={partner.colors[1]}
+                      image={partner.image}
+                    />
+                  ))}
+                </AvatarGroup>
                 <div
                   className="truncate text-sm font-medium"
                   title={getFormattedPartnersName(currentPartners)}
@@ -350,14 +356,19 @@ export function InstagramTab({
               data-writing-controls
             >
               <div className="flex min-w-0 shrink items-center gap-2">
-                <UAvatarGroup
-                  avatars={currentPartners.map((partner) => ({
-                    fallback: partner.short,
-                    backgroundColor: partner.colors[0],
-                    color: partner.colors[1],
-                    image: partner.image,
-                  }))}
-                />
+                <AvatarGroup
+                  title={currentPartners.map((p) => p.short).join(", ")}
+                >
+                  {currentPartners.map((partner) => (
+                    <UAvatar
+                      key={partner.id}
+                      fallback={partner.short}
+                      backgroundColor={partner.colors[0]}
+                      color={partner.colors[1]}
+                      image={partner.image}
+                    />
+                  ))}
+                </AvatarGroup>
                 <div
                   className="truncate text-sm font-medium"
                   title={getFormattedPartnersName(currentPartners)}

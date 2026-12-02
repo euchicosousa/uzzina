@@ -39,7 +39,8 @@ import { QUERY_KEYS } from "~/lib/query-keys";
 import { fetchAllLateActions } from "~/lib/supabase.queries";
 import { cn } from "~/lib/utils";
 import type { Action, Partner, Person } from "~/types";
-import { UAvatar, UAvatarGroup } from "../uzzina/UAvatar";
+import { AvatarGroup, AvatarGroupCount } from "~/components/ui/avatar";
+import { UAvatar } from "../uzzina/UAvatar";
 export function AppBar({
   partners,
   person,
@@ -206,16 +207,23 @@ function PartnerFilterPopover({
       >
         {isAtHome ? (
           partnerFilters.length > 0 ? (
-            <UAvatarGroup
-              avatars={activePartners.map((partner) => ({
-                fallback: partner.short,
-                image: partner.image,
-                backgroundColor: partner.colors[0],
-                color: partner.colors[1],
-              }))}
-              clampAt={3}
-              size={SIZE.sm}
-            />
+            <AvatarGroup
+              title={activePartners.map((partner) => partner.short).join(", ")}
+            >
+              {activePartners.slice(0, 3).map((partner) => (
+                <UAvatar
+                  key={partner.id}
+                  fallback={partner.short}
+                  image={partner.image}
+                  backgroundColor={partner.colors[0]}
+                  color={partner.colors[1]}
+                  size={SIZE.sm}
+                />
+              ))}
+              {activePartners.length > 3 && (
+                <AvatarGroupCount>+{activePartners.length - 3}</AvatarGroupCount>
+              )}
+            </AvatarGroup>
           ) : (
             <HandshakeIcon />
           )

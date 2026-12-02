@@ -1,7 +1,8 @@
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { PlusIcon } from "lucide-react";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { UAvatarGroup } from "~/components/uzzina/UAvatar";
+import { AvatarGroup } from "~/components/ui/avatar";
+import { UAvatar } from "~/components/uzzina/UAvatar";
 import { getAllClients } from "~/models/clients";
 import { UAdminItemCard } from "~/components/uzzina/UAdminItemCard";
 import { useAppContext } from "~/contexts/AppContext";
@@ -81,16 +82,24 @@ function AdminClientsPage() {
                 <UAdminItemCard
                   key={client.id}
                   badge={
-                    <UAvatarGroup
-                      avatars={clientPartners.slice(0, 3).map((p: Partner) => ({
-                        id: p?.id || "",
-                        fallback: p?.short || "?",
-                        image: p?.image,
-                        backgroundColor: p?.colors?.[0],
-                        color: p?.colors?.[1],
-                      }))}
-                      size="sm"
-                    />
+                    <AvatarGroup
+                      title={clientPartners
+                        .slice(0, 3)
+                        .map((p: Partner) => p?.short || "?")
+                        .join(", ")}
+                    >
+                      {clientPartners.slice(0, 3).map((p: Partner) => (
+                        <UAvatar
+                          key={p?.id || p?.slug}
+                          id={p?.id || ""}
+                          fallback={p?.short || "?"}
+                          image={p?.image}
+                          backgroundColor={p?.colors?.[0]}
+                          color={p?.colors?.[1]}
+                          size="sm"
+                        />
+                      ))}
+                    </AvatarGroup>
                   }
                   fallback={client.name || "??"}
                   image={client.image}

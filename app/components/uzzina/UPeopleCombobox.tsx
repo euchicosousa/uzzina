@@ -21,7 +21,8 @@ import { fetchPeople } from "~/lib/supabase.queries";
 import { cn } from "~/lib/utils";
 import type { Partner, Person } from "~/types";
 import { getFormattedPeopleName } from "~/utils";
-import { UAvatar, UAvatarGroup } from "./UAvatar";
+import { AvatarGroup, AvatarGroupCount } from "~/components/ui/avatar";
+import { UAvatar } from "./UAvatar";
 import {
   UComboboxTrigger,
   getTriggerAvatarPadding,
@@ -287,15 +288,24 @@ export function UPeopleCombobox({
       >
         {isIconOnly ? (
           currentSelectedPeople.length > 0 ? (
-            <UAvatarGroup
-              avatars={currentSelectedPeople.map((p) => ({
-                id: p.id,
-                fallback: p.short,
-                image: p.image,
-              }))}
-              clampAt={clampAt ?? 2}
-              size={avatarSize}
-            />
+            <AvatarGroup
+              title={currentSelectedPeople.map((p) => p.short).join(", ")}
+            >
+              {currentSelectedPeople.slice(0, clampAt ?? 2).map((p) => (
+                <UAvatar
+                  key={p.id}
+                  id={p.id}
+                  fallback={p.short}
+                  image={p.image}
+                  size={avatarSize}
+                />
+              ))}
+              {currentSelectedPeople.length > (clampAt ?? 2) && (
+                <AvatarGroupCount>
+                  +{currentSelectedPeople.length - (clampAt ?? 2)}
+                </AvatarGroupCount>
+              )}
+            </AvatarGroup>
           ) : (
             <Icon className={contentSizeClass} />
           )
@@ -308,15 +318,27 @@ export function UPeopleCombobox({
               </>
             ) : (
               <>
-                <UAvatarGroup
-                  avatars={currentSelectedPeople.map((p) => ({
-                    id: p.id,
-                    fallback: p.short,
-                    image: p.image,
-                  }))}
-                  clampAt={clampAt}
-                  size={avatarSize}
-                />
+                <AvatarGroup
+                  title={currentSelectedPeople.map((p) => p.short).join(", ")}
+                >
+                  {currentSelectedPeople
+                    .slice(0, clampAt ?? currentSelectedPeople.length)
+                    .map((p) => (
+                      <UAvatar
+                        key={p.id}
+                        id={p.id}
+                        fallback={p.short}
+                        image={p.image}
+                        size={avatarSize}
+                      />
+                    ))}
+                  {clampAt !== undefined &&
+                    currentSelectedPeople.length > clampAt && (
+                      <AvatarGroupCount>
+                        +{currentSelectedPeople.length - clampAt}
+                      </AvatarGroupCount>
+                    )}
+                </AvatarGroup>
                 <div className="truncate">
                   {currentSelectedPeople.length > 1
                     ? currentSelectedPeople.map((p) => p.name).join(", ")

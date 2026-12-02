@@ -14,7 +14,8 @@ import {
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Textarea } from "~/components/ui/textarea";
-import { UAvatar, UAvatarGroup } from "~/components/uzzina/UAvatar";
+import { AvatarGroup } from "~/components/ui/avatar";
+import { UAvatar } from "~/components/uzzina/UAvatar";
 import { SIZE } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
 import { UserIcon } from "lucide-react";
@@ -121,23 +122,19 @@ export function CommentInput({
                   <span>Notificar responsáveis</span>
                 </>
               ) : (
-                <UAvatarGroup
-                  avatars={
-                    selectedPeople.length > 0
-                      ? selectedPeople.map((p) => ({
-                          image: p.image,
-                          id: p.user_id,
-                          fallback: p.name.substring(0, 2).toUpperCase(),
-                        }))
-                      : [
-                          {
-                            id: "responsaveis",
-                            fallback: "R",
-                          },
-                        ]
-                  }
-                  size={SIZE.xs}
-                />
+                <AvatarGroup
+                  title={selectedPeople.map((p) => p.name).join(", ")}
+                >
+                  {selectedPeople.map((p) => (
+                    <UAvatar
+                      key={p.user_id}
+                      id={p.user_id}
+                      image={p.image}
+                      fallback={p.name.substring(0, 2).toUpperCase()}
+                      size={SIZE.xs}
+                    />
+                  ))}
+                </AvatarGroup>
               )}
               {selectedPeople.length > 0 && (
                 <span>{getFormattedPeopleName(selectedPeople)}</span>

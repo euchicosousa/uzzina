@@ -142,7 +142,7 @@ function VividPhasePreview({
             style={{
               backgroundColor:
                 isDark && darkTone === "dim"
-                  ? `color-mix(in oklch, ${phase.color} 70%, var(--background))`
+                  ? `color-mix(in oklab, ${phase.color} 70%, var(--background))`
                   : phase.color,
               color: textTone === "light" ? "#ffffff" : "#09090b",
             }}

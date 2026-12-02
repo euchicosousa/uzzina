@@ -154,30 +154,91 @@ iframe[data-test="uw-iframe"] {
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.65);
 }
 
-/* Action card phase & late data-color surfaces (using pure shadcn tokens) */
+/* Action card phase & late data-color surfaces (opaque oklab mix over --background) */
 @utility phase-surface {
   background-color: color-mix(
-    in oklch,
-    var(--phase-color, var(--card)) 10%,
-    var(--card)
+    in oklab,
+    var(--phase-color, var(--background)) 14%,
+    var(--background)
   );
-  border-color: color-mix(
-    in oklch,
-    var(--phase-color, var(--border)) 28%,
-    var(--border)
+  --tw-ring-color: color-mix(
+    in oklab,
+    var(--phase-color, var(--border)) 42%,
+    transparent
   );
+  --tw-shadow-color: color-mix(
+    in oklab,
+    var(--phase-color, var(--foreground)) 35%,
+    transparent
+  );
+  &:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--phase-color, var(--background)) 22%,
+      var(--background)
+    );
+    --tw-ring-color: color-mix(
+      in oklab,
+      var(--phase-color, var(--border)) 58%,
+      transparent
+    );
+  }
+}
+
+@utility late-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--destructive) 10%,
+    var(--background)
+  );
+  color: var(--destructive);
+  --tw-ring-color: color-mix(in oklab, var(--destructive) 42%, transparent);
+  --tw-shadow-color: color-mix(in oklab, var(--destructive) 30%, transparent);
+  &:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--destructive) 18%,
+      var(--background)
+    );
+    --tw-ring-color: color-mix(in oklab, var(--destructive) 58%, transparent);
+  }
+}
+
+.dark .late-surface {
+  background-color: color-mix(
+    in oklab,
+    var(--destructive) 18%,
+    var(--background)
+  );
+  &:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--destructive) 26%,
+      var(--background)
+    );
+  }
 }
 
 @utility phase-vivid {
-  background-color: var(--phase-color, var(--card));
+  background-color: var(--phase-color, var(--muted));
   color: #09090b;
+  --tw-ring-color: color-mix(
+    in oklab,
+    var(--phase-color, var(--border)) 70%,
+    black
+  );
+  --tw-shadow-color: color-mix(
+    in oklab,
+    var(--phase-color, var(--foreground)) 45%,
+    transparent
+  );
 }
 
 .dark [data-vivid-dark="dim"] .phase-vivid,
 .dark[data-vivid-dark="dim"] .phase-vivid {
   background-color: color-mix(
-    in oklch,
-    var(--phase-color, var(--card)) 70%,
+    in oklab,
+    var(--phase-color, var(--muted)) 70%,
     var(--background)
   );
 }
@@ -186,16 +247,35 @@ iframe[data-test="uw-iframe"] {
   color: #ffffff;
 }
 
-@utility late-surface {
-  background-color: color-mix(
-    in oklch,
-    var(--destructive) 8%,
-    var(--card)
+/* AvatarGroup transparent crescent cutout (works on any surface color) */
+.avatar-group-cutout {
+  --avatar-overlap: 0.5rem;
+  --avatar-cutout-gap: 1.5px;
+}
+
+.avatar-group-cutout:has([data-size="sm"]) {
+  --avatar-overlap: 0.375rem;
+}
+
+.avatar-group-cutout:has([data-size="xs"]) {
+  --avatar-overlap: 0.25rem;
+  --avatar-cutout-gap: 1px;
+}
+
+.avatar-group-cutout > :not(:first-child) {
+  margin-left: calc(var(--avatar-overlap) * -1);
+}
+
+.avatar-group-cutout > [data-slot="avatar"]:not(:last-child) {
+  -webkit-mask-image: radial-gradient(
+    circle at calc(150% - var(--avatar-overlap)) 50%,
+    transparent calc(50% + var(--avatar-cutout-gap)),
+    black calc(50% + var(--avatar-cutout-gap) + 0.75px)
   );
-  border-color: color-mix(
-    in oklch,
-    var(--destructive) 35%,
-    var(--border)
+  mask-image: radial-gradient(
+    circle at calc(150% - var(--avatar-overlap)) 50%,
+    transparent calc(50% + var(--avatar-cutout-gap)),
+    black calc(50% + var(--avatar-cutout-gap) + 0.75px)
   );
 }
 

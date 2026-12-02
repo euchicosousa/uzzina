@@ -4,7 +4,8 @@ import Color from "color";
 import { type CATEGORIES, DATE_TIME_DISPLAY, SIZE } from "~/lib/CONSTANTS";
 import { getFormattedDateTime, UIcons, isSprint } from "~/utils";
 import { cn } from "~/lib/utils";
-import { UAvatarGroup } from "../uzzina/UAvatar";
+import { AvatarGroup } from "~/components/ui/avatar";
+import { UAvatar } from "../uzzina/UAvatar";
 import { getPeople } from "~/utils/filter";
 import { resolveActionColor } from "~/utils/uzzina-utils";
 import { usePartnerTopics } from "~/hooks/usePartnerTopics";
@@ -154,14 +155,18 @@ function ContentResponsibles({
     queryFn: fetchPeople,
     staleTime: 30 * 60 * 1000,
   });
+  const responsiblePeople = getPeople(responsibles, people);
   return (
-    <UAvatarGroup
-      avatars={getPeople(responsibles, people).map((responsible: Person) => ({
-        id: responsible.user_id,
-        fallback: responsible.name,
-        image: responsible.image,
-      }))}
-      size={SIZE.sm}
-    />
+    <AvatarGroup title={responsiblePeople.map((p: Person) => p.name).join(", ")}>
+      {responsiblePeople.map((responsible: Person) => (
+        <UAvatar
+          key={responsible.user_id}
+          id={responsible.user_id}
+          fallback={responsible.name}
+          image={responsible.image}
+          size={SIZE.sm}
+        />
+      ))}
+    </AvatarGroup>
   );
 }
