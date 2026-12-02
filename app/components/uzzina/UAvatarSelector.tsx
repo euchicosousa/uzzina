@@ -136,7 +136,7 @@ export function UAvatarSelector({
                   {option.subtitle && (
                     <span
                       className={cn(
-                        "truncate text-xs leading-tight text-secondary-foreground",
+                        "truncate text-xs leading-tight text-muted-foreground",
                         variant === "secondary" &&
                           "group-data-pressed/toggle:text-primary-foreground",
                       )}

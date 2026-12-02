@@ -152,7 +152,7 @@ export function FilePreviewPanel({
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4">
         {failed || !type ? (
           <div className="flex min-h-full flex-col items-center justify-center gap-3 text-center">
-            <p className="text-sm text-secondary-foreground">
+            <p className="text-sm text-muted-foreground">
               Não foi possível visualizar este arquivo.
             </p>
             <a

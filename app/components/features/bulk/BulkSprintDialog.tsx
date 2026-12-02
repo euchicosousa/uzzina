@@ -71,7 +71,7 @@ export function BulkSprintDialog({
             {people.map((person: Person) => (
               <ToggleGroupItem
                 key={person.user_id}
-                className="flex h-auto min-w-0 flex-col items-center justify-center gap-2 rounded-xl p-3 squircle"
+                className="flex h-auto min-w-0 flex-col items-center justify-center gap-2 rounded-xl p-3"
                 value={person.user_id}
               >
                 <UAvatar

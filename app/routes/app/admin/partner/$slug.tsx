@@ -389,7 +389,7 @@ function AdminPartnerEditPage() {
     return (
       <div className="flex h-full w-full items-center justify-center gap-4 bg-background">
         <ULoader size="2xl" className="text-primary" />
-        <p className="animate-pulse text-sm font-medium text-secondary-foreground">
+        <p className="animate-pulse text-sm font-medium text-muted-foreground">
           Carregando parceiro...
         </p>
       </div>
@@ -464,7 +464,7 @@ function AdminPartnerEditPage() {
                 <span>Logotipo da Marca</span>
                 {savingFields.has("image") && <ULoader />}
               </div>
-              <div className="text-sm text-secondary-foreground">
+              <div className="text-sm text-muted-foreground">
                 Clique para fazer upload e recortar
               </div>
               {imageUrl && (
@@ -566,7 +566,7 @@ function AdminPartnerEditPage() {
             <input name="context" type="hidden" value={contextValue} />
             <div
               data-focus-editor=""
-              className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input text-base transition-[color,box-shadow] duration-200 outline-none squircle md:text-sm"
+              className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input/30 text-base transition-[color,box-shadow] duration-200 outline-none md:text-sm"
             >
               <Suspense fallback={<Skeleton className="h-full w-full" />}>
                 <Tiptap
@@ -600,7 +600,7 @@ function AdminPartnerEditPage() {
             <input name="voice" type="hidden" value={voiceValue} />
             <div
               data-focus-editor=""
-              className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input text-base transition-[color,box-shadow] duration-200 outline-none squircle md:text-sm"
+              className="min-h-30 overflow-hidden rounded-2xl border border-transparent bg-input/30 text-base transition-[color,box-shadow] duration-200 outline-none md:text-sm"
             >
               <Suspense fallback={<Skeleton className="h-full w-full" />}>
                 <Tiptap
@@ -624,7 +624,7 @@ function AdminPartnerEditPage() {
             <div className="flex flex-col gap-1">
               <Label htmlFor="planning-instructions">Direcionamento</Label>
               <p
-                className="text-xs text-secondary-foreground"
+                className="text-xs text-muted-foreground"
                 id="planning-instructions-description"
               >
                 Orientações padrão da marca para o planejamento de conteúdo.
@@ -857,7 +857,7 @@ function AdminPartnerEditPage() {
           </div>
 
           <Button
-            className="rounded-2xl squircle"
+            className="rounded-2xl"
             disabled={isSubmitting}
             type="submit"
           >

@@ -139,7 +139,7 @@ function AssetThumbnail({ asset }: { asset: CloudinaryAuditAsset }) {
     return (
       <img
         alt={asset.publicId}
-        className="size-14 shrink-0 rounded-xl border border-border bg-background object-cover squircle"
+        className="size-14 shrink-0 rounded-xl border border-border bg-background object-cover"
         loading="lazy"
         onError={() => setFailed(true)}
         src={asset.previewUrl}
@@ -155,7 +155,7 @@ function AssetThumbnail({ asset }: { asset: CloudinaryAuditAsset }) {
         : FileIcon;
 
   return (
-    <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-secondary-foreground squircle">
+    <div className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-background text-muted-foreground">
       <Icon className="size-6" />
     </div>
   );
@@ -180,12 +180,12 @@ function SummaryCard({
         : "text-foreground";
 
   return (
-    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4 squircle">
-      <span className="text-xs text-secondary-foreground">{label}</span>
+    <div className="flex flex-col gap-1 rounded-2xl border border-border bg-card p-4">
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className={`text-2xl font-bold tabular-nums ${valueClass}`}>
         {value}
       </span>
-      <span className="text-xs text-secondary-foreground">{hint}</span>
+      <span className="text-xs text-muted-foreground">{hint}</span>
     </div>
   );
 }
@@ -289,7 +289,7 @@ function SelectionActionBar({
   if (selectableCount === 0 && selectedCount === 0) return null;
 
   return (
-    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 squircle">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <Button
           disabled={
@@ -312,7 +312,7 @@ function SelectionActionBar({
         >
           Limpar seleção
         </Button>
-        <span className="text-xs text-secondary-foreground">
+        <span className="text-xs text-muted-foreground">
           <strong className="text-foreground">{selectedCount}</strong>{" "}
           selecionado(s) · {formatBytes(selectedBytes)} estimados
           {affectedActionsCount > 0 &&
@@ -373,10 +373,10 @@ function AssetList({
 
   return (
     <div className="flex flex-col gap-4 pt-4">
-      <p className="text-sm text-secondary-foreground">{notice}</p>
+      <p className="text-sm text-muted-foreground">{notice}</p>
 
       {items.length === 0 ? (
-        <div className="rounded-2xl border border-border bg-card p-6 text-sm text-secondary-foreground squircle">
+        <div className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">
           {emptyMessage}
         </div>
       ) : (
@@ -395,7 +395,7 @@ function AssetList({
 
               return (
                 <li
-                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3.5 text-sm squircle"
+                  className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-3.5 text-sm"
                   key={asset.assetKey}
                 >
                   {selection && (
@@ -448,7 +448,7 @@ function AssetList({
                           </Badge>
                         )}
                     </div>
-                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-secondary-foreground">
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
                       <span className="wrap-anywhere">
                         Pasta: {asset.folder}
                       </span>
@@ -937,12 +937,12 @@ function AdminCloudinaryPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <CloudIcon className="size-6 text-secondary-foreground" />
+            <CloudIcon className="size-6 text-muted-foreground" />
             <h1 className="pb-0 text-2xl font-bold text-foreground">
               Arquivos no Cloudinary
             </h1>
           </div>
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             Compara o catálogo completo do Cloudinary com todas as referências
             salvas na UZZINA. Exclua arquivos sem vínculo (&gt; 24h) ou remova
             mídias em uso ligadas a ações limpando os anexos automaticamente.
@@ -968,16 +968,16 @@ function AdminCloudinaryPage() {
 
       {isLoading ? (
         <div
-          className="flex min-h-60 items-center justify-center gap-4 rounded-2xl border border-border bg-card p-8 squircle"
+          className="flex min-h-60 items-center justify-center gap-4 rounded-2xl border border-border bg-card p-8"
           role="status"
         >
           <ULoader className="text-primary" size="2xl" />
-          <p className="animate-pulse text-sm font-medium text-secondary-foreground">
+          <p className="animate-pulse text-sm font-medium text-muted-foreground">
             Consultando catálogo do Cloudinary e referências no banco...
           </p>
         </div>
       ) : !data && !error ? (
-        <p className="text-base text-secondary-foreground">
+        <p className="text-base text-muted-foreground">
           Carregar a análise consulta o catálogo do Cloudinary.
         </p>
       ) : !data ? (
@@ -1053,7 +1053,7 @@ function AdminCloudinaryPage() {
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-secondary-foreground squircle">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-3 text-xs text-muted-foreground">
             <div className="flex flex-wrap items-center gap-2">
               <ShieldCheckIcon className="size-4 text-emerald-700 dark:text-emerald-400" />
               <span>
@@ -1273,7 +1273,7 @@ function AdminCloudinaryPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-secondary-foreground">
+              <span className="text-xs font-medium text-muted-foreground">
                 Ordenar por:
               </span>
               {(

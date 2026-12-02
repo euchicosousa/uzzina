@@ -219,21 +219,21 @@ export function PartnerInstagramConnection({
 
   if (isLoading && !partnerId) {
     return (
-      <p className="text-base text-secondary-foreground">
+      <p className="text-base text-muted-foreground">
         Carregando o parceiro…
       </p>
     );
   }
   if (!partnerId) {
     return (
-      <p className="text-base text-secondary-foreground">
+      <p className="text-base text-muted-foreground">
         Salve o parceiro primeiro para vincular uma conta do Instagram.
       </p>
     );
   }
   if (isArchived) {
     return (
-      <p className="text-base text-secondary-foreground">
+      <p className="text-base text-muted-foreground">
         Desarquive o parceiro para gerenciar a conexão do Instagram.
       </p>
     );
@@ -243,7 +243,7 @@ export function PartnerInstagramConnection({
     <div className="grid gap-3">
       <div className="grid gap-1" aria-live="polite">
         {connectionQuery.isPending ? (
-          <p className="text-base text-secondary-foreground">
+          <p className="text-base text-muted-foreground">
             Verificando conexão do Instagram…
           </p>
         ) : connectionQuery.isError ? (
@@ -255,13 +255,13 @@ export function PartnerInstagramConnection({
           <>
             {(connection.status !== "active" ||
               connection.verification === "unavailable") && (
-              <p className="text-base text-secondary-foreground">
+              <p className="text-base text-muted-foreground">
                 {connectionStatusLabel(connection)}
               </p>
             )}
             <section
               aria-label="Prévia do perfil do Instagram"
-              className="grid gap-5 rounded-2xl border border-border bg-card p-5 squircle sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
+              className="grid gap-5 rounded-2xl border border-border bg-card p-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
             >
               {connection.profilePictureUrl ? (
                 <img
@@ -272,7 +272,7 @@ export function PartnerInstagramConnection({
               ) : (
                 <div
                   aria-hidden="true"
-                  className="grid size-24 place-items-center rounded-full bg-card text-3xl font-semibold text-secondary-foreground sm:size-28"
+                  className="grid size-24 place-items-center rounded-full bg-muted text-3xl font-semibold text-muted-foreground sm:size-28"
                 >
                   {getProfileInitial(connection)}
                 </div>
@@ -295,7 +295,7 @@ export function PartnerInstagramConnection({
                   </p>
                 )}
                 {connection.biography && (
-                  <p className="text-base whitespace-pre-line text-secondary-foreground">
+                  <p className="text-base whitespace-pre-line text-muted-foreground">
                     {connection.biography}
                   </p>
                 )}
@@ -389,12 +389,12 @@ export function PartnerInstagramConnection({
             </div>
           </>
         ) : (
-          <p className="text-base text-secondary-foreground">
+          <p className="text-base text-muted-foreground">
             Nenhum perfil conectado.
           </p>
         )}
         {callbackMessage && (
-          <p className="text-base text-secondary-foreground" role="status">
+          <p className="text-base text-muted-foreground" role="status">
             {callbackMessage}
           </p>
         )}

@@ -103,7 +103,7 @@ export function CloudinaryDeleteConfirmDialog({
                 </AlertDescription>
               </Alert>
             ) : (
-              <div className="rounded-2xl border border-border bg-card p-4 text-sm text-secondary-foreground squircle">
+              <div className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">
                 Antes de apagar cada arquivo, o servidor reconfere todas as
                 tabelas da UZZINA, a regra das últimas 24 horas e a origem da
                 pasta. Se algum arquivo tiver ganhado vínculo durante sua
@@ -121,7 +121,7 @@ export function CloudinaryDeleteConfirmDialog({
             <div className="grid gap-2">
               <Label htmlFor="confirm-cloudinary-delete">
                 Para confirmar, digite{" "}
-                <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs text-foreground">
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                   {confirmationWord}
                 </code>
               </Label>

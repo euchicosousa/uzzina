@@ -1378,7 +1378,7 @@ export function ActionFormDrawer({
           <p className="text-base font-medium text-foreground">
             Gire o telefone
           </p>
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             A edição da ação precisa da tela na vertical.
           </p>
           <Button
@@ -1467,12 +1467,12 @@ export function ActionFormDrawer({
                 conteúdo da ação.
               </DialogDescription>
             ) : isInitialGenerating ? (
-              <DialogDescription className="text-secondary-foreground">
+              <DialogDescription className="text-muted-foreground">
                 Aguarde a criação das opções para esta ação e mantenha a aba
                 aberta.
               </DialogDescription>
             ) : isRecreating ? (
-              <DialogDescription className="text-secondary-foreground">
+              <DialogDescription className="text-muted-foreground">
                 Uma nova geração de estratégias está em andamento. Mantenha a
                 aba aberta até terminar.
               </DialogDescription>
@@ -1482,7 +1482,7 @@ export function ActionFormDrawer({
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 sm:px-8 sm:pb-8">
             {isSavingSelection && (
               <div
-                className="flex items-center gap-2 py-2 text-sm text-secondary-foreground"
+                className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
                 role="status"
                 aria-live="polite"
               >
@@ -1492,7 +1492,7 @@ export function ActionFormDrawer({
             )}
             {isGenerating && (
               <div
-                className="flex items-center justify-between gap-3 py-2 text-sm text-secondary-foreground"
+                className="flex items-center justify-between gap-3 py-2 text-sm text-muted-foreground"
                 role="status"
                 aria-live="polite"
               >
@@ -1509,7 +1509,7 @@ export function ActionFormDrawer({
                 {isRecreating && (
                   <Badge
                     variant="outline"
-                    className="text-secondary-foreground"
+                    className="text-muted-foreground"
                   >
                     Resultado anterior
                   </Badge>
@@ -1518,7 +1518,7 @@ export function ActionFormDrawer({
             )}
             {strategyStatus === "saved" && (
               <p
-                className="py-2 text-sm text-secondary-foreground"
+                className="py-2 text-sm text-muted-foreground"
                 role="status"
                 aria-live="polite"
               >

@@ -100,7 +100,7 @@ function Login() {
                 Senha
               </Label>
               <Link
-                className="text-sm text-secondary-foreground hover:text-foreground hover:underline"
+                className="text-sm text-muted-foreground hover:text-foreground hover:underline"
                 to="/forgot-password"
               >
                 Esqueceu sua senha?

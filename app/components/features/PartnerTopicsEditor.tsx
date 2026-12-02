@@ -131,7 +131,7 @@ export function PartnerTopicsEditor({
       trailing={isCreating ? <ULoader /> : undefined}
     >
       {topics.length === 0 ? (
-        <p className="text-sm text-secondary-foreground">
+        <p className="text-sm text-muted-foreground">
           Este parceiro ainda não tem tópicos.
         </p>
       ) : (
@@ -163,7 +163,7 @@ export function PartnerTopicsEditor({
           Novo tópico <PlusIcon />
         </Button>
         {atLimit && (
-          <span className="text-xs text-secondary-foreground">
+          <span className="text-xs text-muted-foreground">
             Limite de {MAX_TOPICS_PER_PARTNER} tópicos atingido.
           </span>
         )}
@@ -179,7 +179,7 @@ export function PartnerTopicsEditor({
           <DialogHeader>
             <DialogTitle>Excluir tópico</DialogTitle>
           </DialogHeader>
-          <div className="py-2 text-sm text-secondary-foreground">
+          <div className="py-2 text-sm text-muted-foreground">
             {pendingDelete && (
               <>
                 {pendingDelete.actionCount === 0

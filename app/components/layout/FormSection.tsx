@@ -22,7 +22,7 @@ export function FormSection({
           <h4 className="mb-2" id={titleId}>
             {title}
           </h4>
-          <p className="text-sm text-secondary-foreground">{description}</p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </div>
         {trailing}
       </header>

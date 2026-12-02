@@ -49,7 +49,7 @@ export function PlanningPreview({
         <h2 className="text-base font-semibold">
           {period ? "Prévia do calendário" : "Prévia da lista"}
         </h2>
-        <p className="text-base text-secondary-foreground">
+        <p className="text-base text-muted-foreground">
           {formats.length} {formats.length === 1 ? "conteúdo" : "conteúdos"}
         </p>
       </div>
@@ -69,7 +69,7 @@ export function PlanningPreview({
                   className={
                     isInPeriod
                       ? "text-sm font-medium"
-                      : "text-sm text-secondary-foreground"
+                      : "text-sm text-muted-foreground"
                   }
                   dateTime={key}
                 >
@@ -81,7 +81,7 @@ export function PlanningPreview({
                     return (
                       <li
                         className={cn(
-                          "flex w-full max-w-24 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border bg-card px-0.5 text-center squircle",
+                          "flex w-full max-w-24 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border bg-card px-0.5 text-center",
                           item.celebrationTitle ? "py-1.5" : "aspect-square",
                         )}
                         // biome-ignore lint/suspicious/noArrayIndexKey: placeholders have no persistent identity.
@@ -92,7 +92,7 @@ export function PlanningPreview({
                           color={category.color}
                           slug={category.slug}
                         />
-                        <span className="max-w-full truncate text-xs tracking-tight text-secondary-foreground">
+                        <span className="max-w-full truncate text-xs tracking-tight text-muted-foreground">
                           {PLANNING_FORMAT_LABELS[item.format]}
                         </span>
                         {item.celebrationTitle && (

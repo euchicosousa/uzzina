@@ -172,10 +172,10 @@ function SortableThumbnail({
       data-focus-thumbnail=""
       style={style}
       className={cn(
-        "group relative aspect-square overflow-hidden rounded-xl border bg-card squircle",
+        "group relative aspect-square overflow-hidden rounded-xl border bg-card",
         maxWidth && "w-full justify-self-center",
         selected &&
-          "after:pointer-events-none after:absolute after:inset-0 after:rounded-[calc(var(--radius-xl)-2px)] after:border-2 after:border-primary after:squircle",
+          "after:pointer-events-none after:absolute after:inset-0 after:rounded-[calc(var(--radius-xl)-2px)] after:border-2 after:border-primary after:",
         previewPanelId &&
           "ring-2 ring-primary ring-offset-2 ring-offset-popover",
         !onPreview && selecting && !locked && "cursor-pointer",
@@ -768,7 +768,7 @@ export function FileManagerDialog({
               data-file-manager-list
             >
               {/* Contagem, seleção e desfazer */}
-              <div className="flex min-h-8 items-center justify-between gap-2 px-5 text-xs text-secondary-foreground">
+              <div className="flex min-h-8 items-center justify-between gap-2 px-5 text-xs text-muted-foreground">
                 <span aria-live="polite">
                   {selecting ? (
                     plural(selected.size, "selecionado", "selecionados")
@@ -838,7 +838,7 @@ export function FileManagerDialog({
               </div>
 
               {!workFiles && postType === "video" && (
-                <p className="rounded-xl bg-card px-3 py-2 text-xs text-secondary-foreground squircle">
+                <p className="rounded-xl bg-muted px-3 py-2 text-xs text-muted-foreground">
                   <strong>Vídeo:</strong> 1º arquivo = vídeo principal. 2º
                   arquivo (opcional) = capa/thumbnail que aparece antes do play.
                 </p>
@@ -862,7 +862,7 @@ export function FileManagerDialog({
               )}
               <div
                 className={cn(
-                  "rounded-2xl border bg-card squircle hover:bg-secondary",
+                  "rounded-2xl border bg-card hover:bg-secondary",
                   dropActive && "bg-secondary",
                 )}
                 onDragOver={(event) => {
@@ -892,13 +892,13 @@ export function FileManagerDialog({
                 {items.length === 0 ? (
                   directUpload ? (
                     <label
-                      className="flex min-h-32 cursor-pointer items-center justify-center px-5 py-3 text-center text-sm text-secondary-foreground"
+                      className="flex min-h-32 cursor-pointer items-center justify-center px-5 py-3 text-center text-sm text-muted-foreground"
                       htmlFor={inputId}
                     >
                       Arraste arquivos aqui ou clique para escolher
                     </label>
                   ) : (
-                    <div className="m-5 flex h-32 items-center justify-center rounded-xl border border-dashed bg-card text-sm text-secondary-foreground squircle">
+                    <div className="m-5 flex h-32 items-center justify-center rounded-xl border border-dashed bg-muted/50 text-sm text-muted-foreground">
                       Nenhum arquivo adicionado ainda
                     </div>
                   )

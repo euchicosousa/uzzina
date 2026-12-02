@@ -460,7 +460,7 @@ export function Header({
             className="w-80 overflow-hidden p-0 sm:w-96"
             side="bottom"
           >
-            <div className="flex items-center justify-between border-b bg-card px-4 py-3">
+            <div className="flex items-center justify-between border-b bg-muted/50 px-4 py-3">
               <h5 className="text-sm font-semibold">Notificações</h5>
               {unreadCount > 0 && (
                 <Button
@@ -475,7 +475,7 @@ export function Header({
             </div>
             <div className="max-h-75 divide-y divide-border overflow-y-auto">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-sm text-secondary-foreground">
+                <div className="p-8 text-center text-sm text-muted-foreground">
                   Nenhuma notificação nova.
                 </div>
               ) : (
@@ -490,7 +490,7 @@ export function Header({
                       type="button"
                       className={cn(
                         "flex w-full cursor-pointer flex-col items-start gap-1 px-4 py-2 text-left font-normal transition hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-                        !notif.read_at && "bg-card hover:bg-secondary",
+                        !notif.read_at && "bg-muted/50 hover:bg-secondary",
                       )}
                       onClick={() => void handleNotificationClick(notif)}
                     >
@@ -508,7 +508,7 @@ export function Header({
                         )}
                       </div>
 
-                      <p className="mt-1 line-clamp-2 border-l pl-2 text-sm text-secondary-foreground">
+                      <p className="mt-1 line-clamp-2 border-l pl-2 text-sm text-muted-foreground">
                         {notificationExcerptText(notif.comment_excerpt)}
                       </p>
                     </button>
@@ -516,7 +516,7 @@ export function Header({
                 })
               )}
             </div>
-            <div className="border-t bg-card p-2 text-center">
+            <div className="border-t bg-muted/50 p-2 text-center">
               <Link
                 className="block w-full py-1 text-sm hover:underline"
                 onClick={guardLinkClick("/app/notifications")}
@@ -628,7 +628,7 @@ export const HeaderMenu = ({
         {person.admin && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup className="relative -mt-2 bg-card p-1">
+            <DropdownMenuGroup className="relative -mt-2 bg-muted/50 p-1">
               <DropdownMenuLabel>Admin</DropdownMenuLabel>
               <DropdownMenuItem
                 onClick={() => onNavigate("/app/admin/partners")}

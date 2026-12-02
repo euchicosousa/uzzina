@@ -27,7 +27,7 @@ function ImageSource({
     return (
       <span
         aria-label="Imagem indisponível"
-        className="flex h-full w-full flex-col items-center justify-center gap-2 bg-card text-secondary-foreground"
+        className="flex h-full w-full flex-col items-center justify-center gap-2 bg-muted text-muted-foreground"
         role="img"
       >
         <ImageOffIcon

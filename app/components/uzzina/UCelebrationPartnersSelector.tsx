@@ -54,7 +54,7 @@ export function UCelebrationPartnersSelector({
             Parceiros ativos
           </span>
           {!isLoading && !loadError && partners.length > 0 && (
-            <span className="text-xs text-secondary-foreground">
+            <span className="text-xs text-muted-foreground">
               {selectedCount} de {partners.length}
             </span>
           )}
@@ -73,7 +73,7 @@ export function UCelebrationPartnersSelector({
       </div>
 
       {isLoading ? (
-        <p className="py-4 text-sm text-secondary-foreground" role="status">
+        <p className="py-4 text-sm text-muted-foreground" role="status">
           Carregando parceiros vinculados...
         </p>
       ) : loadError ? (
@@ -92,7 +92,7 @@ export function UCelebrationPartnersSelector({
           )}
         </div>
       ) : partners.length === 0 ? (
-        <p className="py-4 text-sm text-secondary-foreground">
+        <p className="py-4 text-sm text-muted-foreground">
           Nenhum parceiro ativo disponível.
         </p>
       ) : (

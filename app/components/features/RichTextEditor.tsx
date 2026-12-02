@@ -341,7 +341,7 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
       label="Formatação do texto"
       className={cn(
         "flex max-w-full shrink-0 scrollbar-none flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain border-b bg-popover p-1.5 *:shrink-0 [&::-webkit-scrollbar]:hidden",
-        isRounded && "rounded-t-2xl squircle",
+        isRounded && "rounded-t-2xl",
       )}
     >
       {buttons.map((btn) => (
@@ -681,7 +681,7 @@ export function RichTextEditor({
         <TiptapToolbar editor={editor} isRounded={isRounded} />
         {editor && (
           <BubbleMenuComponent
-            className="flex items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg squircle"
+            className="flex items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg"
             data-editor-context-toolbar
             editor={editor}
             tabIndex={-1}

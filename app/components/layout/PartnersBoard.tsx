@@ -42,7 +42,7 @@ export function PartnersBoard({
             </div>
           ))}
         {!isLoading && activePartners.length === 0 && (
-          <div className="col-span-full rounded-2xl border border-dashed bg-card py-16 text-center text-sm text-secondary-foreground squircle">
+          <div className="col-span-full rounded-2xl border border-dashed bg-muted/50 py-16 text-center text-sm text-muted-foreground">
             {isToday(currentDay)
               ? "Nenhuma ação para hoje."
               : "Nenhuma ação para este dia."}

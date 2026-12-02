@@ -61,7 +61,7 @@ function ForgotPassword() {
         <div className="flex items-center justify-between">
           <UZZINALogo className="h-12" />
           <Link
-            className="flex items-center gap-1.5 text-sm text-secondary-foreground transition-colors hover:text-foreground hover:underline"
+            className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground hover:underline"
             to="/login"
           >
             <ArrowLeftIcon className="size-3" />
@@ -85,7 +85,7 @@ function ForgotPassword() {
             <h3 className="mb-2 text-lg font-semibold text-foreground">
               E-mail enviado!
             </h3>
-            <p className="max-w-sm text-sm text-secondary-foreground">
+            <p className="max-w-sm text-sm text-muted-foreground">
               Enviamos um link de redefinição de senha para o e-mail informado.
               Por favor, verifique sua caixa de entrada e spam.
             </p>
@@ -94,7 +94,7 @@ function ForgotPassword() {
           <form onSubmit={handleSubmit}>
             <div className="mb-6 space-y-4">
               <h3>Recuperar Senha</h3>
-              <p className="text-secondary-foreground">
+              <p className="text-muted-foreground">
                 Digite seu e-mail cadastrado e enviaremos um link de
                 redefinição.
               </p>

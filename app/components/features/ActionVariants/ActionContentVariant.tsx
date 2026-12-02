@@ -15,7 +15,7 @@ export function ActionContentVariant({
         isSquared
         showResponsibles={showResponsibles}
       />
-      <div className="absolute bottom-0 h-12 w-full rounded-2xl squircle" />
+      <div className="absolute bottom-0 h-12 w-full rounded-2xl" />
     </>
   );
 }

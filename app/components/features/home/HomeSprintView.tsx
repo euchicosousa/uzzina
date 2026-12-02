@@ -115,7 +115,7 @@ export function HomeSprintView({ actions }: { actions: Action[] }) {
           <div className="grid grid-cols-4 gap-4 py-4">
             {["sprint-sk-1", "sprint-sk-2", "sprint-sk-3", "sprint-sk-4"].map(
               (skKey) => (
-                <Skeleton key={skKey} className="h-32 rounded-2xl squircle" />
+                <Skeleton key={skKey} className="h-32 rounded-2xl" />
               ),
             )}
           </div>

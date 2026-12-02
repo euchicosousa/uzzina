@@ -29,7 +29,7 @@ export function UPreferenceSwitch({
         <Label className="cursor-pointer text-sm font-semibold" htmlFor={id}>
           {label}
         </Label>
-        <span className="pr-4 text-xs text-secondary-foreground">
+        <span className="pr-4 text-xs text-muted-foreground">
           {description}
         </span>
       </div>

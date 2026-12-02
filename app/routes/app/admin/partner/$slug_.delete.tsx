@@ -122,14 +122,14 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 squircle">
+    <section className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 text-secondary-foreground">{icon}</span>
+          <span className="mt-0.5 text-muted-foreground">{icon}</span>
           <div className="flex flex-col gap-0.5">
             <h2 className="text-base font-semibold text-foreground">{title}</h2>
             {description && (
-              <p className="text-sm text-secondary-foreground">{description}</p>
+              <p className="text-sm text-muted-foreground">{description}</p>
             )}
           </div>
         </div>
@@ -169,8 +169,8 @@ function MetricBox({
           ? "text-amber-700 dark:text-amber-400"
           : "text-foreground";
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-3 squircle">
-      <span className="text-xs text-secondary-foreground">{label}</span>
+    <div className="flex flex-col gap-1 rounded-xl border border-border bg-background p-3">
+      <span className="text-xs text-muted-foreground">{label}</span>
       <span className={`text-2xl font-bold tabular-nums ${valueClass}`}>
         {value}
       </span>
@@ -292,7 +292,7 @@ function AdminPartnerDeletePage() {
         role="status"
       >
         <ULoader className="text-primary" size="2xl" />
-        <p className="animate-pulse text-sm font-medium text-secondary-foreground">
+        <p className="animate-pulse text-sm font-medium text-muted-foreground">
           Levantando registros do parceiro...
         </p>
       </div>
@@ -390,14 +390,14 @@ function AdminPartnerDeletePage() {
         </Link>
 
         <Link
-          className="text-sm font-medium text-secondary-foreground hover:text-foreground hover:underline"
+          className="text-sm font-medium text-muted-foreground hover:text-foreground hover:underline"
           to="/app/admin/partners"
         >
           Todos os parceiros
         </Link>
       </div>
 
-      <header className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 squircle">
+      <header className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5">
         <UAvatar
           backgroundColor={preview.partner.colors[0]}
           color={preview.partner.colors[1]}
@@ -417,7 +417,7 @@ function AdminPartnerDeletePage() {
               Arquivado
             </Badge>
           </div>
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             Identificador:{" "}
             <code className="font-mono text-foreground">
               {preview.partner.slug}
@@ -481,7 +481,7 @@ function AdminPartnerDeletePage() {
         icon={<FileTextIcon className="size-5" />}
         title="Ações exclusivas (serão excluídas)"
       >
-        <div className="flex flex-wrap gap-2 text-xs text-secondary-foreground">
+        <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
           <span>
             Comentários removidos:{" "}
             <strong className="text-foreground">
@@ -506,21 +506,21 @@ function AdminPartnerDeletePage() {
         </div>
 
         {preview.exclusiveActions.length === 0 ? (
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             Nenhuma ação exclusiva encontrada para este parceiro.
           </p>
         ) : (
           <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
             {preview.exclusiveActions.map((action) => (
               <li
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm squircle"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm"
                 key={action.id}
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium text-foreground">
                     {action.title}
                   </div>
-                  <div className="text-xs text-secondary-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {formatDatePtBr(action.date)} ·{" "}
                     {formatCategoryTitle(action.category)} ·{" "}
                     {formatPhaseTitle(action.phase)}
@@ -560,21 +560,21 @@ function AdminPartnerDeletePage() {
         title="Ações compartilhadas (serão mantidas)"
       >
         {preview.sharedActions.length === 0 ? (
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             Nenhuma ação compartilhada com outros parceiros.
           </p>
         ) : (
           <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto pr-1">
             {preview.sharedActions.map((action) => (
               <li
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm squircle"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-background px-3 py-2 text-sm"
                 key={action.id}
               >
                 <div className="min-w-0 flex-1">
                   <div className="truncate font-medium text-foreground">
                     {action.title}
                   </div>
-                  <div className="text-xs text-secondary-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {formatDatePtBr(action.date)} ·{" "}
                     {formatPhaseTitle(action.phase)} · Mantida em:{" "}
                     <span className="text-foreground">
@@ -619,14 +619,14 @@ function AdminPartnerDeletePage() {
               Contas que serão excluídas ({preview.exclusiveClients.length})
             </h3>
             {preview.exclusiveClients.length === 0 ? (
-              <p className="text-xs text-secondary-foreground">
+              <p className="text-xs text-muted-foreground">
                 Nenhuma conta exclusiva deste parceiro.
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {preview.exclusiveClients.map((client) => (
                   <li
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm squircle"
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
                     key={client.id}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -635,7 +635,7 @@ function AdminPartnerDeletePage() {
                       </span>
                       <Badge variant="destructive">Excluir</Badge>
                     </div>
-                    <div className="truncate text-xs text-secondary-foreground">
+                    <div className="truncate text-xs text-muted-foreground">
                       {client.email}
                     </div>
                   </li>
@@ -649,14 +649,14 @@ function AdminPartnerDeletePage() {
               Contas que serão mantidas ({preview.sharedClients.length})
             </h3>
             {preview.sharedClients.length === 0 ? (
-              <p className="text-xs text-secondary-foreground">
+              <p className="text-xs text-muted-foreground">
                 Nenhuma conta compartilhada com outras marcas.
               </p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {preview.sharedClients.map((client) => (
                   <li
-                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm squircle"
+                    className="rounded-xl border border-border bg-background px-3 py-2 text-sm"
                     key={client.id}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -670,11 +670,11 @@ function AdminPartnerDeletePage() {
                         Desvincular
                       </Badge>
                     </div>
-                    <div className="truncate text-xs text-secondary-foreground">
+                    <div className="truncate text-xs text-muted-foreground">
                       {client.email}
                     </div>
                     {client.remainingPartners && (
-                      <div className="mt-1 truncate text-xs text-secondary-foreground">
+                      <div className="mt-1 truncate text-xs text-muted-foreground">
                         Continua em: {client.remainingPartners.join(", ")}
                       </div>
                     )}
@@ -703,7 +703,7 @@ function AdminPartnerDeletePage() {
               Tópicos do parceiro ({preview.topics.length})
             </h3>
             {preview.topics.length === 0 ? (
-              <p className="text-xs text-secondary-foreground">
+              <p className="text-xs text-muted-foreground">
                 Nenhum tópico cadastrado.
               </p>
             ) : (
@@ -728,7 +728,7 @@ function AdminPartnerDeletePage() {
             <h3 className="font-medium text-foreground">
               Planejamento e datas
             </h3>
-            <ul className="grid gap-1 text-xs text-secondary-foreground">
+            <ul className="grid gap-1 text-xs text-muted-foreground">
               <li>
                 Propostas de planejamento:{" "}
                 <strong className="text-foreground">
@@ -787,14 +787,14 @@ function AdminPartnerDeletePage() {
 
         {preview.media.sampleOrphanUrls.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <p className="text-xs text-secondary-foreground">
+            <p className="text-xs text-muted-foreground">
               Exemplos de arquivos que ficarão sem vínculo na UZZINA (uso
               externo ao app será verificado na limpeza do Cloudinary):
             </p>
             <ul className="flex flex-wrap gap-1.5">
               {preview.media.sampleOrphanUrls.map((url) => (
                 <li
-                  className="max-w-full truncate rounded-lg border border-border bg-background px-2 py-1 font-mono text-xs text-secondary-foreground"
+                  className="max-w-full truncate rounded-lg border border-border bg-background px-2 py-1 font-mono text-xs text-muted-foreground"
                   key={url}
                   title={url}
                 >
@@ -817,7 +817,7 @@ function AdminPartnerDeletePage() {
 
         <div className="flex flex-wrap items-center gap-3">
           {!allAcknowledged && (
-            <span className="text-xs text-secondary-foreground">
+            <span className="text-xs text-muted-foreground">
               Marque todas as seções ({acknowledgedCount}/{SECTION_KEYS.length})
               para liberar a exclusão.
             </span>

@@ -68,8 +68,8 @@ export function PartnerDeleteConfirmDialog({
           </DialogHeader>
 
           <div className="flex flex-col gap-4">
-            <div className="rounded-2xl border border-border bg-card p-4 text-sm squircle">
-              <ul className="grid gap-1.5 text-secondary-foreground">
+            <div className="rounded-2xl border border-border bg-card p-4 text-sm">
+              <ul className="grid gap-1.5 text-muted-foreground">
                 <li>
                   <strong className="text-foreground">Serão excluídos:</strong>{" "}
                   {preview.exclusiveActions.length} ação(ões) exclusiva(s),{" "}
@@ -103,7 +103,7 @@ export function PartnerDeleteConfirmDialog({
             <div className="grid gap-2">
               <Label htmlFor="confirm-partner-slug">
                 Para confirmar, digite{" "}
-                <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs text-foreground">
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
                   {expectedSlug}
                 </code>
               </Label>

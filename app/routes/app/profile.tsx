@@ -125,7 +125,7 @@ function VividPhasePreview({
     <div
       aria-hidden="true"
       className={cn(
-        "flex flex-col gap-3 rounded-2xl border p-4 squircle",
+        "flex flex-col gap-3 rounded-2xl border p-4",
         isDark
           ? "bg-[oklch(0.17_0_0)] text-[oklch(0.96_0_0)]"
           : "bg-[oklch(0.985_0_0)] text-[oklch(0.2_0_0)]",
@@ -138,7 +138,7 @@ function VividPhasePreview({
         {VIVID_PREVIEW_PHASES.map((phase) => (
           <span
             key={phase.slug}
-            className="grid h-9 place-items-center truncate rounded-xl px-1 text-xs font-semibold transition-colors duration-500 squircle motion-reduce:transition-none"
+            className="grid h-9 place-items-center truncate rounded-xl px-1 text-xs font-semibold transition-colors duration-500 motion-reduce:transition-none"
             style={{
               backgroundColor:
                 isDark && darkTone === "dim"
@@ -181,7 +181,7 @@ function ProfileSetting({
           {badge && (isValidElement(badge) ? badge : <Badge>{badge}</Badge>)}
         </div>
         {description && (
-          <span className="text-sm text-secondary-foreground">
+          <span className="text-sm text-muted-foreground">
             {description}
           </span>
         )}
@@ -195,7 +195,7 @@ function PartnerPageMockup({ showSidebar }: { showSidebar: boolean }) {
   return (
     <div
       aria-hidden="true"
-      className="relative flex h-60 w-full flex-col overflow-hidden rounded-2xl border border-border text-secondary-foreground select-none"
+      className="relative flex h-60 w-full flex-col overflow-hidden rounded-2xl border border-border text-muted-foreground select-none"
     >
       {/* Top Header Bar */}
       <div className="flex h-7 w-full shrink-0 items-center justify-between border-b px-3">
@@ -776,7 +776,7 @@ function ProfilePage() {
 
               <div className="grid gap-1">
                 <h5>Foto de Perfil</h5>
-                <span className="text-sm text-secondary-foreground">
+                <span className="text-sm text-muted-foreground">
                   Clique na imagem para enviar uma nova
                 </span>
                 {imageUrl && (
@@ -1145,10 +1145,10 @@ function ProfilePage() {
             >
               <div className="grid gap-3 pt-2">
                 {isLoadingAIUsage ? (
-                  <div className="h-20 w-full animate-pulse rounded-2xl bg-card squircle" />
+                  <div className="h-20 w-full animate-pulse rounded-2xl bg-muted" />
                 ) : isAIUsageError ? (
                   <div
-                    className="flex items-center justify-between gap-3 text-xs text-secondary-foreground"
+                    className="flex items-center justify-between gap-3 text-xs text-muted-foreground"
                     role="status"
                   >
                     <span>Não foi possível consultar o consumo de IA.</span>
@@ -1163,7 +1163,7 @@ function ProfilePage() {
                   </div>
                 ) : aiUsage ? (
                   <UAIAllowanceMeter percentage={aiUsage.percentage}>
-                    <div className="flex items-center justify-between text-xs text-secondary-foreground">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
                       <span>
                         {aiUsage.total_generations}{" "}
                         {aiUsage.total_generations === 1
@@ -1174,7 +1174,7 @@ function ProfilePage() {
                     </div>
                     {aiUsage.has_pending && (
                       <p
-                        className="text-xs text-secondary-foreground"
+                        className="text-xs text-muted-foreground"
                         role="status"
                       >
                         Há gerações com saldo reservado aguardando conciliação.
@@ -1182,7 +1182,7 @@ function ProfilePage() {
                     )}
                     {aiUsage.incomplete_generations > 0 && (
                       <p
-                        className="text-xs text-secondary-foreground"
+                        className="text-xs text-muted-foreground"
                         role="status"
                       >
                         {aiUsage.incomplete_generations} geração(ões) sem dados
@@ -1191,7 +1191,7 @@ function ProfilePage() {
                     )}
                   </UAIAllowanceMeter>
                 ) : (
-                  <div className="rounded-2xl border bg-card p-4 text-xs text-secondary-foreground squircle">
+                  <div className="rounded-2xl border bg-card p-4 text-xs text-muted-foreground">
                     Consumo de IA ainda não medido neste mês.
                   </div>
                 )}
@@ -1205,7 +1205,7 @@ function ProfilePage() {
               <div className="grid gap-4">
                 <div
                   aria-hidden="true"
-                  className="hidden text-xs font-medium text-secondary-foreground lg:grid lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-3"
+                  className="hidden text-xs font-medium text-muted-foreground lg:grid lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] lg:gap-3"
                 >
                   <span>Função</span>
                   <span>Modelos disponíveis</span>
@@ -1289,7 +1289,7 @@ function ProfilePage() {
                                   {selectedOptions.slice(0, 3).map((model) => (
                                     <span
                                       key={model.id}
-                                      className="rounded-lg bg-secondary ring-2 ring-secondary squircle"
+                                      className="rounded-lg bg-secondary ring-2 ring-secondary"
                                     >
                                       <AIModelIcon model={model} compact />
                                     </span>
@@ -1348,7 +1348,7 @@ function ProfilePage() {
                   );
                 })}
                 <div className="grid gap-2 lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-3">
-                  <span className="text-sm font-medium text-secondary-foreground">
+                  <span className="text-sm font-medium text-muted-foreground">
                     Planejamento
                   </span>
                   <Select multiple value={[]} disabled>

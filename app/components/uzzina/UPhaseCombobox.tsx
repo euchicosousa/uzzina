@@ -270,7 +270,7 @@ export function UPhaseCombobox({
                     }
                     onSelect={() => handleSelect("all", shiftKeyRef.current)}
                   >
-                    <div className="size-4 rounded-full border bg-card" />
+                    <div className="size-4 rounded-full border bg-muted" />
                     <span className="truncate">Todas as fases</span>
                   </CommandItem>
                   <CommandSeparator />

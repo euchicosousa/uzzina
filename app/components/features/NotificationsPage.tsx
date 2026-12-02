@@ -100,7 +100,7 @@ export function NotificationsPage() {
         ) : null}
         {isLoading ? (
           <p
-            className="p-8 text-center text-sm text-secondary-foreground"
+            className="p-8 text-center text-sm text-muted-foreground"
             role="status"
           >
             Carregando notificações…
@@ -115,7 +115,7 @@ export function NotificationsPage() {
             </Button>
           </div>
         ) : notifications.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 p-8 text-secondary-foreground">
+          <div className="flex flex-col items-center gap-2 p-8 text-muted-foreground">
             <BellIcon className="size-6" />
             <p className="text-sm">Nenhuma notificação.</p>
           </div>
@@ -131,7 +131,7 @@ export function NotificationsPage() {
                   key={notification.id}
                   className={cn(
                     "flex items-start gap-3 px-4 py-5 lg:px-8",
-                    unread && "bg-card",
+                    unread && "bg-muted/50",
                   )}
                 >
                   <span
@@ -142,7 +142,7 @@ export function NotificationsPage() {
                     )}
                   />
                   <button
-                    className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1.5 rounded-md text-left font-normal outline-none squircle focus-visible:ring-2 focus-visible:ring-ring"
+                    className="flex min-w-0 flex-1 cursor-pointer flex-col items-start gap-1.5 rounded-md text-left font-normal outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     onClick={() => openAction(notification)}
                     type="button"
                   >
@@ -151,17 +151,17 @@ export function NotificationsPage() {
                       <span
                         className={cn(
                           "line-clamp-3 text-base text-foreground",
-                          unread ? "font-medium" : "text-secondary-foreground",
+                          unread ? "font-medium" : "text-muted-foreground",
                         )}
                       >
                         {excerpt}
                       </span>
                     ) : (
-                      <span className="text-base text-secondary-foreground italic">
+                      <span className="text-base text-muted-foreground italic">
                         Você foi mencionado sem texto.
                       </span>
                     )}
-                    <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-secondary-foreground">
+                    <span className="flex flex-wrap items-baseline gap-x-2 text-xs text-muted-foreground">
                       <span className="font-semibold text-foreground">
                         {notification.author_name}
                       </span>

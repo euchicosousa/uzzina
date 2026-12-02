@@ -35,7 +35,7 @@ function LocalUploadPreview({ file }: { file: File }) {
   }, [file, type]);
 
   if (!source || source === failedSource) return null;
-  const className = "size-12 shrink-0 rounded-xl bg-card object-cover squircle";
+  const className = "size-12 shrink-0 rounded-xl bg-muted object-cover";
   return type === "video" ? (
     <video
       aria-hidden="true"
@@ -81,7 +81,7 @@ export function FileUploadQueue({
         <div className="px-5 pt-2">
           <p
             id={batchProgressLabel}
-            className="text-sm text-secondary-foreground"
+            className="text-sm text-muted-foreground"
           >
             {batchProgress.completed} de {batchProgress.total} arquivos
             importados
@@ -91,7 +91,7 @@ export function FileUploadQueue({
             aria-valuemax={batchProgress.total}
             aria-valuemin={0}
             aria-valuenow={batchProgress.completed}
-            className="mt-1 h-2 overflow-hidden rounded-full bg-input"
+            className="mt-1 h-2 overflow-hidden rounded-full bg-input/30"
             role="progressbar"
           >
             <div
@@ -123,12 +123,12 @@ export function FileUploadQueue({
                   <div className="mt-1 flex items-center gap-2">
                     <div
                       aria-label={`Importando ${entry.name}`}
-                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-input"
+                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-input/30"
                       role="progressbar"
                     >
                       <div className="h-full w-full origin-left rounded-full bg-emerald-600 motion-safe:animate-file-import-progress motion-reduce:w-1/3" />
                     </div>
-                    <span className="text-xs text-secondary-foreground">
+                    <span className="text-xs text-muted-foreground">
                       Importando…
                     </span>
                   </div>
@@ -139,7 +139,7 @@ export function FileUploadQueue({
                       aria-valuemax={100}
                       aria-valuemin={0}
                       aria-valuenow={entry.progress ?? undefined}
-                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-input"
+                      className="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-input/30"
                       role="progressbar"
                     >
                       <div
@@ -147,7 +147,7 @@ export function FileUploadQueue({
                         style={{ width: `${entry.progress}%` }}
                       />
                     </div>
-                    <span className="text-xs text-secondary-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {entry.progress}%
                     </span>
                   </div>
@@ -155,7 +155,7 @@ export function FileUploadQueue({
                   <p
                     className={cn(
                       "text-xs",
-                      entry.error ? "text-destructive" : "text-secondary-foreground",
+                      entry.error ? "text-destructive" : "text-muted-foreground",
                     )}
                     role={entry.error ? "alert" : undefined}
                   >

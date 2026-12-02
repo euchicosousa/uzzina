@@ -1003,7 +1003,7 @@ export function TimelineGrid({
 
                         return (
                           <div
-                            className="pointer-events-none absolute inset-y-0 flex items-center border-l pl-1.5 text-xs font-normal text-secondary-foreground tabular-nums"
+                            className="pointer-events-none absolute inset-y-0 flex items-center border-l pl-1.5 text-xs font-normal text-muted-foreground tabular-nums"
                             key={minuteOffset}
                             style={{ left: `${offsetPx}px` }}
                           >
@@ -1029,7 +1029,7 @@ export function TimelineGrid({
 
             {/* Person rows */}
             {peopleRows.length === 0 ? (
-              <div className="py-8 text-center text-sm text-secondary-foreground">
+              <div className="py-8 text-center text-sm text-muted-foreground">
                 Selecione pelo menos um responsável para exibir a linha do
                 tempo.
               </div>

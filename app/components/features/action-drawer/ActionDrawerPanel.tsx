@@ -136,7 +136,7 @@ export function ActionDrawerPanel({
                       {title}
                     </span>
                     {partner && (
-                      <span className="block truncate text-xs text-secondary-foreground">
+                      <span className="block truncate text-xs text-muted-foreground">
                         {partner.title}
                       </span>
                     )}

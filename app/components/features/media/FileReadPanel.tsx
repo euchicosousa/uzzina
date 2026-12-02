@@ -293,7 +293,7 @@ function SizeNote({
   return (
     <p
       className={
-        over ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-secondary-foreground"
+        over ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-muted-foreground"
       }
     >
       {length.toLocaleString("pt-BR")} caracteres ao inserir
@@ -384,7 +384,7 @@ export function FileReadResults({
       data-slot="file-read-results"
     >
       {skipped > 0 && (
-        <p className="text-xs text-secondary-foreground">
+        <p className="text-xs text-muted-foreground">
           {skipped === 1
             ? "1 arquivo não será lido (formato sem suporte)."
             : `${skipped} arquivos não serão lidos (formato sem suporte).`}
@@ -396,11 +396,11 @@ export function FileReadResults({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Transcrição</h3>
             {trDone ? (
-              <span className="text-xs text-secondary-foreground">
+              <span className="text-xs text-muted-foreground">
                 {modelName(transcription.model ?? "gpt-6-luna")}
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-xs text-secondary-foreground">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Loader2Icon className="size-3 animate-spin" />
                 lendo{" "}
                 {
@@ -424,7 +424,7 @@ export function FileReadResults({
                       />
                     </h4>
                     {file.read.state === "done" ? (
-                      <p className="text-sm whitespace-pre-wrap text-secondary-foreground">
+                      <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                         {file.read.text}
                       </p>
                     ) : (
@@ -470,14 +470,14 @@ export function FileReadResults({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold">Interpretação</h3>
             {interpretation.state === "reading" ? (
-              <span className="flex items-center gap-1 text-xs text-secondary-foreground">
+              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Loader2Icon className="size-3 animate-spin" />
                 interpretando com{" "}
                 {modelName(interpretation.model ?? "gpt-6-luna")}…
               </span>
             ) : (
               interpretation.model && (
-                <span className="text-xs text-secondary-foreground">
+                <span className="text-xs text-muted-foreground">
                   {modelName(interpretation.model)}
                 </span>
               )
@@ -485,7 +485,7 @@ export function FileReadResults({
           </div>
           {interpretation.state === "done" && (
             <>
-              <p className="text-sm whitespace-pre-wrap text-secondary-foreground">
+              <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                 {interpretation.text}
               </p>
               <SizeNote

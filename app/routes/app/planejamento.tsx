@@ -769,12 +769,12 @@ function PlanningPage() {
                           </Button>
                         </div>
                       ) : savedPlansLoading ? (
-                        <p className="text-secondary-foreground" role="status">
+                        <p className="text-muted-foreground" role="status">
                           Carregando propostas…
                         </p>
                       ) : (
                         savedPlans.length === 0 && (
-                          <p className="text-secondary-foreground">
+                          <p className="text-muted-foreground">
                             Nenhuma proposta salva para este parceiro.
                           </p>
                         )
@@ -810,7 +810,7 @@ function PlanningPage() {
                                       </Badge>
                                     )}
                                   </div>
-                                  <p className="text-sm text-secondary-foreground">
+                                  <p className="text-sm text-muted-foreground">
                                     {plan.suggestions.length}{" "}
                                     {plan.suggestions.length === 1
                                       ? "sugestão"
@@ -881,7 +881,7 @@ function PlanningPage() {
       </header>
 
       <div className="min-h-0 flex-1">
-        <p className="m-4 text-base text-secondary-foreground lg:hidden">
+        <p className="m-4 text-base text-muted-foreground lg:hidden">
           O planejamento está disponível em telas amplas.
         </p>
         <div className="hidden h-full min-h-0 lg:grid lg:grid-cols-[minmax(21rem,0.85fr)_minmax(0,1.55fr)]">
@@ -896,7 +896,7 @@ function PlanningPage() {
           >
             <div className="grid gap-8">
               {partnerSlug && !selectedPartner && (
-                <p className="text-base text-secondary-foreground">
+                <p className="text-base text-muted-foreground">
                   Esse parceiro não está disponível para sua conta. Escolha
                   outro parceiro autorizado no cabeçalho.
                 </p>
@@ -905,7 +905,7 @@ function PlanningPage() {
                 (partnerDetail.isPending || partnerDetail.isLoadingError) && (
                   <p
                     role="status"
-                    className="text-base text-secondary-foreground"
+                    className="text-base text-muted-foreground"
                   >
                     {partnerDetail.isPending
                       ? "Carregando o direcionamento do parceiro…"
@@ -1023,7 +1023,7 @@ function PlanningPage() {
                       </div>
                       {/* Resumo de slots calculados / validação (C02) */}
                       {periodValidation.isValid ? (
-                        <p className="text-sm text-secondary-foreground">
+                        <p className="text-sm text-muted-foreground">
                           <strong className="font-semibold text-foreground">
                             {periodValidation.calculatedSlots.length}{" "}
                             {periodValidation.calculatedSlots.length === 1
@@ -1210,12 +1210,12 @@ function PlanningPage() {
                         />
                         Substituir o post do dia
                       </Label>
-                      <p className="text-base text-secondary-foreground">
+                      <p className="text-base text-muted-foreground">
                         Selecione as datas comemorativas do período que deseja
                         incluir:
                       </p>
                       {selectedCelebrationIds.length > 0 && (
-                        <p className="text-sm text-secondary-foreground">
+                        <p className="text-sm text-muted-foreground">
                           {extraCount > 0 && (
                             <>
                               {periodValidation.calculatedSlots.length}{" "}
@@ -1262,7 +1262,7 @@ function PlanningPage() {
                                 <span className="text-sm font-medium text-foreground">
                                   {celebration.title}
                                 </span>
-                                <span className="text-sm text-secondary-foreground">
+                                <span className="text-sm text-muted-foreground">
                                   ({dayFormatted})
                                 </span>
                               </Label>
@@ -1270,19 +1270,19 @@ function PlanningPage() {
                           })}
                         </div>
                       ) : (
-                        <p className="text-base text-secondary-foreground">
+                        <p className="text-base text-muted-foreground">
                           Nenhuma data comemorativa cadastrada para este mês.
                         </p>
                       )}
                     </div>
                   ) : (
-                    <p className="text-base text-secondary-foreground">
+                    <p className="text-base text-muted-foreground">
                       Marque para exibir e escolher as datas comemorativas do
                       mês.
                     </p>
                   )
                 ) : (
-                  <p className="text-base text-secondary-foreground">
+                  <p className="text-base text-muted-foreground">
                     Disponível no modo por período.
                   </p>
                 )}
@@ -1290,7 +1290,7 @@ function PlanningPage() {
 
               {/* Referência ao contexto e tom */}
               <div>
-                <p className="text-base text-secondary-foreground">
+                <p className="text-base text-muted-foreground">
                   {selectedPartner
                     ? `Contexto e tom de voz definidos no perfil de ${selectedPartner.title} serão considerados na criação.`
                     : "Selecione um parceiro para carregar contexto e tom de voz personalizados."}
@@ -1380,7 +1380,7 @@ function PlanningPage() {
                       durationMs={generationDurationMs}
                       isGenerating
                     />
-                    <p className="text-sm text-secondary-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Você pode sair desta página: a geração continua e a
                       proposta pode ser recuperada em Verificar proposta.
                     </p>
@@ -1517,7 +1517,7 @@ function PlanningPeriodPicker({
             className={cn(
               "truncate",
               !committedRange?.from || !committedRange?.to
-                ? "text-secondary-foreground"
+                ? "text-muted-foreground"
                 : "text-foreground",
             )}
           >

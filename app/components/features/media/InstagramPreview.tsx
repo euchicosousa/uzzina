@@ -53,13 +53,13 @@ export function InstagramPreview({ files, compact }: InstagramPreviewProps) {
   // On a compact panel the height is fixed and the width follows the ratio, so
   // the preview leaves room for writing without cropping the post.
   const frameClass = compact
-    ? "relative mx-auto h-[min(18rem,45svh)] w-auto max-w-full overflow-hidden rounded-xl border squircle"
-    : "relative w-full overflow-hidden rounded-xl border squircle";
+    ? "relative mx-auto h-[min(18rem,45svh)] w-auto max-w-full overflow-hidden rounded-xl border"
+    : "relative w-full overflow-hidden rounded-xl border";
   const aspectClass = "aspect-[4/5]";
 
   if (!files || files.length === 0) {
     return (
-      <div className={`${frameClass} ${aspectClass} bg-card`}>
+      <div className={`${frameClass} ${aspectClass} bg-muted`}>
         <div className="flex h-full flex-col items-center justify-center gap-2 opacity-30">
           <ImageIcon className="size-10" />
           <span className="text-xs">Nenhum conteúdo</span>

@@ -228,7 +228,7 @@ export function EssentialsTab({
             {workFiles.length > 0 && (
               <span
                 aria-label="Com arquivos de trabalho"
-                className="flex size-8 shrink-0 items-center justify-center text-secondary-foreground"
+                className="flex size-8 shrink-0 items-center justify-center text-muted-foreground"
                 role="img"
               >
                 <FileIcon aria-hidden="true" className="size-4" />
@@ -373,7 +373,7 @@ export function EssentialsTab({
           <Tiptap
             key={descriptionVersion}
             className={cn(
-              "h-full min-h-50 w-full bg-popover [&_.tiptap]:transition-colors [&_.tiptap:focus-visible]:bg-card",
+              "h-full min-h-50 w-full bg-popover [&_.tiptap]:transition-colors [&_.tiptap:focus-visible]:bg-muted/50",
               isAIProcessing && "opacity-40",
             )}
             content={RawAction.description || ""}

@@ -64,7 +64,7 @@ export function CalendarDayCell({
       key={format(day, "yyyy-MM-dd")}
       ref={setNodeRef}
       className={cn(
-        "group/column flex min-h-0 flex-col hover:bg-card",
+        "group/column flex min-h-0 flex-col hover:bg-muted/50",
         showBorder && "border-b",
         viewOptions.limitHeight && "max-h-[min(24rem,60dvh)]",
       )}

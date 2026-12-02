@@ -68,7 +68,7 @@ export function CommentInput({
     selectedMentions.includes(p.user_id),
   );
   return (
-    <div className="relative flex flex-col gap-2 bg-input px-5 py-4">
+    <div className="relative flex flex-col gap-2 bg-input/30 px-5 py-4">
       <Textarea
         aria-label="Observação"
         className="min-h-20 w-full rounded-none border-0 p-0 text-sm shadow-none"
@@ -90,7 +90,7 @@ export function CommentInput({
               className={cn(
                 "gap-1.5 px-2 text-xs",
                 isInternal
-                  ? "text-secondary-foreground hover:text-foreground"
+                  ? "text-muted-foreground hover:text-foreground"
                   : "bg-amber-500/15 font-medium text-amber-700 hover:bg-amber-500/25 dark:text-amber-300",
               )}
               onClick={() => setIsInternal(!isInternal)}
@@ -185,7 +185,7 @@ export function CommentInput({
 
         {/* Ações */}
         <div className="flex items-center gap-2">
-          <span className="mr-1 hidden text-[10px] font-medium tracking-wider text-secondary-foreground uppercase sm:inline">
+          <span className="mr-1 hidden text-[10px] font-medium tracking-wider text-muted-foreground uppercase sm:inline">
             Cmd + Enter para {submitLabel === "Salvar" ? "salvar" : "enviar"}
           </span>
           {onCancel && (

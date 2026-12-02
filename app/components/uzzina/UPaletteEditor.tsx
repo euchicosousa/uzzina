@@ -174,7 +174,7 @@ export function UPaletteEditor({
   return (
     <div className={cn("space-y-4", className)}>
       {items.length === 0 ? (
-        <p className="py-2 text-sm text-secondary-foreground">
+        <p className="py-2 text-sm text-muted-foreground">
           Nenhuma cor definida na paleta.
         </p>
       ) : (
@@ -263,7 +263,7 @@ function SortablePaletteItem({
     <div
       ref={setNodeRef}
       className={cn(
-        "flex items-center gap-2 rounded-2xl squircle",
+        "flex items-center gap-2 rounded-2xl",
         isDragging && "ring-2 ring-primary",
       )}
       style={style}

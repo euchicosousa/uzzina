@@ -45,7 +45,7 @@ function AdminClientsPage() {
 
         {isLoading ? (
           <p
-            className="p-8 text-center text-sm text-secondary-foreground"
+            className="p-8 text-center text-sm text-muted-foreground"
             role="status"
           >
             Carregando clientes…
@@ -62,7 +62,7 @@ function AdminClientsPage() {
         ) : (
           isSuccess &&
           clients.length === 0 && (
-            <p className="text-secondary-foreground">
+            <p className="text-muted-foreground">
               Nenhum cliente cadastrado.
             </p>
           )

@@ -59,7 +59,7 @@ function AdminUsersPage() {
 
       {isLoading ? (
         <p
-          className="p-8 text-center text-sm text-secondary-foreground"
+          className="p-8 text-center text-sm text-muted-foreground"
           role="status"
         >
           Carregando usuários…
@@ -76,7 +76,7 @@ function AdminUsersPage() {
       ) : (
         isSuccess &&
         people.length === 0 && (
-          <p className="text-secondary-foreground">
+          <p className="text-muted-foreground">
             Nenhum usuário cadastrado.
           </p>
         )

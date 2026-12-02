@@ -195,7 +195,7 @@ export function ConflictComparison({
   };
   if (fields.length === 0)
     return (
-      <p className="px-5 text-sm text-secondary-foreground" role="status">
+      <p className="px-5 text-sm text-muted-foreground" role="status">
         {opened &&
         compareActionVersions(latest.updated_at, opened.updated_at) === 1
           ? "Nenhum campo do conteúdo mudou. Somente o registro de versão no servidor é mais recente."
@@ -227,7 +227,7 @@ export function ConflictComparison({
       ].map((column) => (
         <section
           aria-label={column.title}
-          className="min-w-0 rounded-xl border border-border squircle"
+          className="min-w-0 rounded-xl border border-border"
           key={column.title}
         >
           <h3 className="border-b border-border px-3 py-3 text-sm font-semibold sm:text-base">
@@ -247,7 +247,7 @@ export function ConflictComparison({
                   /<\/?[a-z][^>]*>/i.test(value);
                 return (
                   <div className="py-3" key={field}>
-                    <dt className="mb-2 text-xs font-medium text-secondary-foreground">
+                    <dt className="mb-2 text-xs font-medium text-muted-foreground">
                       {FIELD_LABELS[field] || "Campo alterado"}
                       {opened && (
                         <span className="font-normal">

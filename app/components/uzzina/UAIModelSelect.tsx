@@ -80,7 +80,7 @@ export function AIModelIcon({
   return (
     <span
       className={cn(
-        "grid shrink-0 place-items-center rounded-lg squircle",
+        "grid shrink-0 place-items-center rounded-lg",
         compact ? "size-5" : "size-7",
         levelSurfaces[model.level],
       )}
@@ -195,7 +195,7 @@ export function UAIModelSelect({
                         {model.name}
                       </span>
                       {model.isDisabled && (
-                        <span className="shrink-0 text-xs text-secondary-foreground">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           Indisponível
                         </span>
                       )}

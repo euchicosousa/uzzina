@@ -266,7 +266,7 @@ export function UCategoriesCombobox({
                         <span>{category.title}</span>
                         {showTime &&
                           Object.hasOwn(CATEGORIES, category.slug) && (
-                            <span className="text-xs text-secondary-foreground tabular-nums opacity-0 group-hover/command-item:opacity-100 group-data-[checked=true]/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100">
+                            <span className="text-xs text-muted-foreground tabular-nums opacity-0 group-hover/command-item:opacity-100 group-data-[checked=true]/command-item:opacity-100 group-data-[selected=true]/command-item:opacity-100">
                               {formatActionDuration(
                                 getCategoryDefaultTime(category.slug),
                               )}

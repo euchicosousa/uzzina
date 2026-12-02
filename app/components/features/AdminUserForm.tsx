@@ -64,7 +64,7 @@ export function AdminUserForm({
 
           <div className="grid gap-1">
             <p className="font-medium">Foto de Perfil</p>
-            <p className="text-sm text-secondary-foreground">
+            <p className="text-sm text-muted-foreground">
               Clique para fazer upload e recortar
             </p>
             {imageUrl && (
@@ -129,7 +129,7 @@ export function AdminUserForm({
             type="email"
           />
           {!isNew && (
-            <p className="text-base text-secondary-foreground">
+            <p className="text-base text-muted-foreground">
               Nota: Alterar o email aqui não altera o login, apenas o perfil.
             </p>
           )}

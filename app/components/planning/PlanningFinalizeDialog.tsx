@@ -81,7 +81,7 @@ export function PlanningFinalizeDialog({
             {toCreate.map((suggestion) => (
               <li className="grid" key={suggestion.id}>
                 <span className="font-medium">{suggestion.title}</span>
-                <span className="text-sm text-secondary-foreground">
+                <span className="text-sm text-muted-foreground">
                   {PLANNING_FORMAT_LABELS[suggestion.format]} ·{" "}
                   {suggestion.scheduled_date
                     ? plannedActionTimeLabel(suggestion.scheduled_date)
@@ -98,7 +98,7 @@ export function PlanningFinalizeDialog({
               Defina a data na edição antes de finalizar.
             </p>
           )}
-          <p className="text-sm text-secondary-foreground">
+          <p className="text-sm text-muted-foreground">
             {pending > 0
               ? `${pending} ${pending === 1 ? "pendente continua" : "pendentes continuam"} na proposta. `
               : ""}

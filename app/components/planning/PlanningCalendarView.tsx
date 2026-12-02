@@ -126,7 +126,7 @@ export function PlanningCalendarView({
             </span>
           </Button>
         </div>
-        <p className="text-sm break-words text-secondary-foreground">
+        <p className="text-sm break-words text-muted-foreground">
           {PLANNING_FORMAT_LABELS[suggestion.format]}
           {suggestion.is_commemorative && (
             <span className="block">

@@ -135,7 +135,7 @@ export function UAvatar({
     >
       {image && <AvatarImage alt={alt || ""} src={image} />}
       <AvatarFallback
-        className="grid place-content-center bg-card text-center text-secondary-foreground"
+        className="grid place-content-center bg-muted text-center text-muted-foreground"
         style={styles}
       >
         {getShortText(fallbackText)}

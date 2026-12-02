@@ -242,7 +242,7 @@ function InstagramCalendarPage() {
             </ButtonGroup>
           </div>
 
-          <div className="grid grid-cols-7 text-center text-xs text-secondary-foreground">
+          <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
             {WEEKDAYS.map((weekday) => (
               <span className="py-1" key={weekday}>
                 {weekday}
@@ -262,7 +262,7 @@ function InstagramCalendarPage() {
                     " publicações"
                   }
                   aria-pressed={selected}
-                  className="relative min-h-9 rounded-xl px-0 text-sm squircle"
+                  className="relative min-h-9 rounded-xl px-0 text-sm"
                   key={format(day, "yyyy-MM-dd")}
                   onClick={() => setSelectedDay(day)}
                   variant={selected ? "secondary" : "ghost"}
@@ -271,7 +271,7 @@ function InstagramCalendarPage() {
                     className={
                       isSameMonth(day, month)
                         ? undefined
-                        : "text-secondary-foreground"
+                        : "text-muted-foreground"
                     }
                   >
                     {format(day, "d")}
@@ -287,7 +287,7 @@ function InstagramCalendarPage() {
             })}
           </div>
         </section>
-        <p className="text-base text-secondary-foreground">
+        <p className="text-base text-muted-foreground">
           Selecione um dia para ver os envios registrados.
         </p>
         <AppBarSpacer className="hidden md:block" />
@@ -299,13 +299,13 @@ function InstagramCalendarPage() {
             <h3 className="capitalize">
               {format(selectedDay, "EEEE, d 'de' MMMM", { locale: ptBR })}
             </h3>
-            <span className="text-sm text-secondary-foreground">
+            <span className="text-sm text-muted-foreground">
               {selectedEvents.length}{" "}
               {selectedEvents.length === 1 ? "item" : "itens"}
             </span>
           </div>
           {calendarQuery.isLoading ? (
-            <p className="text-base text-secondary-foreground">
+            <p className="text-base text-muted-foreground">
               Carregando publicações…
             </p>
           ) : calendarQuery.isError ? (
@@ -318,7 +318,7 @@ function InstagramCalendarPage() {
               </Button>
             </div>
           ) : selectedEvents.length === 0 ? (
-            <p className="py-8 text-base text-secondary-foreground">
+            <p className="py-8 text-base text-muted-foreground">
               Nenhuma publicação ou programação neste dia.
             </p>
           ) : (
@@ -336,18 +336,18 @@ function InstagramCalendarPage() {
                       onClick={() => void openAction(event.actionId)}
                       variant="ghost"
                     >
-                      <time className="shrink-0 text-sm whitespace-nowrap text-secondary-foreground">
+                      <time className="shrink-0 text-sm whitespace-nowrap text-muted-foreground">
                         {format(new Date(event.occurredAt), "HH:mm")}
                       </time>
                       <span className="min-w-0 truncate text-base">
                         {event.actionTitle}
                       </span>
-                      <span className="hidden shrink-0 text-sm text-secondary-foreground md:inline">
+                      <span className="hidden shrink-0 text-sm text-muted-foreground md:inline">
                         {event.partnerName} · {formatLabel(event.format)}
                       </span>
                     </Button>
                     <div className="flex items-center gap-2 pl-2 sm:pl-0">
-                      <span className="text-sm text-secondary-foreground md:hidden">
+                      <span className="text-sm text-muted-foreground md:hidden">
                         {event.partnerName} · {formatLabel(event.format)}
                       </span>
                       <Badge className={status.className} variant="secondary">

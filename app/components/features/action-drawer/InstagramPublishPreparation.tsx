@@ -336,7 +336,7 @@ function SortablePublishFile({
         transition,
       }}
       className={cn(
-        "flex min-w-0 items-center gap-2 rounded-xl bg-card p-2 squircle",
+        "flex min-w-0 items-center gap-2 rounded-xl bg-muted/50 p-2",
         isDragging && "z-10 opacity-60",
       )}
     >
@@ -354,7 +354,7 @@ function SortablePublishFile({
       </Button>
       <span
         aria-hidden="true"
-        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card squircle"
+        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-muted"
       >
         {poster && poster !== failedPreview && (
           <img
@@ -759,7 +759,7 @@ export function InstagramPublishPreparation({
           >
             <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
               {loading && (
-                <p className="text-secondary-foreground">Consultando perfil…</p>
+                <p className="text-muted-foreground">Consultando perfil…</p>
               )}
               {connectedPartners.length > 1 ? (
                 <p className="text-base text-destructive">
@@ -768,7 +768,7 @@ export function InstagramPublishPreparation({
                   parceiro antes de continuar.
                 </p>
               ) : partner ? (
-                <div className="flex items-center gap-3 rounded-2xl bg-card p-3 squircle">
+                <div className="flex items-center gap-3 rounded-2xl bg-muted/50 p-3">
                   {partner.avatarUrl ? (
                     <img
                       src={partner.avatarUrl}
@@ -786,7 +786,7 @@ export function InstagramPublishPreparation({
                     <p className="truncate text-base font-medium">
                       @{usernameWithoutAt(partner.username)}
                     </p>
-                    <p className="text-sm text-secondary-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Perfil conectado
                     </p>
                   </div>
@@ -842,7 +842,7 @@ export function InstagramPublishPreparation({
                   <p className="text-base font-medium">Legenda</p>
                   <p className="whitespace-pre-wrap">
                     {caption || (
-                      <span className="text-secondary-foreground">
+                      <span className="text-muted-foreground">
                         Sem legenda.
                       </span>
                     )}
@@ -1012,7 +1012,7 @@ export function InstagramPublishPreparation({
                     </AlertDescription>
                   </Alert>
                 )}
-                <p className="text-xs text-secondary-foreground">
+                <p className="text-xs text-muted-foreground">
                   O mesmo conteúdo
                   {format === "stories" ? " " : ", com a legenda atual, "}será
                   programado para cada data e hora. Fuso horário:{" "}

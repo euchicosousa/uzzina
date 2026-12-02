@@ -137,7 +137,7 @@ export function UTopicCombobox({
                       disabled
                       value={`${group.partner.title} sem tópicos ${group.partner.id}`}
                     >
-                      <span className="truncate text-xs text-secondary-foreground">
+                      <span className="truncate text-xs text-muted-foreground">
                         {showHeadings ? "" : `${group.partner.title}: `}sem
                         tópicos (crie em Admin → Parceiro)
                       </span>
