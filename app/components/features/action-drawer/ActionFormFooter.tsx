@@ -26,7 +26,7 @@ import { useActionMutations } from "~/hooks/useActionMutations";
 import { usePartnerTopics } from "~/hooks/usePartnerTopics";
 import { INTENT } from "~/lib/CONSTANTS";
 import { getTimeForCategoryChange, isSocialMediaContent } from "~/utils";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 import {
   groupTopicsByPartner,
   shouldKeepTopicAfterPartnerChange,
@@ -65,19 +65,20 @@ export function ActionFormFooter({
       : "Criar";
   const actionCommands = RawAction.id && (
     <>
-      <PrismButton
+      <Button
         aria-label="Duplicar ação (Shift+D)"
         onClick={() => {
           handleAction({ id: RawAction.id, intent: INTENT.duplicate_action });
           handleClose();
         }}
         size="icon-lg"
+        type="button"
         variant="ghost"
       >
         <CopyIcon />
-      </PrismButton>
+      </Button>
 
-      <PrismButton
+      <Button
         aria-label={RawAction.archived ? "Desarquivar ação" : "Arquivar ação"}
         onClick={async () => {
           const archived = !RawAction.archived;
@@ -96,10 +97,11 @@ export function ActionFormFooter({
           }
         }}
         size="icon-lg"
+        type="button"
         variant="ghost"
       >
         {RawAction.archived ? <ArchiveRestoreIcon /> : <ArchiveIcon />}
-      </PrismButton>
+      </Button>
     </>
   );
   return (
@@ -221,9 +223,9 @@ export function ActionFormFooter({
       <div className="flex shrink-0 items-center gap-1 p-2">
         {!compact && actionCommands}
         <div className="contents" data-drawer-focus="control">
-          <PrismButton
+          <Button
             aria-label={compact ? saveLabel : undefined}
-            isDisabled={isPending}
+            disabled={isPending}
             onClick={async (event) => {
               event.preventDefault();
               event.stopPropagation();
@@ -233,6 +235,7 @@ export function ActionFormFooter({
               }
             }}
             size={compact ? "icon-lg" : "lg"}
+            type="button"
           >
             {!compact && saveLabel}
             {isPending ? (
@@ -242,7 +245,7 @@ export function ActionFormFooter({
             ) : (
               <PlusIcon />
             )}
-          </PrismButton>
+          </Button>
         </div>
       </div>
     </div>

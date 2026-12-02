@@ -16,11 +16,13 @@ import KanbanPhasesBoard from "~/components/layout/KanbanPhasesBoard";
 import { PartnersBoard } from "~/components/layout/PartnersBoard";
 import { PriorityBoard } from "~/components/layout/PriorityBoard";
 import { TimelineBoard } from "~/components/layout/TimelineBoard";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import {
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-  PrismTooltip,
-} from "~/components/prism";
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "~/components/ui/tooltip";
 import { VARIANT } from "~/lib/CONSTANTS";
 import type { Action } from "~/types";
 import { isInstagramFeed } from "~/utils";
@@ -96,50 +98,91 @@ export function TodayViewToggle({
   onViewChange: (view: TodayViewMode) => void;
 }) {
   return (
-    <PrismToggleGroup
-      aria-label="Opções de Visualização da Home"
-      className="max-w-full flex-wrap"
-      selectedKeys={[view]}
-      onSelectionChange={(keys) => {
-        const selected = Array.from(keys)[0] as TodayViewMode;
-        if (selected) onViewChange(selected);
-      }}
-      size="sm"
-    >
-      <PrismTooltip label={TODAY_VIEW_LABELS.kanban}>
-        <PrismToggleGroupItem aria-label="Visão por Kanban" id="kanban">
-          <KanbanIcon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-      <PrismTooltip label={TODAY_VIEW_LABELS.categories}>
-        <PrismToggleGroupItem aria-label="Visão por Categorias" id="categories">
-          <Grid3x3Icon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-      <PrismTooltip label={TODAY_VIEW_LABELS.feed}>
-        <PrismToggleGroupItem aria-label="Visão por Feed" id="feed">
-          <BlocksIcon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-      <PrismTooltip label={TODAY_VIEW_LABELS.partners}>
-        <PrismToggleGroupItem aria-label="Visão por Parceiros" id="partners">
-          <HeartHandshakeIcon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-      <PrismTooltip label={TODAY_VIEW_LABELS.priority}>
-        <PrismToggleGroupItem aria-label="Visão por Prioridade" id="priority">
-          <FlagIcon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-      <PrismTooltip label={TODAY_VIEW_LABELS.timeline}>
-        <PrismToggleGroupItem
-          aria-label="Visão por Linha do tempo"
-          id="timeline"
-        >
-          <GanttChartIcon />
-        </PrismToggleGroupItem>
-      </PrismTooltip>
-    </PrismToggleGroup>
+    <TooltipProvider>
+      <ToggleGroup
+        aria-label="Opções de Visualização da Home"
+        className="max-w-full flex-wrap"
+        value={[view]}
+        onValueChange={(values) => {
+          const selected = values[0] as TodayViewMode | undefined;
+          if (selected) onViewChange(selected);
+        }}
+        size="sm"
+      >
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem aria-label="Visão por Kanban" value="kanban" />
+            }
+          >
+            <KanbanIcon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.kanban}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem
+                aria-label="Visão por Categorias"
+                value="categories"
+              />
+            }
+          >
+            <Grid3x3Icon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.categories}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem aria-label="Visão por Feed" value="feed" />
+            }
+          >
+            <BlocksIcon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.feed}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem
+                aria-label="Visão por Parceiros"
+                value="partners"
+              />
+            }
+          >
+            <HeartHandshakeIcon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.partners}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem
+                aria-label="Visão por Prioridade"
+                value="priority"
+              />
+            }
+          >
+            <FlagIcon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.priority}</TooltipContent>
+        </Tooltip>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <ToggleGroupItem
+                aria-label="Visão por Linha do tempo"
+                value="timeline"
+              />
+            }
+          >
+            <GanttChartIcon />
+          </TooltipTrigger>
+          <TooltipContent>{TODAY_VIEW_LABELS.timeline}</TooltipContent>
+        </Tooltip>
+      </ToggleGroup>
+    </TooltipProvider>
   );
 }
 

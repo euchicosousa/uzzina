@@ -1,17 +1,20 @@
 import { LinkIcon } from "lucide-react";
 import { useId, useState } from "react";
-import { Dialog, Label } from "react-aria-components";
+import { Button } from "~/components/ui/button";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
 import {
-  PrismButton,
-  PrismInput,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismSelect,
-  PrismSelectContent,
-  PrismSelectItem,
-  PrismSelectTrigger,
-  PrismSelectValue,
-} from "~/components/prism";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 import { normalizeInstagramReference } from "~/lib/instagram-reference";
 import type { ReferenceContext } from "~/models/instagram-reference";
 
@@ -45,6 +48,7 @@ export function InstagramReferencePopover({
   const helpId = useId();
   const errorId = useId();
   const linkId = useId();
+  const partnerSelectId = useId();
   const normalizedUrl = normalizeInstagramReference(url);
   const partnerSlug =
     target.partners.length === 1
@@ -64,119 +68,129 @@ export function InstagramReferencePopover({
   }
 
   return (
-    <PrismPopoverTrigger isOpen={open} onOpenChange={changeOpen}>
-      <PrismButton
-        aria-label="Importar arquivos por link"
-        size="icon-sm"
-        variant="secondary"
+    <Popover open={open} onOpenChange={changeOpen}>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label="Importar arquivos por link"
+            size="icon-sm"
+            type="button"
+            variant="secondary"
+          />
+        }
       >
         <LinkIcon />
-      </PrismButton>
-      <PrismPopover placement="top start">
-        <Dialog
-          aria-label="Importar arquivos por link"
-          className="outline-none"
-        >
-          {!target.actionId || !target.partners.length ? (
-            <p>Salve a ação com um parceiro para importar arquivos por link.</p>
-          ) : (
-            <form
-              noValidate
-              className="flex flex-col gap-2"
-              onSubmit={async (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                if (busy || !target.actionId) return;
-                if (!normalizedUrl) {
-                  setError(INVALID_LINK_MESSAGE);
-                  return;
-                }
-                if (!partnerSlug) {
-                  setError("Escolha o parceiro que receberá os arquivos.");
-                  return;
-                }
+      </PopoverTrigger>
+      <PopoverContent
+        side="top"
+        align="start"
+        aria-label="Importar arquivos por link"
+      >
+        {!target.actionId || !target.partners.length ? (
+          <p>Salve a ação com um parceiro para importar arquivos por link.</p>
+        ) : (
+          <form
+            noValidate
+            className="flex flex-col gap-2"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (busy || !target.actionId) return;
+              if (!normalizedUrl) {
+                setError(INVALID_LINK_MESSAGE);
+                return;
+              }
+              if (!partnerSlug) {
+                setError("Escolha o parceiro que receberá os arquivos.");
+                return;
+              }
+              setError(null);
+              const failure = await start(
+                { actionId: target.actionId, partnerSlug },
+                normalizedUrl,
+                () => {
+                  setUrl("");
+                  changeOpen(false);
+                },
+              );
+              if (failure) setError(failure);
+            }}
+          >
+            <Label htmlFor={linkId}>Link público</Label>
+            <Input
+              autoFocus
+              id={linkId}
+              type="url"
+              value={url}
+              placeholder="https://www.instagram.com/..."
+              onBlur={showInvalidLinkError}
+              onChange={(event) => {
+                setUrl(event.target.value);
                 setError(null);
-                const failure = await start(
-                  { actionId: target.actionId, partnerSlug },
-                  normalizedUrl,
-                  () => {
-                    setUrl("");
-                    changeOpen(false);
-                  },
-                );
-                if (failure) setError(failure);
               }}
-            >
-              <label htmlFor={linkId}>Link público</label>
-              <PrismInput
-                autoFocus
-                id={linkId}
-                type="url"
-                value={url}
-                placeholder="https://www.instagram.com/..."
-                onBlur={showInvalidLinkError}
-                onChange={(event) => {
-                  setUrl(event.target.value);
-                  setError(null);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Tab") {
-                    showInvalidLinkError();
-                    return;
-                  }
-                  if (
-                    event.key === "Enter" &&
-                    url.trim().length > 0 &&
-                    !normalizedUrl
-                  ) {
-                    event.preventDefault();
-                    setError(INVALID_LINK_MESSAGE);
-                  }
-                }}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? `${helpId} ${errorId}` : helpId}
-              />
+              onKeyDown={(event) => {
+                if (event.key === "Tab") {
+                  showInvalidLinkError();
+                  return;
+                }
+                if (
+                  event.key === "Enter" &&
+                  url.trim().length > 0 &&
+                  !normalizedUrl
+                ) {
+                  event.preventDefault();
+                  setError(INVALID_LINK_MESSAGE);
+                }
+              }}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? `${helpId} ${errorId}` : helpId}
+            />
 
-              {target.partners.length > 1 && (
-                <PrismSelect
-                  className="flex w-full flex-col gap-1"
-                  isDisabled={busy}
-                  placeholder="Escolha o parceiro"
-                  selectedKey={partnerSlug || null}
-                  onSelectionChange={(key) => {
-                    setSelected(key ? String(key) : "");
+            {target.partners.length > 1 && (
+              <div className="flex w-full flex-col gap-1">
+                <Label htmlFor={partnerSelectId} className="text-sm">
+                  Parceiro de destino
+                </Label>
+                <Select
+                  disabled={busy}
+                  items={target.partners.map((partner) => ({
+                    value: partner.slug,
+                    label: partner.title,
+                  }))}
+                  value={partnerSlug || null}
+                  onValueChange={(value) => {
+                    setSelected(value ? String(value) : "");
                     setError(null);
                   }}
                 >
-                  <Label className="text-sm">Parceiro de destino</Label>
-                  <PrismSelectTrigger size="sm">
-                    <PrismSelectValue />
-                  </PrismSelectTrigger>
-                  <PrismSelectContent>
+                  <SelectTrigger
+                    id={partnerSelectId}
+                    size="sm"
+                    className="w-full"
+                  >
+                    <SelectValue placeholder="Escolha o parceiro" />
+                  </SelectTrigger>
+                  <SelectContent>
                     {target.partners.map((partner) => (
-                      <PrismSelectItem key={partner.slug} id={partner.slug}>
+                      <SelectItem key={partner.slug} value={partner.slug}>
                         {partner.title}
-                      </PrismSelectItem>
+                      </SelectItem>
                     ))}
-                  </PrismSelectContent>
-                </PrismSelect>
-              )}
-              {error && (
-                <p id={errorId} role="alert" className="text-xs text-error">
-                  {error}
-                </p>
-              )}
-              <PrismButton
-                type="submit"
-                isDisabled={busy || !normalizedUrl}
-                size="sm"
-              >
-                {busy ? "Consultando…" : "Importar"}
-              </PrismButton>
-            </form>
-          )}
-        </Dialog>
-      </PrismPopover>
-    </PrismPopoverTrigger>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            {error && (
+              <p id={errorId} role="alert" className="text-xs text-error">
+                {error}
+              </p>
+            )}
+            <Button type="submit" disabled={busy || !normalizedUrl} size="sm">
+              {busy ? "Consultando…" : "Importar"}
+            </Button>
+          </form>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

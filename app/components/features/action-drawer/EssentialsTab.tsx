@@ -25,11 +25,9 @@ const Tiptap = lazy(() =>
     default: module.Tiptap,
   })),
 );
-import {
-  PrismButton,
-  PrismButtonGroup,
-  PrismSkeleton,
-} from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Skeleton } from "~/components/ui/skeleton";
 import { INTENT } from "~/lib/CONSTANTS";
 import type { TextDraftField } from "~/components/features/action-drawer/ActionFormDrawer";
 import {
@@ -236,13 +234,14 @@ export function EssentialsTab({
                 <FileIcon aria-hidden="true" className="size-4" />
               </span>
             )}
-            <PrismButton
+            <Button
               aria-controls={detailsId}
               aria-expanded={detailsExpanded}
               aria-label="Detalhes da ação"
               className="ml-auto"
-              onPress={() => onDetailsExpandedChange?.(!detailsExpanded)}
+              onClick={() => onDetailsExpandedChange?.(!detailsExpanded)}
               size="icon-sm"
+              type="button"
               variant="ghost"
             >
               <ChevronDownIcon
@@ -251,7 +250,7 @@ export function EssentialsTab({
                   detailsExpanded && "rotate-180",
                 )}
               />
-            </PrismButton>
+            </Button>
           </div>
         )}
         {/* Collapsed details stay mounted (uploads, ID toggle) but leave focus order. */}
@@ -299,10 +298,10 @@ export function EssentialsTab({
                         ? "Recriar estratégias"
                         : "Criar estratégia";
                 return (
-                  <PrismButtonGroup attached={false} className="min-w-0 shrink">
+                  <ButtonGroup className="min-w-0 shrink">
                     {(hasStrategies || hasStrategyActivity) &&
                       onOpenStrategyModal && (
-                        <PrismButton
+                        <Button
                           aria-label={
                             hasStrategies &&
                             !["generating", "saving"].includes(
@@ -313,19 +312,19 @@ export function EssentialsTab({
                           }
                           onClick={onOpenStrategyModal}
                           size="sm"
+                          type="button"
                           variant="secondary"
                         >
                           <ListIcon />
-                        </PrismButton>
+                        </Button>
                       )}
 
-                    <PrismButton
+                    <Button
                       className="min-w-0 shrink"
-                      isDisabled={
-                        isAIProcessing || strategyStatus === "unsaved"
-                      }
+                      disabled={isAIProcessing || strategyStatus === "unsaved"}
                       onClick={handleTriggerAI}
                       size="sm"
+                      type="button"
                       variant="secondary"
                     >
                       <span className="min-w-0 truncate" title={buttonLabel}>
@@ -334,7 +333,7 @@ export function EssentialsTab({
                       {isAIProcessing ? (
                         <ULoader size="sm" inheritColor />
                       ) : null}
-                    </PrismButton>
+                    </Button>
                     <UAIModelSelect
                       models={strategyModels ?? actionAIModels}
                       value={strategyModel}
@@ -345,14 +344,14 @@ export function EssentialsTab({
                       size="sm"
                       variant="secondary"
                     />
-                  </PrismButtonGroup>
+                  </ButtonGroup>
                 );
               })()}
           </div>
 
           <div className="flex max-w-full items-center justify-between gap-2 overflow-hidden border-b px-1 py-1">
-            <PrismButton
-              onPress={() => setWorkFilesDialogOpen(true)}
+            <Button
+              onClick={() => setWorkFilesDialogOpen(true)}
               size="sm"
               type="button"
               variant="link"
@@ -360,7 +359,7 @@ export function EssentialsTab({
               Arquivos
               {workFiles.length > 0 && ` (${workFiles.length})`}
               <SlidersHorizontalIcon />
-            </PrismButton>
+            </Button>
           </div>
         </div>
       </div>
@@ -370,9 +369,7 @@ export function EssentialsTab({
         data-drawer-focus="description"
         data-focus-indicator="background"
       >
-        <Suspense
-          fallback={<PrismSkeleton className="h-full min-h-50 w-full" />}
-        >
+        <Suspense fallback={<Skeleton className="h-full min-h-50 w-full" />}>
           <Tiptap
             key={descriptionVersion}
             className={cn(

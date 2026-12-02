@@ -13,7 +13,7 @@ import { CheckIcon, GripVerticalIcon, XIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CalendarGrid } from "~/components/features/Calendar";
 import { DROP_TARGET_HIGHLIGHT } from "~/components/features/DnD";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 import { MAX_PLANNING_PERIOD_DAYS } from "~/lib/social-planning/slot-calculator";
 import type {
   PlanSuggestion,
@@ -114,17 +114,17 @@ export function PlanningCalendarView({
             aria-hidden="true"
             className="mt-1.5 size-3 shrink-0 cursor-grab"
           />
-          <PrismButton
+          <Button
             className="h-auto min-h-6 min-w-0 shrink justify-start px-0 text-left whitespace-normal"
-            isDisabled={isSaving}
-            onPress={() => onEditSuggestion(suggestion)}
+            disabled={isSaving}
+            onClick={() => onEditSuggestion(suggestion)}
             size="xs"
             variant="ghost"
           >
             <span className="line-clamp-3 wrap-anywhere">
               {suggestion.title}
             </span>
-          </PrismButton>
+          </Button>
         </div>
         <p className="text-sm break-words text-secondary-foreground">
           {PLANNING_FORMAT_LABELS[suggestion.format]}
@@ -135,32 +135,32 @@ export function PlanningCalendarView({
           )}
         </p>
         <div className="flex flex-wrap">
-          <PrismButton
+          <Button
             aria-label={isApproved ? "Desfazer aprovação" : "Aprovar sugestão"}
             aria-pressed={isApproved}
             className={cn(isApproved && "text-success")}
-            isDisabled={isSaving}
-            onPress={() =>
+            disabled={isSaving}
+            onClick={() =>
               onChangeStatus(suggestion.id, isApproved ? "pending" : "approved")
             }
             size="icon-xs"
             variant="ghost"
           >
             <CheckIcon />
-          </PrismButton>
-          <PrismButton
+          </Button>
+          <Button
             aria-label={isRejected ? "Desfazer descarte" : "Descartar sugestão"}
             aria-pressed={isRejected}
             className={cn(isRejected && "text-error")}
-            isDisabled={isSaving}
-            onPress={() =>
+            disabled={isSaving}
+            onClick={() =>
               onChangeStatus(suggestion.id, isRejected ? "pending" : "rejected")
             }
             size="icon-xs"
             variant="ghost"
           >
             <XIcon />
-          </PrismButton>
+          </Button>
         </div>
       </li>
     );

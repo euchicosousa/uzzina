@@ -16,7 +16,7 @@ import {
   UViewOptions,
   useUViewOptions,
 } from "~/components/uzzina/UViewOptions";
-import { PrismToggleGroup, PrismToggleGroupItem } from "~/components/prism";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { createActionDraft } from "~/utils";
 import { HomeViewWrapper } from "./HomeViewWrapper";
 import { useQuery } from "@tanstack/react-query";
@@ -65,23 +65,22 @@ export function HomeCalendarView({
     <HomeViewWrapper
       OptionsComponent={
         <div className="flex items-center gap-8">
-          <PrismToggleGroup
-            variant={"secondary"}
+          <ToggleGroup
+            variant="outline"
             aria-label="Alternar Período"
-            onSelectionChange={(keys) => {
-              const selected = Array.from(keys)[0] as typeof period;
+            onValueChange={(values) => {
+              const selected = values[0] as typeof period | undefined;
               if (selected) setPeriod(selected);
             }}
-            selectedKeys={new Set([period])}
-            selectionMode="single"
+            value={[period]}
             size="sm"
           >
-            <PrismToggleGroupItem id="week" aria-label="Semana">
+            <ToggleGroupItem value="week" aria-label="Semana">
               <span className="hidden md:block">Semana</span>
               <span className="md:hidden">Sem</span>
-            </PrismToggleGroupItem>
-            <PrismToggleGroupItem id="month">Mês</PrismToggleGroupItem>
-          </PrismToggleGroup>
+            </ToggleGroupItem>
+            <ToggleGroupItem value="month">Mês</ToggleGroupItem>
+          </ToggleGroup>
           <UViewOptions
             setViewOptions={(next) => {
               setHeightLimits((previous) => ({

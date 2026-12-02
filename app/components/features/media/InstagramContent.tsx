@@ -1,6 +1,7 @@
 import { PlusIcon, SlidersHorizontalIcon } from "lucide-react";
 import { useState } from "react";
-import { PrismButton, PrismButtonGroup } from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
 import { FileManagerDialog } from "./FileManagerDialog";
 export { InstagramPreview } from "./InstagramPreview";
 
@@ -32,7 +33,7 @@ export function ContentFilesManager({
     <>
       <div className="flex items-center py-2">
         {files.length === 0 ? (
-          <PrismButton
+          <Button
             onClick={openFiles}
             size="sm"
             type="button"
@@ -40,14 +41,10 @@ export function ContentFilesManager({
           >
             Adicionar conteúdo
             <PlusIcon className="size-3.5" />
-          </PrismButton>
+          </Button>
         ) : (
-          <PrismButtonGroup
-            aria-label="Arquivos do Instagram"
-            size="sm"
-            className="w-full"
-          >
-            <PrismButton
+          <ButtonGroup aria-label="Arquivos do Instagram" className="w-full">
+            <Button
               onClick={openFiles}
               size="sm"
               type="button"
@@ -56,8 +53,8 @@ export function ContentFilesManager({
             >
               <SlidersHorizontalIcon />
               Gerenciar arquivos
-            </PrismButton>
-            <PrismButton
+            </Button>
+            <Button
               aria-label="Adicionar conteúdo"
               onClick={openFiles}
               size="icon-sm"
@@ -66,8 +63,8 @@ export function ContentFilesManager({
               className="shrink-0"
             >
               <PlusIcon />
-            </PrismButton>
-          </PrismButtonGroup>
+            </Button>
+          </ButtonGroup>
         )}
       </div>
 

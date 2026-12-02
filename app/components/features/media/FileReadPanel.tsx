@@ -1,7 +1,7 @@
 import { FileNameLabel, fileNameFromUrl } from "./FileNameLabel";
 import { CheckIcon, CopyIcon, Loader2Icon } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 import { publicAIModels } from "~/lib/ai-model-registry";
 import { readWorkFiles } from "~/services/file-read-client";
 
@@ -318,11 +318,12 @@ function ResultActions({
   const [copied, setCopied] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <PrismButton size="xs" variant="link" onClick={onDiscard}>
+      <Button size="xs" type="button" variant="link" onClick={onDiscard}>
         Descartar
-      </PrismButton>
-      <PrismButton
+      </Button>
+      <Button
         size="xs"
+        type="button"
         variant="ghost"
         onClick={() => {
           void navigator.clipboard
@@ -336,11 +337,11 @@ function ResultActions({
       >
         {copied ? "Copiado" : "Copiar"}
         {copied ? <CheckIcon /> : <CopyIcon />}
-      </PrismButton>
-      <PrismButton size="xs" isDisabled={inserted} onClick={onInsert}>
+      </Button>
+      <Button size="xs" type="button" disabled={inserted} onClick={onInsert}>
         {inserted ? "Inserida" : "Inserir na descrição"}
         {inserted && <CheckIcon />}
-      </PrismButton>
+      </Button>
     </div>
   );
 }
@@ -429,8 +430,9 @@ export function FileReadResults({
                     ) : (
                       <p className="flex flex-wrap items-center gap-2 text-sm text-error">
                         {file.read.error ?? "Falhou."}
-                        <PrismButton
+                        <Button
                           size="xs"
+                          type="button"
                           variant="outline"
                           onClick={() => {
                             const target = retryTargets.get(file.target.id);
@@ -438,7 +440,7 @@ export function FileReadResults({
                           }}
                         >
                           Tentar de novo
-                        </PrismButton>
+                        </Button>
                       </p>
                     )}
                   </div>
@@ -501,13 +503,14 @@ export function FileReadResults({
           {interpretation.state === "failed" && (
             <p className="flex flex-wrap items-center gap-2 text-sm text-error">
               {interpretation.error}
-              <PrismButton
+              <Button
                 size="xs"
+                type="button"
                 variant="link"
                 onClick={reading.discardInterpretation}
               >
                 Descartar
-              </PrismButton>
+              </Button>
             </p>
           )}
         </section>

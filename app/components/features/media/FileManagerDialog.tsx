@@ -22,24 +22,22 @@ import {
   PlusIcon,
   ScanSearchIcon,
   SlidersHorizontalIcon,
-  SquareCheckIcon,
-  SquareIcon,
   Trash2Icon,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState, type DragEvent } from "react";
 import { cn } from "cnfast";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismCheckbox,
-  PrismDialog,
-  PrismDialogDescription,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismToggle,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Toggle } from "~/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UImage } from "~/components/uzzina/UImage";
 import { useIsDesktop } from "~/hooks/useIsDesktop";
 import { MAX_INSTAGRAM_FILES } from "~/lib/instagram-reference";
@@ -213,7 +211,7 @@ function SortableThumbnail({
       onPointerMove={cancelPress}
       onPointerUp={cancelPress}
     >
-      <PrismButton
+      <Button
         {...attributes}
         {...listeners}
         data-thumb-control
@@ -222,24 +220,17 @@ function SortableThumbnail({
           "absolute top-1 left-1 z-10 cursor-grab touch-none bg-transparent image-icon transition-opacity hover:bg-transparent hover:no-underline active:cursor-grabbing",
           showHandle,
         )}
-        onKeyDown={(event) => {
-          listeners?.onKeyDown?.(event);
-          event.continuePropagation();
-        }}
-        // Keep the document-level drag sensor reachable for Space and Enter.
-        onPressStart={(event) => {
-          if (event.pointerType === "keyboard") event.continuePropagation();
-        }}
-        size={"icon-xs"}
-        variant={"link"}
+        size="icon-xs"
+        type="button"
+        variant="link"
       >
         <GripVerticalIcon />
-      </PrismButton>
+      </Button>
 
       {showNumber && (
-        <PrismBadge className="absolute bottom-1 left-1 z-10">
+        <Badge className="absolute bottom-1 left-1 z-10" variant="secondary">
           {index + 1}
-        </PrismBadge>
+        </Badge>
       )}
 
       {status && (
@@ -248,17 +239,16 @@ function SortableThumbnail({
         </span>
       )}
 
-      <PrismCheckbox
+      <Checkbox
         data-thumb-control
         aria-label={`Selecionar ${fileName}`}
         className={cn(
-          "absolute top-1 right-1 z-10 flex size-6 cursor-pointer items-center justify-center rounded-lg transition-opacity outline-none data-disabled:cursor-not-allowed",
+          "absolute top-1 right-1 z-10 cursor-pointer border-white bg-black/30 text-white transition-opacity data-checked:border-primary data-checked:bg-primary data-checked:text-primary-foreground",
           showSelectControl,
         )}
-        boxClassName="bg-transparent border-2 border-white"
-        isDisabled={locked}
-        isSelected={selected}
-        onChange={() => {
+        disabled={locked}
+        checked={selected}
+        onCheckedChange={() => {
           const shouldToggleAll = shiftSelectRef.current;
           shiftSelectRef.current = false;
           if (shouldToggleAll && onToggleAll) onToggleAll();
@@ -271,13 +261,7 @@ function SortableThumbnail({
           shiftSelectRef.current =
             event.pointerType !== "touch" && event.shiftKey;
         }}
-      >
-        {selected ? (
-          <SquareCheckIcon className="size-5" />
-        ) : (
-          <SquareIcon className="size-5" />
-        )}
-      </PrismCheckbox>
+      />
 
       {/* Preview */}
       {onPreview ? (
@@ -711,469 +695,505 @@ export function FileManagerDialog({
     `${n} ${n === 1 ? one : many}`;
 
   return (
-    <PrismDialog
-      className={cn(
-        directUpload && "grid-rows-[minmax(0,1fr)] overflow-hidden",
-        previewItem && "h-[min(48rem,100%)] sm:max-w-6xl",
-      )}
-      size="2xl"
-      isOpen={open}
-      onOpenChange={onOpenChange}
-      isKeyboardDismissDisabled={
-        dragging || Boolean(previewItem) || referencePopoverOpen
-      }
-    >
-      <div
-        className={cn(directUpload && "flex min-h-0 flex-col")}
-        onKeyDownCapture={(event) => {
-          if (
-            event.key !== "Escape" ||
-            !previewItem ||
-            dragging ||
-            referencePopoverOpen
-          )
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen, eventDetails) => {
+        if (!nextOpen && eventDetails.reason === "escape-key") {
+          if (dragging || referencePopoverOpen) {
+            eventDetails.cancel();
             return;
-          event.preventDefault();
-          event.stopPropagation();
-          closePreview();
-        }}
+          }
+          if (previewItem) {
+            eventDetails.cancel();
+            closePreview();
+            return;
+          }
+        }
+        onOpenChange(nextOpen);
+      }}
+    >
+      <DialogContent
+        className={cn(
+          "max-h-[90dvh] gap-0 overflow-hidden p-0 sm:max-w-2xl",
+          directUpload && "grid-rows-[minmax(0,1fr)]",
+          previewItem && "h-[min(48rem,90dvh)] sm:max-w-6xl",
+        )}
       >
-        <PrismDialogHeader className="shrink-0 border-b">
-          <PrismDialogTitle className="flex items-center gap-2">
-            <SlidersHorizontalIcon />
-            {directUpload
-              ? "Arquivos"
-              : workFiles
-                ? "Gerenciar arquivos"
-                : "Gerenciar conteúdo"}
-          </PrismDialogTitle>
-          <PrismDialogDescription className="sr-only">
-            {directUpload
-              ? "Adicione, selecione, reordene ou remova os arquivos desta ação."
-              : "Selecione, reordene ou remova os arquivos desta ação."}
-          </PrismDialogDescription>
-        </PrismDialogHeader>
-
         <div
           className={cn(
-            directUpload && "grid min-h-0 flex-1",
-            previewItem && "grid-cols-[minmax(0,1fr)_clamp(18rem,38%,28rem)]",
+            "flex min-h-0 flex-col",
+            !directUpload && "overflow-y-auto",
           )}
+          onKeyDownCapture={(event) => {
+            if (
+              event.key !== "Escape" ||
+              !previewItem ||
+              dragging ||
+              referencePopoverOpen
+            )
+              return;
+            event.preventDefault();
+            event.stopPropagation();
+            closePreview();
+          }}
         >
+          <DialogHeader className="shrink-0 border-b px-5 py-4">
+            <DialogTitle className="flex items-center gap-2">
+              <SlidersHorizontalIcon className="size-4" />
+              {directUpload
+                ? "Arquivos"
+                : workFiles
+                  ? "Gerenciar arquivos"
+                  : "Gerenciar conteúdo"}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              {directUpload
+                ? "Adicione, selecione, reordene ou remova os arquivos desta ação."
+                : "Selecione, reordene ou remova os arquivos desta ação."}
+            </DialogDescription>
+          </DialogHeader>
+
           <div
             className={cn(
-              "px-4 pb-4",
-              directUpload &&
-                "min-h-0 min-w-0 overflow-y-auto overscroll-contain",
+              directUpload && "grid min-h-0 flex-1",
+              previewItem && "grid-cols-[minmax(0,1fr)_clamp(18rem,38%,28rem)]",
             )}
-            data-file-manager-list
           >
-            {/* Contagem, seleção e desfazer */}
-            <div className="flex min-h-8 items-center justify-between gap-2 px-5 text-xs text-secondary-foreground">
-              <span aria-live="polite">
-                {selecting ? (
-                  plural(selected.size, "selecionado", "selecionados")
-                ) : undo ? (
-                  <>
-                    {plural(
-                      undo.count,
-                      "arquivo removido",
-                      "arquivos removidos",
-                    )}{" "}
-                    ·{" "}
-                    <PrismButton size="xs" variant="link" onClick={undoDelete}>
-                      Desfazer
-                    </PrismButton>
-                  </>
-                ) : (
-                  !workFiles && (
-                    <>
-                      Tipo detectado:{" "}
-                      <strong className="text-foreground capitalize">
-                        {postType === "empty"
-                          ? "vazio"
-                          : postType === "image"
-                            ? "imagem"
-                            : postType === "video"
-                              ? "vídeo"
-                              : "carrossel"}
-                      </strong>
-                    </>
-                  )
-                )}
-              </span>
-              {selecting ? (
-                <span className="flex items-center gap-1">
-                  {!locked && (
-                    <PrismButton size="xs" variant="link" onClick={toggleAll}>
-                      {selected.size === items.length
-                        ? "Limpar seleção"
-                        : "Selecionar todos"}
-                    </PrismButton>
-                  )}
-                  <PrismButton
-                    size="xs"
-                    variant="link"
-                    onClick={clearSelection}
-                  >
-                    Cancelar
-                  </PrismButton>
-                </span>
-              ) : (
-                <span>
-                  {items.length}/{maxFiles} arquivo
-                  {items.length !== 1 ? "s" : ""}
-                </span>
-              )}
-            </div>
-
-            {!workFiles && postType === "video" && (
-              <p className="rounded-xl bg-card px-3 py-2 text-xs text-secondary-foreground squircle">
-                <strong>Vídeo:</strong> 1º arquivo = vídeo principal. 2º arquivo
-                (opcional) = capa/thumbnail que aparece antes do play.
-              </p>
-            )}
-
-            {directUpload && (
-              <input
-                accept={uploads.accept}
-                hidden
-                id={inputId}
-                multiple
-                ref={inputRef}
-                type="file"
-                onChange={(event) => {
-                  const input = event.currentTarget;
-                  if (input.files?.length && !reference.isActive())
-                    uploads.enqueue(input.files);
-                  input.value = "";
-                }}
-              />
-            )}
             <div
               className={cn(
-                "rounded-2xl border bg-card squircle hover:bg-secondary",
-                dropActive && "bg-secondary",
+                "px-4 pb-4",
+                directUpload &&
+                  "min-h-0 min-w-0 overflow-y-auto overscroll-contain",
               )}
-              onDragOver={(event) => {
-                if (!isExternalDrop(event)) return;
-                event.preventDefault();
-                const blocked = locked || reference.isActive();
-                event.dataTransfer.dropEffect = blocked ? "none" : "copy";
-                if (!blocked) setDropActive(true);
-              }}
-              onDragLeave={(event) => {
-                if (!isExternalDrop(event)) return;
-                if (
-                  event.relatedTarget instanceof Node &&
-                  event.currentTarget.contains(event.relatedTarget)
-                )
-                  return;
-                setDropActive(false);
-              }}
-              onDrop={(event) => {
-                if (!isExternalDrop(event)) return;
-                event.preventDefault();
-                setDropActive(false);
-                if (!locked && !reference.isActive())
-                  uploads.enqueue(event.dataTransfer.files);
-              }}
+              data-file-manager-list
             >
-              {items.length === 0 ? (
-                directUpload ? (
-                  <label
-                    className="flex min-h-32 cursor-pointer items-center justify-center px-5 py-3 text-center text-sm text-secondary-foreground"
-                    htmlFor={inputId}
-                  >
-                    Arraste arquivos aqui ou clique para escolher
-                  </label>
-                ) : (
-                  <div className="m-5 flex h-32 items-center justify-center rounded-xl border border-dashed bg-card text-sm text-secondary-foreground squircle">
-                    Nenhum arquivo adicionado ainda
-                  </div>
-                )
-              ) : (
-                <DndContext
-                  sensors={sensors}
-                  collisionDetection={closestCenter}
-                  onDragEnd={handleDragEnd}
-                  onDragStart={() => setDragging(true)}
-                  onDragCancel={() => setDragging(false)}
-                >
-                  <SortableContext
-                    items={items.map((i) => i.id)}
-                    strategy={rectSortingStrategy}
-                  >
-                    <div
-                      className={cn(
-                        "grid gap-2 px-5 py-3",
-                        !directUpload && "grid-cols-3 sm:grid-cols-4",
-                      )}
-                      style={
-                        directUpload
-                          ? {
-                              gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.round(thumbnailSize.maxWidth * THUMBNAIL_MIN_RATIO)}px), 1fr))`,
-                            }
-                          : undefined
-                      }
+              {/* Contagem, seleção e desfazer */}
+              <div className="flex min-h-8 items-center justify-between gap-2 px-5 text-xs text-secondary-foreground">
+                <span aria-live="polite">
+                  {selecting ? (
+                    plural(selected.size, "selecionado", "selecionados")
+                  ) : undo ? (
+                    <>
+                      {plural(
+                        undo.count,
+                        "arquivo removido",
+                        "arquivos removidos",
+                      )}{" "}
+                      ·{" "}
+                      <Button
+                        size="xs"
+                        type="button"
+                        variant="link"
+                        onClick={undoDelete}
+                      >
+                        Desfazer
+                      </Button>
+                    </>
+                  ) : (
+                    !workFiles && (
+                      <>
+                        Tipo detectado:{" "}
+                        <strong className="text-foreground capitalize">
+                          {postType === "empty"
+                            ? "vazio"
+                            : postType === "image"
+                              ? "imagem"
+                              : postType === "video"
+                                ? "vídeo"
+                                : "carrossel"}
+                        </strong>
+                      </>
+                    )
+                  )}
+                </span>
+                {selecting ? (
+                  <span className="flex items-center gap-1">
+                    {!locked && (
+                      <Button
+                        size="xs"
+                        type="button"
+                        variant="link"
+                        onClick={toggleAll}
+                      >
+                        {selected.size === items.length
+                          ? "Limpar seleção"
+                          : "Selecionar todos"}
+                      </Button>
+                    )}
+                    <Button
+                      size="xs"
+                      type="button"
+                      variant="link"
+                      onClick={clearSelection}
                     >
-                      {items.map((item, index) => (
-                        <SortableThumbnail
-                          key={item.id}
-                          canOpen={workFiles}
-                          id={item.id}
-                          index={index}
-                          locked={locked}
-                          maxWidth={
-                            directUpload ? thumbnailSize.maxWidth : undefined
-                          }
-                          onToggle={() => toggleItem(item.id)}
-                          onToggleAll={
-                            isDesktop && !isCoarsePointer
-                              ? toggleAll
-                              : undefined
-                          }
-                          onPreview={
-                            canPreview
-                              ? (trigger) => {
-                                  previewTrigger.current = trigger;
-                                  setPreviewId((current) =>
-                                    current === item.id ? null : item.id,
-                                  );
-                                }
-                              : undefined
-                          }
-                          previewPanelId={
-                            previewItem?.id === item.id ? panelId : undefined
-                          }
-                          selected={selected.has(item.id)}
-                          selecting={selecting}
-                          showNumber={!workFiles}
-                          status={
-                            selected.has(item.id)
-                              ? statusById.get(item.id)
-                              : undefined
-                          }
-                          url={item.url}
-                        />
-                      ))}
-                    </div>
-                  </SortableContext>
-                </DndContext>
-              )}
-            </div>
-
-            {directUpload && (
-              <FileUploadQueue
-                entries={uploads.entries.map((entry) => ({
-                  id: entry.id,
-                  name: entry.file.name,
-                  previewFile: entry.file,
-                  status: entry.status,
-                  progress: entry.progress,
-                  error: entry.error,
-                  canRetry: !reference.active && uploads.canRetry(entry.file),
-                }))}
-                notice={uploads.notice}
-                onRetry={(id) => {
-                  if (!reference.isActive()) uploads.retry(id);
-                }}
-                onRemove={uploads.remove}
-              />
-            )}
-
-            {instagramReference && (
-              <FileUploadQueue
-                label="Importar arquivos por link"
-                entries={referenceRows}
-                batchProgress={
-                  reference.active && reference.entries.length > 1
-                    ? {
-                        completed: reference.entries.filter(
-                          (entry) => entry.state === "completed",
-                        ).length,
-                        total: reference.entries.length,
-                      }
-                    : undefined
-                }
-                notice={reference.notice}
-                onRetry={(position) => void reference.retry(position)}
-                onRemove={reference.dismiss}
-              />
-            )}
-
-            {aiEnabled && (
-              <FileReadResults
-                getDescriptionLength={ai.getDescriptionLength}
-                onInsert={(html, kind) => void insertResult(html, kind)}
-                onRetry={(target) => void reading.retry(target)}
-                reading={reading}
-                retryTargets={retryTargets}
-                skipped={
-                  reading.transcription || reading.interpretation ? skipped : 0
-                }
-              />
-            )}
-            {insertNotice && (
-              <p className="px-5 pb-2 text-xs text-error" role="alert">
-                {insertNotice}
-              </p>
-            )}
-          </div>
-          {previewItem && (
-            <FilePreviewPanel
-              id={panelId}
-              key={previewItem.id}
-              onClose={closePreview}
-              url={previewItem.url}
-            />
-          )}
-        </div>
-
-        {/* Toolbar inferior */}
-        <div
-          className={cn(
-            "flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-popover px-5 py-3",
-            !directUpload && "sticky bottom-0",
-          )}
-        >
-          {selecting ? (
-            <>
-              <PrismButton
-                isDisabled={selected.size === 0 || locked}
-                onClick={deleteSelected}
-                size="sm"
-                variant="error"
-              >
-                Excluir
-                <Trash2Icon />
-              </PrismButton>
-              {aiEnabled && (
-                <div
-                  aria-label="Ler os arquivos selecionados"
-                  className="flex items-center gap-2"
-                  role="group"
-                >
-                  <PrismButton
-                    isDisabled={readable.length === 0}
-                    onClick={() => void reading.transcribe(readable)}
-                    size="sm"
-                  >
-                    Transcrição
-                  </PrismButton>
-                  <PrismButton
-                    isDisabled={readable.length === 0}
-                    onClick={() =>
-                      void reading.interpret(readable, reading.careful)
-                    }
-                    size="sm"
-                  >
-                    Interpretação
-                  </PrismButton>
-                  <span
-                    className="contents"
-                    title="Leitura cuidadosa: a interpretação usa um modelo mais forte. Mais lenta e um pouco mais cara. Não muda a transcrição."
-                  >
-                    <PrismToggle
-                      aria-label="Leitura cuidadosa"
-                      isDisabled={readable.length === 0}
-                      isSelected={reading.careful}
-                      onChange={(value) => {
-                        reading.setCareful(value);
-                        if (reading.interpretation)
-                          void reading.interpret(readable, value);
-                      }}
-                      size="icon-sm"
-                      variant="secondary"
-                    >
-                      <ScanSearchIcon />
-                    </PrismToggle>
+                      Cancelar
+                    </Button>
                   </span>
-                </div>
-              )}
-            </>
-          ) : (
-            <div ref={addRef} className="flex items-center gap-2">
-              {directUpload ? (
-                <PrismButton
-                  isDisabled={items.length >= maxFiles || reference.active}
-                  onPress={() => inputRef.current?.click()}
-                  size="sm"
-                  variant="secondary"
-                >
-                  Adicionar
-                  <PlusIcon />
-                </PrismButton>
-              ) : (
-                <CloudinaryUpload
-                  cloudName={cloudName}
-                  uploadPreset={uploadPreset}
-                  folder={workFiles ? "uzzina/work" : "uzzina/content"}
-                  resourceType="auto"
-                  multiple
-                  onUpload={handleAdd}
-                >
-                  Adicionar
-                  <PlusIcon />
-                </CloudinaryUpload>
+                ) : (
+                  <span>
+                    {items.length}/{maxFiles} arquivo
+                    {items.length !== 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
+
+              {!workFiles && postType === "video" && (
+                <p className="rounded-xl bg-card px-3 py-2 text-xs text-secondary-foreground squircle">
+                  <strong>Vídeo:</strong> 1º arquivo = vídeo principal. 2º
+                  arquivo (opcional) = capa/thumbnail que aparece antes do play.
+                </p>
               )}
 
-              {instagramReference && directUpload && (
-                <InstagramReferencePopover
-                  target={instagramReference}
-                  busy={reference.active || manualUploadActive.current}
-                  start={reference.start}
-                  onOpenChange={setReferencePopoverOpen}
+              {directUpload && (
+                <input
+                  accept={uploads.accept}
+                  hidden
+                  id={inputId}
+                  multiple
+                  ref={inputRef}
+                  type="file"
+                  onChange={(event) => {
+                    const input = event.currentTarget;
+                    if (input.files?.length && !reference.isActive())
+                      uploads.enqueue(input.files);
+                    input.value = "";
+                  }}
+                />
+              )}
+              <div
+                className={cn(
+                  "rounded-2xl border bg-card squircle hover:bg-secondary",
+                  dropActive && "bg-secondary",
+                )}
+                onDragOver={(event) => {
+                  if (!isExternalDrop(event)) return;
+                  event.preventDefault();
+                  const blocked = locked || reference.isActive();
+                  event.dataTransfer.dropEffect = blocked ? "none" : "copy";
+                  if (!blocked) setDropActive(true);
+                }}
+                onDragLeave={(event) => {
+                  if (!isExternalDrop(event)) return;
+                  if (
+                    event.relatedTarget instanceof Node &&
+                    event.currentTarget.contains(event.relatedTarget)
+                  )
+                    return;
+                  setDropActive(false);
+                }}
+                onDrop={(event) => {
+                  if (!isExternalDrop(event)) return;
+                  event.preventDefault();
+                  setDropActive(false);
+                  if (!locked && !reference.isActive())
+                    uploads.enqueue(event.dataTransfer.files);
+                }}
+              >
+                {items.length === 0 ? (
+                  directUpload ? (
+                    <label
+                      className="flex min-h-32 cursor-pointer items-center justify-center px-5 py-3 text-center text-sm text-secondary-foreground"
+                      htmlFor={inputId}
+                    >
+                      Arraste arquivos aqui ou clique para escolher
+                    </label>
+                  ) : (
+                    <div className="m-5 flex h-32 items-center justify-center rounded-xl border border-dashed bg-card text-sm text-secondary-foreground squircle">
+                      Nenhum arquivo adicionado ainda
+                    </div>
+                  )
+                ) : (
+                  <DndContext
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragEnd={handleDragEnd}
+                    onDragStart={() => setDragging(true)}
+                    onDragCancel={() => setDragging(false)}
+                  >
+                    <SortableContext
+                      items={items.map((i) => i.id)}
+                      strategy={rectSortingStrategy}
+                    >
+                      <div
+                        className={cn(
+                          "grid gap-2 px-5 py-3",
+                          !directUpload && "grid-cols-3 sm:grid-cols-4",
+                        )}
+                        style={
+                          directUpload
+                            ? {
+                                gridTemplateColumns: `repeat(auto-fill, minmax(min(100%, ${Math.round(thumbnailSize.maxWidth * THUMBNAIL_MIN_RATIO)}px), 1fr))`,
+                              }
+                            : undefined
+                        }
+                      >
+                        {items.map((item, index) => (
+                          <SortableThumbnail
+                            key={item.id}
+                            canOpen={workFiles}
+                            id={item.id}
+                            index={index}
+                            locked={locked}
+                            maxWidth={
+                              directUpload ? thumbnailSize.maxWidth : undefined
+                            }
+                            onToggle={() => toggleItem(item.id)}
+                            onToggleAll={
+                              isDesktop && !isCoarsePointer
+                                ? toggleAll
+                                : undefined
+                            }
+                            onPreview={
+                              canPreview
+                                ? (trigger) => {
+                                    previewTrigger.current = trigger;
+                                    setPreviewId((current) =>
+                                      current === item.id ? null : item.id,
+                                    );
+                                  }
+                                : undefined
+                            }
+                            previewPanelId={
+                              previewItem?.id === item.id ? panelId : undefined
+                            }
+                            selected={selected.has(item.id)}
+                            selecting={selecting}
+                            showNumber={!workFiles}
+                            status={
+                              selected.has(item.id)
+                                ? statusById.get(item.id)
+                                : undefined
+                            }
+                            url={item.url}
+                          />
+                        ))}
+                      </div>
+                    </SortableContext>
+                  </DndContext>
+                )}
+              </div>
+
+              {directUpload && (
+                <FileUploadQueue
+                  entries={uploads.entries.map((entry) => ({
+                    id: entry.id,
+                    name: entry.file.name,
+                    previewFile: entry.file,
+                    status: entry.status,
+                    progress: entry.progress,
+                    error: entry.error,
+                    canRetry: !reference.active && uploads.canRetry(entry.file),
+                  }))}
+                  notice={uploads.notice}
+                  onRetry={(id) => {
+                    if (!reference.isActive()) uploads.retry(id);
+                  }}
+                  onRemove={uploads.remove}
                 />
               )}
 
-              {items.length > 0 && (
-                <PrismButton
-                  className="pointer-fine:hidden"
-                  onClick={() => setSelectMode(true)}
-                  size="xs"
-                  variant="ghost"
-                >
-                  Selecionar
-                </PrismButton>
+              {instagramReference && (
+                <FileUploadQueue
+                  label="Importar arquivos por link"
+                  entries={referenceRows}
+                  batchProgress={
+                    reference.active && reference.entries.length > 1
+                      ? {
+                          completed: reference.entries.filter(
+                            (entry) => entry.state === "completed",
+                          ).length,
+                          total: reference.entries.length,
+                        }
+                      : undefined
+                  }
+                  notice={reference.notice}
+                  onRetry={(position) => void reference.retry(position)}
+                  onRemove={reference.dismiss}
+                />
+              )}
+
+              {aiEnabled && (
+                <FileReadResults
+                  getDescriptionLength={ai.getDescriptionLength}
+                  onInsert={(html, kind) => void insertResult(html, kind)}
+                  onRetry={(target) => void reading.retry(target)}
+                  reading={reading}
+                  retryTargets={retryTargets}
+                  skipped={
+                    reading.transcription || reading.interpretation
+                      ? skipped
+                      : 0
+                  }
+                />
+              )}
+              {insertNotice && (
+                <p className="px-5 pb-2 text-xs text-error" role="alert">
+                  {insertNotice}
+                </p>
               )}
             </div>
-          )}
-          {directUpload && items.length > 0 && (
-            <PrismToggleGroup
-              aria-label="Tamanho das miniaturas"
-              disallowEmptySelection
-              onSelectionChange={(keys) => {
-                const size = THUMBNAIL_SIZES.find(({ id }) => keys.has(id));
-                if (size) setThumbnailSize(size);
-              }}
-              selectedKeys={[thumbnailSize.id]}
-              selectionMode="single"
-              size="icon-sm"
-              variant="ghost"
-            >
-              {THUMBNAIL_SIZES.map(({ id, label }) => (
-                <PrismToggleGroupItem id={id} key={id}>
-                  {label}
-                </PrismToggleGroupItem>
-              ))}
-            </PrismToggleGroup>
-          )}
-          {!selecting && (
-            <PrismButton
-              ref={finishRef}
-              size="sm"
-              onClick={() => onOpenChange(false)}
-            >
-              {directUpload &&
-              (reference.active ||
-                uploads.entries.some((entry) => !entry.error))
-                ? "Fechar janela"
-                : "Concluir"}
-            </PrismButton>
-          )}
+            {previewItem && (
+              <FilePreviewPanel
+                id={panelId}
+                key={previewItem.id}
+                onClose={closePreview}
+                url={previewItem.url}
+              />
+            )}
+          </div>
+
+          {/* Toolbar inferior */}
+          <div
+            className={cn(
+              "flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-popover px-5 py-3",
+              !directUpload && "sticky bottom-0",
+            )}
+          >
+            {selecting ? (
+              <>
+                <Button
+                  disabled={selected.size === 0 || locked}
+                  onClick={deleteSelected}
+                  size="sm"
+                  type="button"
+                  variant="destructive"
+                >
+                  Excluir
+                  <Trash2Icon />
+                </Button>
+                {aiEnabled && (
+                  <div
+                    aria-label="Ler os arquivos selecionados"
+                    className="flex items-center gap-2"
+                    role="group"
+                  >
+                    <Button
+                      disabled={readable.length === 0}
+                      onClick={() => void reading.transcribe(readable)}
+                      size="sm"
+                      type="button"
+                    >
+                      Transcrição
+                    </Button>
+                    <Button
+                      disabled={readable.length === 0}
+                      onClick={() =>
+                        void reading.interpret(readable, reading.careful)
+                      }
+                      size="sm"
+                      type="button"
+                    >
+                      Interpretação
+                    </Button>
+                    <span
+                      className="contents"
+                      title="Leitura cuidadosa: a interpretação usa um modelo mais forte. Mais lenta e um pouco mais cara. Não muda a transcrição."
+                    >
+                      <Toggle
+                        aria-label="Leitura cuidadosa"
+                        className="size-8 p-0"
+                        disabled={readable.length === 0}
+                        pressed={reading.careful}
+                        onPressedChange={(value) => {
+                          reading.setCareful(value);
+                          if (reading.interpretation)
+                            void reading.interpret(readable, value);
+                        }}
+                        size="sm"
+                        variant="outline"
+                      >
+                        <ScanSearchIcon />
+                      </Toggle>
+                    </span>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div ref={addRef} className="flex items-center gap-2">
+                {directUpload ? (
+                  <Button
+                    disabled={items.length >= maxFiles || reference.active}
+                    onClick={() => inputRef.current?.click()}
+                    size="sm"
+                    type="button"
+                    variant="secondary"
+                  >
+                    Adicionar
+                    <PlusIcon />
+                  </Button>
+                ) : (
+                  <CloudinaryUpload
+                    cloudName={cloudName}
+                    uploadPreset={uploadPreset}
+                    folder={workFiles ? "uzzina/work" : "uzzina/content"}
+                    resourceType="auto"
+                    multiple
+                    onUpload={handleAdd}
+                  >
+                    Adicionar
+                    <PlusIcon />
+                  </CloudinaryUpload>
+                )}
+
+                {instagramReference && directUpload && (
+                  <InstagramReferencePopover
+                    target={instagramReference}
+                    busy={reference.active || manualUploadActive.current}
+                    start={reference.start}
+                    onOpenChange={setReferencePopoverOpen}
+                  />
+                )}
+
+                {items.length > 0 && (
+                  <Button
+                    className="pointer-fine:hidden"
+                    onClick={() => setSelectMode(true)}
+                    size="xs"
+                    type="button"
+                    variant="ghost"
+                  >
+                    Selecionar
+                  </Button>
+                )}
+              </div>
+            )}
+            {directUpload && items.length > 0 && (
+              <ToggleGroup
+                aria-label="Tamanho das miniaturas"
+                onValueChange={(values) => {
+                  const nextId = values[0];
+                  if (!nextId) return;
+                  const size = THUMBNAIL_SIZES.find(({ id }) => id === nextId);
+                  if (size) setThumbnailSize(size);
+                }}
+                value={[thumbnailSize.id]}
+                size="sm"
+                variant="default"
+              >
+                {THUMBNAIL_SIZES.map(({ id, label }) => (
+                  <ToggleGroupItem className="size-8 p-0" key={id} value={id}>
+                    {label}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            )}
+            {!selecting && (
+              <Button
+                ref={finishRef}
+                size="sm"
+                type="button"
+                onClick={() => onOpenChange(false)}
+              >
+                {directUpload &&
+                (reference.active ||
+                  uploads.entries.some((entry) => !entry.error))
+                  ? "Fechar janela"
+                  : "Concluir"}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-    </PrismDialog>
+      </DialogContent>
+    </Dialog>
   );
 }

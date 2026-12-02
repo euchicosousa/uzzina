@@ -1,6 +1,15 @@
 import { FileNameLabel, fileNameFromUrl } from "../media/FileNameLabel";
 import { getCloudinaryVideoPosterUrl } from "../media/FilePreviewPanel";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+} from "react";
+import { ptBR } from "date-fns/locale/pt-BR";
 import { toast } from "sonner";
 import { cn } from "cnfast";
 import {
@@ -20,23 +29,28 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { Alert, AlertDescription } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Button, buttonVariants } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Calendar } from "~/components/ui/calendar";
 import {
-  PrismButton,
-  PrismBadge,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogDescription,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismTab,
-  PrismTabList,
-  PrismTabPanel,
-  PrismTabs,
-  PrismButtonGroup,
-  PrismAlert,
-  PrismAlertDescription,
-} from "~/components/prism";
-import { LinkButton } from "~/components/prism/button";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Separator } from "~/components/ui/separator";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { DATE_TIME_DISPLAY } from "~/lib/CONSTANTS";
+import { getFormattedDateTime } from "~/utils/date";
 import {
   instagramCancelScheduleRequest,
   instagramScheduleRequest,
@@ -54,9 +68,9 @@ import {
   getScheduleShortcuts,
   pickPartnerPostTime,
 } from "~/lib/instagram-schedule-shortcuts";
-import { UActionDatePicker } from "~/components/uzzina/UActionDatePicker";
 import {
   AlertTriangleIcon,
+  CalendarIcon,
   CopyIcon,
   GripVerticalIcon,
   PlayIcon,
@@ -71,37 +85,197 @@ const MIN_SCHEDULE_LEAD_MS = 5 * 60_000;
 function getAttemptStatus(status: string) {
   switch (status) {
     case "published":
-      return { label: "Publicado", variant: "success" as const };
+      return {
+        label: "Publicado",
+        variant: "secondary" as const,
+        className: "bg-success-background text-success",
+      };
     case "pending":
-      return { label: "Em andamento", variant: "info" as const };
+      return {
+        label: "Em andamento",
+        variant: "secondary" as const,
+        className: "bg-info-background text-info",
+      };
     case "failed":
-      return { label: "Falhou", variant: "error" as const };
+      return {
+        label: "Falhou",
+        variant: "destructive" as const,
+        className: undefined,
+      };
     case "partial":
-      return { label: "Parcial", variant: "warning" as const };
+      return {
+        label: "Parcial",
+        variant: "secondary" as const,
+        className: "bg-warning-background text-warning",
+      };
     default:
-      return { label: "Conferir", variant: "warning" as const };
+      return {
+        label: "Conferir",
+        variant: "secondary" as const,
+        className: "bg-warning-background text-warning",
+      };
   }
 }
 
 function getScheduleStatus(status: string) {
   switch (status) {
     case "scheduled":
-      return { label: "Programado", variant: "info" as const };
+      return {
+        label: "Programado",
+        variant: "secondary" as const,
+        className: "bg-info-background text-info",
+      };
     case "preparing":
-      return { label: "Preparando", variant: "info" as const };
+      return {
+        label: "Preparando",
+        variant: "secondary" as const,
+        className: "bg-info-background text-info",
+      };
     case "processing":
-      return { label: "Publicando", variant: "warning" as const };
+      return {
+        label: "Publicando",
+        variant: "secondary" as const,
+        className: "bg-warning-background text-warning",
+      };
     case "published":
-      return { label: "Publicado", variant: "success" as const };
+      return {
+        label: "Publicado",
+        variant: "secondary" as const,
+        className: "bg-success-background text-success",
+      };
     case "failed":
-      return { label: "Falhou", variant: "error" as const };
+      return {
+        label: "Falhou",
+        variant: "destructive" as const,
+        className: undefined,
+      };
     case "partial":
-      return { label: "Parcial", variant: "warning" as const };
+      return {
+        label: "Parcial",
+        variant: "secondary" as const,
+        className: "bg-warning-background text-warning",
+      };
     case "cancelled":
-      return { label: "Cancelado", variant: "secondary" as const };
+      return {
+        label: "Cancelado",
+        variant: "secondary" as const,
+        className: undefined,
+      };
     default:
-      return { label: "Conferir", variant: "warning" as const };
+      return {
+        label: "Conferir",
+        variant: "secondary" as const,
+        className: "bg-warning-background text-warning",
+      };
   }
+}
+
+function formatTimeInputValue(value: Date | undefined): string {
+  if (!value) return "";
+  const hours = String(value.getHours()).padStart(2, "0");
+  const minutes = String(value.getMinutes()).padStart(2, "0");
+  return `${hours}:${minutes}`;
+}
+
+function ScheduleDateTimePicker({
+  ariaLabel,
+  date,
+  className,
+  minimumLeadMinutes,
+  placeholder,
+  variant,
+  size = "default",
+  onSelect,
+}: {
+  ariaLabel: string;
+  date?: Date;
+  className?: string;
+  minimumLeadMinutes: number;
+  placeholder: string;
+  variant: ComponentProps<typeof Button>["variant"];
+  size?: ComponentProps<typeof Button>["size"];
+  onSelect: (date: Date) => void;
+}) {
+  const timeInputId = useId();
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(date);
+  const getInitialDate = () => {
+    const timestamp = Date.now() + minimumLeadMinutes * 60_000;
+    return new Date(Math.ceil(timestamp / 60_000) * 60_000);
+  };
+  const timeValue = selectedDate ?? getInitialDate();
+  const handleCalendarSelect = (newDate: Date | undefined) => {
+    if (!newDate) return;
+    const current = selectedDate ? new Date(selectedDate) : getInitialDate();
+    current.setFullYear(
+      newDate.getFullYear(),
+      newDate.getMonth(),
+      newDate.getDate(),
+    );
+    setSelectedDate(current);
+  };
+  const handleTimeChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const raw = event.target.value;
+    if (!raw) return;
+    const [hoursStr, minutesStr] = raw.split(":");
+    const hours = Number(hoursStr);
+    const minutes = Number(minutesStr);
+    if (Number.isNaN(hours) || Number.isNaN(minutes)) return;
+    const next = selectedDate ? new Date(selectedDate) : getInitialDate();
+    next.setHours(hours, minutes, 0, 0);
+    setSelectedDate(next);
+  };
+  const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      setSelectedDate(date);
+    } else if (selectedDate && selectedDate.getTime() !== date?.getTime()) {
+      onSelect(selectedDate);
+    }
+  };
+  return (
+    <Popover onOpenChange={handleOpenChange}>
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label={ariaLabel}
+            className={cn("justify-start font-normal", className)}
+            size={size}
+            type="button"
+            variant={variant}
+          />
+        }
+      >
+        <CalendarIcon />
+        {date
+          ? getFormattedDateTime(date, DATE_TIME_DISPLAY.DayDateMonthTime)
+          : placeholder}
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-2">
+        <Calendar
+          defaultMonth={selectedDate}
+          locale={ptBR}
+          mode="single"
+          onSelect={handleCalendarSelect}
+          selected={selectedDate}
+        />
+        <Separator className="my-2" />
+        <div className="flex items-center justify-between gap-2 px-1">
+          <Label
+            className="text-muted-foreground text-xs"
+            htmlFor={timeInputId}
+          >
+            Defina a hora
+          </Label>
+          <Input
+            className="h-8 w-auto"
+            id={timeInputId}
+            onChange={handleTimeChange}
+            type="time"
+            value={formatTimeInputValue(timeValue)}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 function usernameWithoutAt(username: string | null) {
@@ -166,17 +340,18 @@ function SortablePublishFile({
         isDragging && "z-10 opacity-60",
       )}
     >
-      <PrismButton
+      <Button
         {...attributes}
         {...listeners}
         aria-label={`Arrastar arquivo ${index + 1} para reordenar`}
         className="shrink-0 touch-none"
-        isDisabled={busy}
+        disabled={busy}
         size="icon-sm"
+        type="button"
         variant="ghost"
       >
         <GripVerticalIcon />
-      </PrismButton>
+      </Button>
       <span
         aria-hidden="true"
         className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-card squircle"
@@ -203,14 +378,15 @@ function SortablePublishFile({
         prefix={`${index + 1}. `}
         className="flex-1 text-sm"
       />
-      <PrismButton
+      <Button
         size="sm"
+        type="button"
         variant="ghost"
-        isDisabled={busy}
-        onPress={onRemove}
+        disabled={busy}
+        onClick={onRemove}
       >
         Remover
-      </PrismButton>
+      </Button>
     </div>
   );
 }
@@ -556,366 +732,392 @@ export function InstagramPublishPreparation({
       {hasConnectedProfile && (
         <section className="flex flex-col gap-2 pt-4">
           <p className="font-medium">Publicação</p>
-          <PrismButton
+          <Button
             className="w-full"
-            isDisabled={files.length === 0}
+            disabled={files.length === 0}
             size="sm"
+            type="button"
             variant="secondary"
-            onPress={openDialog}
+            onClick={openDialog}
           >
             Publicar ou programar
-          </PrismButton>
+          </Button>
         </section>
       )}
 
-      <PrismDialog
-        className="grid-cols-[minmax(0,1fr)]"
-        isOpen={open}
-        onOpenChange={setOpen}
-        size="lg"
-      >
-        <PrismDialogHeader>
-          <PrismDialogTitle>Instagram</PrismDialogTitle>
-        </PrismDialogHeader>
-        <PrismTabs
-          className="min-h-0 min-w-0"
-          selectedKey={mode}
-          variant="drawer"
-          onSelectionChange={(key) => {
-            if (key === "publish" || key === "schedule") setMode(key);
-          }}
-        >
-          <PrismDialogBody className="flex min-w-0 flex-col gap-4">
-            {loading && (
-              <p className="text-secondary-foreground">Consultando perfil…</p>
-            )}
-            {connectedPartners.length > 1 ? (
-              <p className="text-base text-error">
-                Esta ação está vinculada a mais de um Instagram conectado. Para
-                evitar publicar no perfil errado, vincule-a a um único parceiro
-                antes de continuar.
-              </p>
-            ) : partner ? (
-              <div className="flex items-center gap-3 rounded-2xl bg-card p-3 squircle">
-                {partner.avatarUrl ? (
-                  <img
-                    src={partner.avatarUrl}
-                    alt=""
-                    className="size-12 rounded-full object-cover"
-                  />
-                ) : (
-                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-base font-medium">
-                    {usernameWithoutAt(partner.username)
-                      .slice(0, 1)
-                      .toUpperCase() || "@"}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-base font-medium">
-                    @{usernameWithoutAt(partner.username)}
-                  </p>
-                  <p className="text-sm text-secondary-foreground">
-                    Perfil conectado
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p className="text-base text-error">
-                Não foi possível confirmar um perfil conectado para esta ação.
-              </p>
-            )}
-
-            {!categorySelected && (
-              <p className="text-base text-error">
-                A categoria desta ação não permite publicação no Instagram.
-              </p>
-            )}
-
-            <div className="flex flex-col gap-2">
-              <p className="text-base font-medium">Arquivos da ação</p>
-              {selected.length === 0 && (
-                <p className="text-base">Nenhum arquivo selecionado.</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="shrink-0 border-b px-6 py-4">
+            <DialogTitle>Instagram</DialogTitle>
+          </DialogHeader>
+          <Tabs
+            className="flex min-h-0 min-w-0 flex-1 flex-col"
+            value={mode}
+            onValueChange={(value) => {
+              if (value === "publish" || value === "schedule") setMode(value);
+            }}
+          >
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
+              {loading && (
+                <p className="text-secondary-foreground">Consultando perfil…</p>
               )}
-              <DndContext
-                collisionDetection={closestCenter}
-                onDragEnd={handleFileDragEnd}
-                sensors={sensors}
-              >
-                <SortableContext
-                  items={selected}
-                  strategy={verticalListSortingStrategy}
-                >
-                  <div className="flex flex-col gap-2">
-                    {selected.map((fileIndex, index) => (
-                      <SortablePublishFile
-                        busy={busy}
-                        fileIndex={fileIndex}
-                        index={index}
-                        key={fileIndex}
-                        onRemove={() =>
-                          setSelected((current) =>
-                            current.filter((item) => item !== fileIndex),
-                          )
-                        }
-                        url={files[fileIndex]}
-                      />
-                    ))}
-                  </div>
-                </SortableContext>
-              </DndContext>
-            </div>
-
-            {actionCategory !== "stories" && (
-              <div>
-                <p className="text-base font-medium">Legenda</p>
-                <p className="whitespace-pre-wrap">
-                  {caption || (
-                    <span className="text-secondary-foreground">
-                      Sem legenda.
+              {connectedPartners.length > 1 ? (
+                <p className="text-base text-error">
+                  Esta ação está vinculada a mais de um Instagram conectado.
+                  Para evitar publicar no perfil errado, vincule-a a um único
+                  parceiro antes de continuar.
+                </p>
+              ) : partner ? (
+                <div className="flex items-center gap-3 rounded-2xl bg-card p-3 squircle">
+                  {partner.avatarUrl ? (
+                    <img
+                      src={partner.avatarUrl}
+                      alt=""
+                      className="size-12 rounded-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-base font-medium">
+                      {usernameWithoutAt(partner.username)
+                        .slice(0, 1)
+                        .toUpperCase() || "@"}
                     </span>
                   )}
-                </p>
-              </div>
-            )}
-
-            {partner &&
-              (state?.attempts.filter((item) => item.partner_id === partner.id)
-                .length ?? 0) > 0 && (
-                <div className="mb-4 flex flex-col gap-2">
-                  <p className="text-base font-medium">
-                    Histórico de envios desta ação
-                  </p>
-                  {state?.attempts
-                    .filter((item) => item.partner_id === partner.id)
-                    .map((item) => {
-                      const status = getAttemptStatus(item.status);
-                      const dateLabel = new Date(
-                        item.created_at,
-                      ).toLocaleString("pt-BR", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      });
-                      return (
-                        <div
-                          key={item.id}
-                          className="flex w-full items-center justify-between gap-2 text-sm whitespace-nowrap"
-                        >
-                          <time dateTime={item.created_at}>{dateLabel}</time>
-                          <PrismBadge variant={status.variant}>
-                            {status.label}
-                          </PrismBadge>
-                          {item.status === "scheduled" && (
-                            <PrismButton
-                              isDisabled={
-                                cancellingScheduleId !== null || scheduleBusy
-                              }
-                              size="xs"
-                              variant="ghost"
-                              onPress={() => void cancelSchedule(item.id)}
-                            >
-                              {cancellingScheduleId === item.id
-                                ? "Cancelando…"
-                                : "Cancelar"}
-                            </PrismButton>
-                          )}
-                          {item.results.map(
-                            (result, resultIndex) =>
-                              result.permalink && (
-                                <LinkButton
-                                  href={result.permalink}
-                                  key={result.id}
-                                  rel="noreferrer"
-                                  size="xs"
-                                  target="_blank"
-                                  variant="ghost"
-                                >
-                                  {item.results.length > 1
-                                    ? `Ver publicação ${resultIndex + 1}`
-                                    : "Ver publicação"}
-                                </LinkButton>
-                              ),
-                          )}
-                        </div>
-                      );
-                    })}
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-medium">
+                      @{usernameWithoutAt(partner.username)}
+                    </p>
+                    <p className="text-sm text-secondary-foreground">
+                      Perfil conectado
+                    </p>
+                  </div>
                 </div>
-              )}
-            {mediaError && <p className="text-base text-error">{mediaError}</p>}
-          </PrismDialogBody>
-          <PrismTabList aria-label="Modo de publicação">
-            <PrismTab id="publish">Publicar</PrismTab>
-            <PrismTab id="schedule">Programar</PrismTab>
-          </PrismTabList>
-          <PrismTabPanel id="publish" className="w-full p-4">
-            <PrismButton
-              className="w-full"
-              isDisabled={
-                loading ||
-                busy ||
-                !partner?.username ||
-                !format ||
-                selected.length === 0 ||
-                !!mediaError ||
-                !!blocked ||
-                uncertain
-              }
-              onPress={() => void publish()}
-            >
-              {busy ? "Publicando…" : "Publicar agora"}
-            </PrismButton>
-          </PrismTabPanel>
-
-          <PrismTabPanel id="schedule">
-            <PrismDialogBody className="flex flex-col gap-4 p-4">
-              {scheduleDates.map((date, index) => (
-                <PrismButtonGroup key={index} className="w-full">
-                  <UActionDatePicker
-                    ariaLabel={`Data e hora da publicação ${index + 1}`}
-                    date={date ?? undefined}
-                    className="w-full flex-1"
-                    minimumLeadMinutes={MIN_SCHEDULE_LEAD_MS / 60_000}
-                    placeholder="Escolher data e hora"
-                    variant={date ? "secondary" : "outline"}
-                    onSelect={(nextDate) => updateScheduleDate(index, nextDate)}
-                    size="default"
-                  />
-                  {date !== null ? (
-                    <PrismButton
-                      aria-label={`Remover data ${index + 1}`}
-                      isRounded
-                      size="icon"
-                      variant="secondary"
-                      onPress={() => removeScheduleDate(index)}
-                    >
-                      <XIcon />
-                    </PrismButton>
-                  ) : (
-                    firstEmptyIndex !== -1 &&
-                    scheduleShortcuts.map((shortcut) => (
-                      <PrismButton
-                        key={shortcut.id}
-                        variant="outline"
-                        onPress={() =>
-                          updateScheduleDate(firstEmptyIndex, shortcut.date)
-                        }
-                      >
-                        {shortcut.label}
-                      </PrismButton>
-                    ))
-                  )}
-                </PrismButtonGroup>
-              ))}
-
-              {scheduledCount === 10 && (
-                <PrismAlert variant={"warning"}>
-                  <AlertTriangleIcon />
-                  <PrismAlertDescription>
-                    Limite de 10 programações por vez.
-                  </PrismAlertDescription>
-                </PrismAlert>
-              )}
-              <p className="text-xs text-secondary-foreground">
-                O mesmo conteúdo
-                {format === "stories" ? " " : ", com a legenda atual, "}será
-                programado para cada data e hora. Fuso horário:{" "}
-                {Intl.DateTimeFormat().resolvedOptions().timeZone}.
-              </p>
-              {(state?.schedules.filter(
-                (item) =>
-                  item.instagram_schedule_batches.partner_id === partner?.id,
-              ).length ?? 0) > 0 && (
-                <div className="flex flex-col gap-2">
-                  <p className="text-base font-medium">
-                    Publicações programadas desta ação
-                  </p>
-                  {state?.schedules
-                    .filter(
-                      (item) =>
-                        item.instagram_schedule_batches.partner_id ===
-                        partner?.id,
-                    )
-                    .map((item) => {
-                      const status = getScheduleStatus(item.status);
-                      return (
-                        <div
-                          className="flex items-center justify-between gap-2 text-sm"
-                          key={item.id}
-                        >
-                          <time dateTime={item.scheduled_at}>
-                            {new Date(item.scheduled_at).toLocaleString(
-                              "pt-BR",
-                              {
-                                day: "2-digit",
-                                month: "2-digit",
-                                year: "numeric",
-                                hour: "2-digit",
-                                minute: "2-digit",
-                              },
-                            )}
-                          </time>
-                          <div className="ml-auto flex items-center gap-1">
-                            {item.status === "failed" && (
-                              <PrismButton
-                                aria-label="Tentar novamente com os mesmos dados"
-                                isDisabled={scheduleBusy || !!mediaError}
-                                size="icon-sm"
-                                variant="ghost"
-                                onPress={() => void retrySchedule(item.id)}
-                              >
-                                <RotateCcwIcon />
-                              </PrismButton>
-                            )}
-                            <PrismButton
-                              aria-label="Copiar programação"
-                              size="icon-sm"
-                              variant="ghost"
-                              onPress={() => void copySchedule(item)}
-                            >
-                              <CopyIcon />
-                            </PrismButton>
-                            <PrismBadge variant={status.variant}>
-                              {status.label}
-                            </PrismBadge>
-                          </div>
-                        </div>
-                      );
-                    })}
-                </div>
-              )}
-              {scheduleHasInvalidDate ? (
-                <PrismAlert variant="warning">
-                  <AlertTriangleIcon />
-                  <PrismAlertDescription>
-                    Escolha horários com pelo menos 5 minutos de antecedência.
-                  </PrismAlertDescription>
-                </PrismAlert>
               ) : (
-                mediaError && (
-                  <p className="text-base text-error">{mediaError}</p>
-                )
+                <p className="text-base text-error">
+                  Não foi possível confirmar um perfil conectado para esta ação.
+                </p>
               )}
-              <PrismButton
-                isDisabled={
+
+              {!categorySelected && (
+                <p className="text-base text-error">
+                  A categoria desta ação não permite publicação no Instagram.
+                </p>
+              )}
+
+              <div className="flex flex-col gap-2">
+                <p className="text-base font-medium">Arquivos da ação</p>
+                {selected.length === 0 && (
+                  <p className="text-base">Nenhum arquivo selecionado.</p>
+                )}
+                <DndContext
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleFileDragEnd}
+                  sensors={sensors}
+                >
+                  <SortableContext
+                    items={selected}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    <div className="flex flex-col gap-2">
+                      {selected.map((fileIndex, index) => (
+                        <SortablePublishFile
+                          busy={busy}
+                          fileIndex={fileIndex}
+                          index={index}
+                          key={fileIndex}
+                          onRemove={() =>
+                            setSelected((current) =>
+                              current.filter((item) => item !== fileIndex),
+                            )
+                          }
+                          url={files[fileIndex]}
+                        />
+                      ))}
+                    </div>
+                  </SortableContext>
+                </DndContext>
+              </div>
+
+              {actionCategory !== "stories" && (
+                <div>
+                  <p className="text-base font-medium">Legenda</p>
+                  <p className="whitespace-pre-wrap">
+                    {caption || (
+                      <span className="text-secondary-foreground">
+                        Sem legenda.
+                      </span>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              {partner &&
+                (state?.attempts.filter(
+                  (item) => item.partner_id === partner.id,
+                ).length ?? 0) > 0 && (
+                  <div className="mb-4 flex flex-col gap-2">
+                    <p className="text-base font-medium">
+                      Histórico de envios desta ação
+                    </p>
+                    {state?.attempts
+                      .filter((item) => item.partner_id === partner.id)
+                      .map((item) => {
+                        const status = getAttemptStatus(item.status);
+                        const dateLabel = new Date(
+                          item.created_at,
+                        ).toLocaleString("pt-BR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        });
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex w-full items-center justify-between gap-2 text-sm whitespace-nowrap"
+                          >
+                            <time dateTime={item.created_at}>{dateLabel}</time>
+                            <Badge
+                              className={status.className}
+                              variant={status.variant}
+                            >
+                              {status.label}
+                            </Badge>
+                            {item.status === "scheduled" && (
+                              <Button
+                                disabled={
+                                  cancellingScheduleId !== null || scheduleBusy
+                                }
+                                size="xs"
+                                type="button"
+                                variant="ghost"
+                                onClick={() => void cancelSchedule(item.id)}
+                              >
+                                {cancellingScheduleId === item.id
+                                  ? "Cancelando…"
+                                  : "Cancelar"}
+                              </Button>
+                            )}
+                            {item.results.map(
+                              (result, resultIndex) =>
+                                result.permalink && (
+                                  <a
+                                    className={cn(
+                                      buttonVariants({
+                                        variant: "ghost",
+                                        size: "xs",
+                                      }),
+                                    )}
+                                    href={result.permalink}
+                                    key={result.id}
+                                    rel="noreferrer"
+                                    target="_blank"
+                                  >
+                                    {item.results.length > 1
+                                      ? `Ver publicação ${resultIndex + 1}`
+                                      : "Ver publicação"}
+                                  </a>
+                                ),
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              {mediaError && (
+                <p className="text-base text-error">{mediaError}</p>
+              )}
+            </div>
+            <TabsList
+              aria-label="Modo de publicação"
+              className="h-10 w-full shrink-0 rounded-none border-y p-0"
+              variant="line"
+            >
+              <TabsTrigger className="rounded-none" value="publish">
+                Publicar
+              </TabsTrigger>
+              <TabsTrigger className="rounded-none" value="schedule">
+                Programar
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="publish" className="w-full shrink-0 p-4">
+              <Button
+                className="w-full"
+                disabled={
                   loading ||
-                  scheduleBusy ||
+                  busy ||
                   !partner?.username ||
                   !format ||
                   selected.length === 0 ||
                   !!mediaError ||
-                  scheduledCount === 0 ||
-                  scheduleHasInvalidDate
+                  !!blocked ||
+                  uncertain
                 }
-                onPress={() => void schedulePublication()}
+                type="button"
+                onClick={() => void publish()}
               >
-                {scheduleBusy ? "Salvando…" : "Salvar programação"}
-              </PrismButton>
-            </PrismDialogBody>
-          </PrismTabPanel>
-        </PrismTabs>
-      </PrismDialog>
+                {busy ? "Publicando…" : "Publicar agora"}
+              </Button>
+            </TabsContent>
+
+            <TabsContent value="schedule" className="shrink-0">
+              <div className="flex max-h-[45dvh] flex-col gap-4 overflow-y-auto p-4">
+                {scheduleDates.map((date, index) => (
+                  <ButtonGroup key={index} className="w-full">
+                    <ScheduleDateTimePicker
+                      ariaLabel={`Data e hora da publicação ${index + 1}`}
+                      date={date ?? undefined}
+                      className="w-full flex-1"
+                      minimumLeadMinutes={MIN_SCHEDULE_LEAD_MS / 60_000}
+                      placeholder="Escolher data e hora"
+                      variant={date ? "secondary" : "outline"}
+                      onSelect={(nextDate) =>
+                        updateScheduleDate(index, nextDate)
+                      }
+                      size="default"
+                    />
+                    {date !== null ? (
+                      <Button
+                        aria-label={`Remover data ${index + 1}`}
+                        size="icon"
+                        type="button"
+                        variant="secondary"
+                        onClick={() => removeScheduleDate(index)}
+                      >
+                        <XIcon />
+                      </Button>
+                    ) : (
+                      firstEmptyIndex !== -1 &&
+                      scheduleShortcuts.map((shortcut) => (
+                        <Button
+                          key={shortcut.id}
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            updateScheduleDate(firstEmptyIndex, shortcut.date)
+                          }
+                        >
+                          {shortcut.label}
+                        </Button>
+                      ))
+                    )}
+                  </ButtonGroup>
+                ))}
+
+                {scheduledCount === 10 && (
+                  <Alert className="border-warning/30 bg-warning-background text-warning">
+                    <AlertTriangleIcon />
+                    <AlertDescription>
+                      Limite de 10 programações por vez.
+                    </AlertDescription>
+                  </Alert>
+                )}
+                <p className="text-xs text-secondary-foreground">
+                  O mesmo conteúdo
+                  {format === "stories" ? " " : ", com a legenda atual, "}será
+                  programado para cada data e hora. Fuso horário:{" "}
+                  {Intl.DateTimeFormat().resolvedOptions().timeZone}.
+                </p>
+                {(state?.schedules.filter(
+                  (item) =>
+                    item.instagram_schedule_batches.partner_id === partner?.id,
+                ).length ?? 0) > 0 && (
+                  <div className="flex flex-col gap-2">
+                    <p className="text-base font-medium">
+                      Publicações programadas desta ação
+                    </p>
+                    {state?.schedules
+                      .filter(
+                        (item) =>
+                          item.instagram_schedule_batches.partner_id ===
+                          partner?.id,
+                      )
+                      .map((item) => {
+                        const status = getScheduleStatus(item.status);
+                        return (
+                          <div
+                            className="flex items-center justify-between gap-2 text-sm"
+                            key={item.id}
+                          >
+                            <time dateTime={item.scheduled_at}>
+                              {new Date(item.scheduled_at).toLocaleString(
+                                "pt-BR",
+                                {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                },
+                              )}
+                            </time>
+                            <div className="ml-auto flex items-center gap-1">
+                              {item.status === "failed" && (
+                                <Button
+                                  aria-label="Tentar novamente com os mesmos dados"
+                                  disabled={scheduleBusy || !!mediaError}
+                                  size="icon-sm"
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => void retrySchedule(item.id)}
+                                >
+                                  <RotateCcwIcon />
+                                </Button>
+                              )}
+                              <Button
+                                aria-label="Copiar programação"
+                                size="icon-sm"
+                                type="button"
+                                variant="ghost"
+                                onClick={() => void copySchedule(item)}
+                              >
+                                <CopyIcon />
+                              </Button>
+                              <Badge
+                                className={status.className}
+                                variant={status.variant}
+                              >
+                                {status.label}
+                              </Badge>
+                            </div>
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+                {scheduleHasInvalidDate ? (
+                  <Alert className="border-warning/30 bg-warning-background text-warning">
+                    <AlertTriangleIcon />
+                    <AlertDescription>
+                      Escolha horários com pelo menos 5 minutos de antecedência.
+                    </AlertDescription>
+                  </Alert>
+                ) : (
+                  mediaError && (
+                    <p className="text-base text-error">{mediaError}</p>
+                  )
+                )}
+                <Button
+                  disabled={
+                    loading ||
+                    scheduleBusy ||
+                    !partner?.username ||
+                    !format ||
+                    selected.length === 0 ||
+                    !!mediaError ||
+                    scheduledCount === 0 ||
+                    scheduleHasInvalidDate
+                  }
+                  type="button"
+                  onClick={() => void schedulePublication()}
+                >
+                  {scheduleBusy ? "Salvando…" : "Salvar programação"}
+                </Button>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

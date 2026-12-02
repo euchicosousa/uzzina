@@ -14,11 +14,12 @@ import { parseU } from "~/utils/date";
 import { ptBR } from "date-fns/locale";
 import { BarChart3Icon } from "lucide-react";
 import { useMemo } from "react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismPopover,
-  PrismPopoverTrigger,
-} from "~/components/prism";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import { PHASES } from "~/lib/CONSTANTS";
 import { cn } from "cnfast";
 interface DashboardMetricsProps {
@@ -144,11 +145,20 @@ export function DashboardMetrics({
 
       {/* Mobile Layout - Single chart button with Popover */}
       <div className="flex justify-center lg:hidden">
-        <PrismPopoverTrigger>
-          <PrismButton aria-label="Ver métricas" size="icon-sm" variant="ghost">
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label="Ver métricas"
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              />
+            }
+          >
             <BarChart3Icon className="size-4" />
-          </PrismButton>
-          <PrismPopover className="gap-2 p-2" size="sm">
+          </PopoverTrigger>
+          <PopoverContent className="flex w-60 flex-col gap-2 p-2">
             {showToday && (
               <MetricPill
                 actions={stats.today.actions}
@@ -184,8 +194,8 @@ export function DashboardMetrics({
                 total={lateActions.length}
               />
             )}
-          </PrismPopover>
-        </PrismPopoverTrigger>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );

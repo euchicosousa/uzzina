@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { DownloadIcon, ExternalLinkIcon, XIcon } from "lucide-react";
-import { buttonVariants, PrismButton } from "~/components/prism";
+import { Button, buttonVariants } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
 import {
   FileNameLabel,
@@ -138,15 +138,16 @@ export function FilePreviewPanel({
     >
       <div className="flex min-w-0 items-center justify-between gap-2 border-b px-4 py-3">
         <FileNameLabel name={name} className="flex-1 text-sm font-medium" />
-        <PrismButton
+        <Button
           aria-label="Fechar prévia"
           className="shrink-0"
-          onPress={onClose}
+          onClick={onClose}
           size="icon-xs"
+          type="button"
           variant="ghost"
         >
           <XIcon />
-        </PrismButton>
+        </Button>
       </div>
       <div className="min-h-0 overflow-y-auto overscroll-contain p-4">
         {failed || !type ? (

@@ -24,7 +24,9 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
-import { PrismBadge, PrismButton, PrismButtonGroup } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
 import { UPartnersCombobox } from "~/components/uzzina/UPartnersCombobox";
 import { useAppContext } from "~/contexts/AppContext";
 import { useFillScrollViewport } from "~/hooks/useFillScrollViewport";
@@ -43,21 +45,49 @@ const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 function eventStatus(status: string) {
   switch (status) {
     case "published":
-      return { label: "Publicado", variant: "success" as const };
+      return {
+        label: "Publicado",
+        className:
+          "border-success-background bg-success-background text-success",
+      };
     case "scheduled":
-      return { label: "Programado", variant: "info" as const };
+      return {
+        label: "Programado",
+        className:
+          "border-info-background bg-info-background text-info-foreground",
+      };
     case "preparing":
-      return { label: "Preparando", variant: "info" as const };
+      return {
+        label: "Preparando",
+        className:
+          "border-info-background bg-info-background text-info-foreground",
+      };
     case "processing":
-      return { label: "Publicando", variant: "warning" as const };
+      return {
+        label: "Publicando",
+        className:
+          "border-warning-background bg-warning-background text-warning-foreground",
+      };
     case "partial":
-      return { label: "Parcial", variant: "warning" as const };
+      return {
+        label: "Parcial",
+        className:
+          "border-warning-background bg-warning-background text-warning-foreground",
+      };
     case "uncertain":
-      return { label: "Conferir", variant: "warning" as const };
+      return {
+        label: "Conferir",
+        className:
+          "border-warning-background bg-warning-background text-warning-foreground",
+      };
     case "failed":
-      return { label: "Falhou", variant: "error" as const };
+      return {
+        label: "Falhou",
+        className:
+          "border-error-background bg-error-background text-error-foreground",
+      };
     default:
-      return { label: status, variant: "secondary" as const };
+      return { label: status, className: undefined };
   }
 }
 
@@ -160,15 +190,15 @@ function InstagramCalendarPage() {
           <div>
             <h2 className="text-2xl font-semibold">Publicações</h2>
           </div>
-          <PrismButton
+          <Button
             aria-label="Atualizar calendário"
-            isDisabled={calendarQuery.isFetching}
-            onPress={() => void calendarQuery.refetch()}
+            disabled={calendarQuery.isFetching}
+            onClick={() => void calendarQuery.refetch()}
             size="icon-sm"
             variant="ghost"
           >
             <RefreshCwIcon />
-          </PrismButton>
+          </Button>
         </div>
 
         {connectedPartners.length > 0 && (
@@ -189,27 +219,27 @@ function InstagramCalendarPage() {
             <h3 className="text-xl capitalize">
               {format(month, "MMM\/yyyy", { locale: ptBR })}
             </h3>
-            <PrismButtonGroup>
-              <PrismButton
+            <ButtonGroup>
+              <Button
                 aria-label="Mês anterior"
-                onPress={() => changeMonth(subMonths(month, 1))}
+                onClick={() => changeMonth(subMonths(month, 1))}
                 size="icon-sm"
                 variant="secondary"
               >
                 <ArrowLeftIcon />
-              </PrismButton>
-              <PrismButton onPress={selectToday} size="sm" variant="secondary">
+              </Button>
+              <Button onClick={selectToday} size="sm" variant="secondary">
                 Hoje
-              </PrismButton>
-              <PrismButton
+              </Button>
+              <Button
                 aria-label="Próximo mês"
-                onPress={() => changeMonth(addMonths(month, 1))}
+                onClick={() => changeMonth(addMonths(month, 1))}
                 size="icon-sm"
                 variant="secondary"
               >
                 <ArrowRightIcon />
-              </PrismButton>
-            </PrismButtonGroup>
+              </Button>
+            </ButtonGroup>
           </div>
 
           <div className="grid grid-cols-7 text-center text-xs text-secondary-foreground">
@@ -224,7 +254,7 @@ function InstagramCalendarPage() {
               const dayEvents = eventsOnDay(events, day);
               const selected = isSameDay(day, selectedDay);
               return (
-                <PrismButton
+                <Button
                   aria-label={
                     format(day, "dd 'de' MMMM", { locale: ptBR }) +
                     ", " +
@@ -234,7 +264,7 @@ function InstagramCalendarPage() {
                   aria-pressed={selected}
                   className="relative min-h-9 rounded-xl px-0 text-sm squircle"
                   key={format(day, "yyyy-MM-dd")}
-                  onPress={() => setSelectedDay(day)}
+                  onClick={() => setSelectedDay(day)}
                   variant={selected ? "secondary" : "ghost"}
                 >
                   <span
@@ -252,7 +282,7 @@ function InstagramCalendarPage() {
                       className="absolute right-1 bottom-1 size-1 rounded-full bg-primary"
                     />
                   )}
-                </PrismButton>
+                </Button>
               );
             })}
           </div>
@@ -283,12 +313,9 @@ function InstagramCalendarPage() {
               <p className="text-base text-error">
                 Não foi possível carregar as publicações deste período.
               </p>
-              <PrismButton
-                onPress={() => void calendarQuery.refetch()}
-                size="sm"
-              >
+              <Button onClick={() => void calendarQuery.refetch()} size="sm">
                 Tentar novamente
-              </PrismButton>
+              </Button>
             </div>
           ) : selectedEvents.length === 0 ? (
             <p className="py-8 text-base text-secondary-foreground">
@@ -303,10 +330,10 @@ function InstagramCalendarPage() {
                     className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
                     key={event.id}
                   >
-                    <PrismButton
+                    <Button
                       className="min-w-0 flex-1 justify-start gap-3 px-2 text-left font-normal"
-                      isDisabled={openingAction}
-                      onPress={() => void openAction(event.actionId)}
+                      disabled={openingAction}
+                      onClick={() => void openAction(event.actionId)}
                       variant="ghost"
                     >
                       <time className="shrink-0 text-sm whitespace-nowrap text-secondary-foreground">
@@ -318,14 +345,14 @@ function InstagramCalendarPage() {
                       <span className="hidden shrink-0 text-sm text-secondary-foreground md:inline">
                         {event.partnerName} · {formatLabel(event.format)}
                       </span>
-                    </PrismButton>
+                    </Button>
                     <div className="flex items-center gap-2 pl-2 sm:pl-0">
                       <span className="text-sm text-secondary-foreground md:hidden">
                         {event.partnerName} · {formatLabel(event.format)}
                       </span>
-                      <PrismBadge variant={status.variant}>
+                      <Badge className={status.className} variant="secondary">
                         {status.label}
-                      </PrismBadge>
+                      </Badge>
                       {event.permalinks.map((permalink, index) => (
                         <a
                           className="inline-flex items-center gap-1 text-sm underline underline-offset-4"

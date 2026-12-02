@@ -6,20 +6,19 @@ import {
   SparklesIcon,
   XIcon,
 } from "lucide-react";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogClose,
-  PrismDialogDescription,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismDialogTrigger,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-} from "~/components/prism";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import type {
   PlanSuggestion,
   PlanSuggestionStatus,
@@ -81,26 +80,25 @@ export function PlanningFilterTabs({
   onChange: (filter: SuggestionFilter) => void;
 }) {
   return (
-    <PrismToggleGroup
+    <ToggleGroup
       aria-label="Filtrar sugestões"
       className="min-w-0 flex-1"
-      disallowEmptySelection
-      onSelectionChange={(keys) =>
-        onChange(FILTERS.find((key) => keys.has(key)) ?? "all")
-      }
-      selectedKeys={[filter]}
-      selectionMode="single"
+      onValueChange={(values) => {
+        const next = FILTERS.find((key) => values.includes(key));
+        if (next) onChange(next);
+      }}
       size="sm"
-      variant="ghost"
+      value={[filter]}
+      variant="default"
     >
       {FILTERS.filter((key) => key === "all" || counts[key] > 0).map((key) => (
-        <PrismToggleGroupItem className="shrink" id={key} key={key}>
+        <ToggleGroupItem className="shrink" key={key} value={key}>
           <span className="truncate">
             {FILTER_LABELS[key]} {counts[key]}
           </span>
-        </PrismToggleGroupItem>
+        </ToggleGroupItem>
       ))}
-    </PrismToggleGroup>
+    </ToggleGroup>
   );
 }
 
@@ -144,16 +142,16 @@ export function PlanningSuggestionsList({
     <div className="flex flex-col">
       {filter === "pending" && pendingCount > 0 && (
         <div className="flex px-6 pt-3">
-          <PrismButton
+          <Button
             className="min-w-0 shrink"
-            isDisabled={isBusy}
-            onPress={onApproveAllPending}
+            disabled={isBusy}
+            onClick={onApproveAllPending}
             size="sm"
             variant="outline"
           >
             <span className="truncate">Aprovar todas as pendentes</span>
             <CheckIcon data-icon="inline-end" />
-          </PrismButton>
+          </Button>
         </div>
       )}
 
@@ -190,21 +188,27 @@ export function PlanningSuggestionsList({
                       {suggestion.celebration_title || "Data comemorativa"}
                     </span>
                   )}
-                  <PrismBadge
+                  <Badge
+                    className={cn(
+                      finalized &&
+                        "border-info-background bg-info-background text-info-foreground",
+                      !finalized &&
+                        isApproved &&
+                        "border-success-background bg-success-background text-success",
+                      !finalized &&
+                        isRejected &&
+                        "border-error-background bg-error-background text-error-foreground",
+                    )}
                     variant={
-                      finalized
-                        ? "info"
-                        : isApproved
-                          ? "success"
-                          : isRejected
-                            ? "error"
-                            : "outline"
+                      finalized || isApproved || isRejected
+                        ? "secondary"
+                        : "outline"
                     }
                   >
                     {finalized
                       ? "Virou ação"
                       : STATUS_LABELS[suggestion.status]}
-                  </PrismBadge>
+                  </Badge>
                 </div>
                 <h4>{suggestion.title}</h4>
                 {suggestion.objective && (
@@ -219,58 +223,62 @@ export function PlanningSuggestionsList({
                 )}
 
                 <div className="flex flex-wrap items-center gap-1">
-                  <PrismButton
-                    isDisabled={isBusy || finalized}
-                    onPress={() => onEditSuggestion(suggestion)}
+                  <Button
+                    disabled={isBusy || finalized}
+                    onClick={() => onEditSuggestion(suggestion)}
                     size="sm"
                     variant="ghost"
                   >
                     Editar
                     <PencilIcon data-icon="inline-end" />
-                  </PrismButton>
+                  </Button>
                   {finalized ? (
-                    <PrismDialogTrigger>
-                      <PrismButton
-                        isDisabled={isBusy}
-                        size="sm"
-                        variant="ghost"
+                    <Dialog>
+                      <DialogTrigger
+                        render={
+                          <Button disabled={isBusy} size="sm" variant="ghost" />
+                        }
                       >
                         Liberar para aprovar de novo
                         <Undo2Icon data-icon="inline-end" />
-                      </PrismButton>
-                      <PrismDialog>
-                        <PrismDialogHeader>
-                          <PrismDialogTitle>
-                            Liberar esta sugestão?
-                          </PrismDialogTitle>
-                          <PrismDialogDescription className="text-base">
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Liberar esta sugestão?</DialogTitle>
+                          <DialogDescription className="text-base">
                             {suggestion.title}
-                          </PrismDialogDescription>
-                        </PrismDialogHeader>
-                        <PrismDialogBody className="text-base">
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="py-2 text-base">
                           <p>
                             A sugestão volta a Aprovada e pode ser finalizada de
                             novo, criando uma nova ação. A ação que já existe
                             não é alterada nem apagada.
                           </p>
-                        </PrismDialogBody>
-                        <PrismDialogFooter>
-                          <PrismDialogClose>Cancelar</PrismDialogClose>
-                          <PrismDialogClose
-                            onPress={() => onRelease(suggestion.id)}
-                            variant="default"
+                        </div>
+                        <DialogFooter>
+                          <DialogClose render={<Button variant="outline" />}>
+                            Cancelar
+                          </DialogClose>
+                          <DialogClose
+                            render={
+                              <Button
+                                onClick={() => onRelease(suggestion.id)}
+                                variant="default"
+                              />
+                            }
                           >
                             Liberar
-                          </PrismDialogClose>
-                        </PrismDialogFooter>
-                      </PrismDialog>
-                    </PrismDialogTrigger>
+                          </DialogClose>
+                        </DialogFooter>
+                      </DialogContent>
+                    </Dialog>
                   ) : (
                     <>
-                      <PrismButton
+                      <Button
                         aria-pressed={isApproved}
-                        isDisabled={isBusy}
-                        onPress={() =>
+                        disabled={isBusy}
+                        onClick={() =>
                           onChangeStatus(
                             suggestion.id,
                             isApproved ? "pending" : "approved",
@@ -281,11 +289,11 @@ export function PlanningSuggestionsList({
                       >
                         {isApproved ? "Desfazer aprovação" : "Aprovar"}
                         <CheckIcon data-icon="inline-end" />
-                      </PrismButton>
-                      <PrismButton
+                      </Button>
+                      <Button
                         aria-pressed={isRejected}
-                        isDisabled={isBusy}
-                        onPress={() =>
+                        disabled={isBusy}
+                        onClick={() =>
                           onChangeStatus(
                             suggestion.id,
                             isRejected ? "pending" : "rejected",
@@ -296,7 +304,7 @@ export function PlanningSuggestionsList({
                       >
                         {isRejected ? "Desfazer descarte" : "Descartar"}
                         <XIcon data-icon="inline-end" />
-                      </PrismButton>
+                      </Button>
                     </>
                   )}
                 </div>

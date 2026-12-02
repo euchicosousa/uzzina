@@ -1,16 +1,19 @@
 import { SendIcon, LockIcon, GlobeIcon } from "lucide-react";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismCommand,
-  PrismCommandEmpty,
-  PrismCommandInput,
-  PrismCommandItem,
-  PrismCommandList,
-  PrismPopover,
-  PrismPopoverTrigger,
-  PrismTextarea,
-} from "~/components/prism";
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { Textarea } from "~/components/ui/textarea";
 import { UAvatar, UAvatarGroup } from "~/components/uzzina/UAvatar";
 import { SIZE } from "~/lib/CONSTANTS";
 import { cn } from "cnfast";
@@ -66,7 +69,7 @@ export function CommentInput({
   );
   return (
     <div className="relative flex flex-col gap-2 bg-input px-5 py-4">
-      <PrismTextarea
+      <Textarea
         aria-label="Observação"
         className="min-h-20 w-full rounded-none border-0 p-0 text-sm shadow-none"
         onChange={(e) => onChange(e.target.value)}
@@ -80,14 +83,15 @@ export function CommentInput({
         {/* Seletor de Audiência e Notificação */}
         <div className="flex flex-wrap items-center gap-2">
           {allowAudienceToggle && (
-            <PrismButton
+            <Button
               size="sm"
-              variant={isInternal ? "ghost" : "warning"}
+              type="button"
+              variant={isInternal ? "ghost" : "secondary"}
               className={cn(
                 "gap-1.5 px-2 text-xs",
                 isInternal
                   ? "text-secondary-foreground hover:text-foreground"
-                  : "font-medium",
+                  : "bg-amber-500/15 font-medium text-amber-700 hover:bg-amber-500/25 dark:text-amber-300",
               )}
               onClick={() => setIsInternal(!isInternal)}
             >
@@ -102,11 +106,13 @@ export function CommentInput({
                   <GlobeIcon className="size-3" />
                 </>
               )}
-            </PrismButton>
+            </Button>
           )}
 
-          <PrismPopoverTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-            <PrismButton size="sm" variant="ghost">
+          <Popover open={isOpen} onOpenChange={setIsOpen}>
+            <PopoverTrigger
+              render={<Button size="sm" type="button" variant="ghost" />}
+            >
               {selectedPeople.length === 0 ? (
                 <>
                   <div className="grid size-4 place-content-center rounded-full bg-background">
@@ -136,32 +142,29 @@ export function CommentInput({
               {selectedPeople.length > 0 && (
                 <span>{getFormattedPeopleName(selectedPeople)}</span>
               )}
-            </PrismButton>
-            <PrismPopover
-              className="overflow-hidden p-0"
-              placement="bottom start"
-              size="sm"
+            </PopoverTrigger>
+            <PopoverContent
+              align="start"
+              className="w-64 overflow-hidden p-0"
+              side="bottom"
             >
-              <PrismCommand>
-                <PrismCommandInput placeholder="Procurar membro..." />
-                <PrismCommandList
-                  className="max-h-50"
-                  renderEmptyState={() => (
-                    <PrismCommandEmpty className="py-3 text-center text-xs">
-                      Nenhum membro encontrado.
-                    </PrismCommandEmpty>
-                  )}
-                >
+              <Command>
+                <CommandInput placeholder="Procurar membro..." />
+                <CommandList className="max-h-50">
+                  <CommandEmpty className="py-3 text-center text-xs">
+                    Nenhum membro encontrado.
+                  </CommandEmpty>
                   {mentionablePeople.map((person) => {
                     const isSelected = selectedMentions.includes(
                       person.user_id,
                     );
                     return (
-                      <PrismCommandItem
+                      <CommandItem
                         key={person.user_id}
                         className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-xs"
-                        isSelected={isSelected}
-                        onAction={() => toggleMention(person.user_id)}
+                        data-checked={isSelected ? "true" : undefined}
+                        value={`${person.name} ${person.surname ?? ""} ${person.user_id}`}
+                        onSelect={() => toggleMention(person.user_id)}
                       >
                         <UAvatar
                           fallback={person.name}
@@ -171,13 +174,13 @@ export function CommentInput({
                         <span className="flex-1 truncate font-medium text-foreground">
                           {person.name}
                         </span>
-                      </PrismCommandItem>
+                      </CommandItem>
                     );
                   })}
-                </PrismCommandList>
-              </PrismCommand>
-            </PrismPopover>
-          </PrismPopoverTrigger>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Ações */}
@@ -186,23 +189,25 @@ export function CommentInput({
             Cmd + Enter para {submitLabel === "Salvar" ? "salvar" : "enviar"}
           </span>
           {onCancel && (
-            <PrismButton
+            <Button
               size="sm"
-              isDisabled={isSubmitting}
+              type="button"
+              disabled={isSubmitting}
               onClick={onCancel}
               variant="ghost"
             >
               Cancelar
-            </PrismButton>
+            </Button>
           )}
-          <PrismButton
+          <Button
             size="sm"
-            isDisabled={isSubmitting || !value.trim()}
+            type="button"
+            disabled={isSubmitting || !value.trim()}
             onClick={handleSend}
           >
             {submitLabel || "Enviar"}
             <SendIcon className="size-3.5" />
-          </PrismButton>
+          </Button>
         </div>
       </div>
     </div>

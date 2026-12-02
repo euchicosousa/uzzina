@@ -25,12 +25,8 @@ import { fetchAllLateActions, fetchHomeActions } from "~/lib/supabase.queries";
 import { Footer } from "~/components/layout/Footer";
 
 import { AlertTriangleIcon } from "lucide-react";
-import {
-  PrismAlert,
-  PrismAlertDescription,
-  PrismAlertTitle,
-  PrismButton,
-} from "~/components/prism";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
 
 export const Route = createFileRoute("/app/")({
   component: AppHome,
@@ -127,16 +123,17 @@ function AppHome() {
     <>
       {(isHomeActionsError || isLateActionsError) && (
         <div className="px-6 pt-4 pb-2">
-          <PrismAlert variant="error">
+          <Alert variant="destructive">
             <AlertTriangleIcon />
-            <PrismAlertTitle>Erro ao carregar dados do painel</PrismAlertTitle>
-            <PrismAlertDescription className="mt-1 flex items-center justify-between gap-4">
+            <AlertTitle>Erro ao carregar dados do painel</AlertTitle>
+            <AlertDescription className="mt-1 flex items-center justify-between gap-4">
               <span>
                 Não foi possível carregar algumas ações da sua conta. Verifique
                 sua conexão com a internet.
               </span>
-              <PrismButton
+              <Button
                 size="default"
+                type="button"
                 variant="ghost"
                 className="h-8 px-3 text-xs"
                 onClick={() => {
@@ -145,9 +142,9 @@ function AppHome() {
                 }}
               >
                 Tentar novamente
-              </PrismButton>
-            </PrismAlertDescription>
-          </PrismAlert>
+              </Button>
+            </AlertDescription>
+          </Alert>
         </div>
       )}
 

@@ -2,7 +2,7 @@ import { useEffect, useId, useState } from "react";
 import { FileNameLabel } from "./FileNameLabel";
 import { getMediaType } from "./useDirectFileUploads";
 import { cn } from "cnfast";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 
 export type FileUploadQueueRow = {
   id: number;
@@ -164,24 +164,26 @@ export function FileUploadQueue({
                 )}
               </div>
               {entry.error && entry.canRetry && (
-                <PrismButton
+                <Button
                   aria-label={`Tentar novamente: ${entry.name}`}
                   size="xs"
+                  type="button"
                   variant="secondary"
-                  onPress={() => onRetry(entry.id)}
+                  onClick={() => onRetry(entry.id)}
                 >
                   Tentar novamente
-                </PrismButton>
+                </Button>
               )}
               {entry.canRemove !== false && (
-                <PrismButton
+                <Button
                   aria-label={`${entry.error ? "Remover" : "Cancelar envio de"} ${entry.name}`}
                   size="xs"
+                  type="button"
                   variant="ghost"
-                  onPress={() => onRemove(entry.id)}
+                  onClick={() => onRemove(entry.id)}
                 >
                   {entry.error ? "Remover" : "Cancelar envio"}
-                </PrismButton>
+                </Button>
               )}
             </li>
           ))}

@@ -1,15 +1,15 @@
 import { CheckCircle2Icon } from "lucide-react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogClose,
-  PrismDialogDescription,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismDialogTrigger,
-} from "~/components/prism";
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
 import { plannedActionTimeLabel } from "~/lib/social-planning/dates";
 import type { PlanSuggestion } from "~/lib/social-planning/types";
 import { PLANNING_FORMAT_LABELS } from "./PlanningPreview";
@@ -49,12 +49,15 @@ export function PlanningFinalizeDialog({
   const count = toCreate.length;
 
   return (
-    <PrismDialogTrigger>
-      <PrismButton
-        className="min-w-0 shrink"
-        isDisabled={isDisabled}
-        size="sm"
-        variant="success"
+    <Dialog>
+      <DialogTrigger
+        render={
+          <Button
+            className="min-w-0 shrink border-success-strong bg-success-strong text-success-strong-foreground hover:bg-success-strong-hover"
+            disabled={isDisabled}
+            size="sm"
+          />
+        }
       >
         <span className="truncate">
           {isFinalizing
@@ -62,18 +65,18 @@ export function PlanningFinalizeDialog({
             : `Finalizar ${count} ${count === 1 ? "ação" : "ações"}`}
         </span>
         <CheckCircle2Icon data-icon="inline-end" />
-      </PrismButton>
-      <PrismDialog className="flex flex-col overflow-hidden">
-        <PrismDialogHeader className="shrink-0 border-b border-border">
-          <PrismDialogTitle>
+      </DialogTrigger>
+      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden">
+        <DialogHeader className="shrink-0 border-b border-border pb-4">
+          <DialogTitle>
             Criar {count} {count === 1 ? "ação" : "ações"}?
-          </PrismDialogTitle>
-          <PrismDialogDescription className="text-base">
+          </DialogTitle>
+          <DialogDescription className="text-base">
             {partnerTitle ? `${partnerTitle} · ` : ""}
             na fase Fazer, com você como responsável.
-          </PrismDialogDescription>
-        </PrismDialogHeader>
-        <PrismDialogBody className="min-h-0 gap-3 overflow-auto text-base [&>*]:shrink-0">
+          </DialogDescription>
+        </DialogHeader>
+        <div className="flex min-h-0 flex-col gap-3 overflow-auto py-4 text-base [&>*]:shrink-0">
           <ul className="grid gap-2">
             {toCreate.map((suggestion) => (
               <li className="grid" key={suggestion.id}>
@@ -103,18 +106,24 @@ export function PlanningFinalizeDialog({
               ? `${rejected} ${rejected === 1 ? "descartada não vira" : "descartadas não viram"} ação.`
               : ""}
           </p>
-        </PrismDialogBody>
-        <PrismDialogFooter className="shrink-0 border-t border-border">
-          <PrismDialogClose>Cancelar</PrismDialogClose>
-          <PrismDialogClose
-            isDisabled={undated.length > 0 || count === 0}
-            onPress={onConfirm}
-            variant="success"
+        </div>
+        <DialogFooter className="shrink-0 border-t border-border pt-4">
+          <DialogClose render={<Button variant="outline" />}>
+            Cancelar
+          </DialogClose>
+          <DialogClose
+            render={
+              <Button
+                className="border-success-strong bg-success-strong text-success-strong-foreground hover:bg-success-strong-hover"
+                disabled={undated.length > 0 || count === 0}
+                onClick={onConfirm}
+              />
+            }
           >
             Criar {count} {count === 1 ? "ação" : "ações"}
-          </PrismDialogClose>
-        </PrismDialogFooter>
-      </PrismDialog>
-    </PrismDialogTrigger>
+          </DialogClose>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

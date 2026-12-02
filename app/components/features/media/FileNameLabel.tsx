@@ -1,4 +1,4 @@
-import { PrismBadge } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
 
 export function fileNameFromUrl(url: string): string {
@@ -33,9 +33,9 @@ export function FileNameLabel({
         {prefix}
         {name}
       </span>
-      <PrismBadge className="shrink-0">
+      <Badge variant="secondary" className="shrink-0">
         {type?.toUpperCase() ?? "Arquivo"}
-      </PrismBadge>
+      </Badge>
     </span>
   );
 }

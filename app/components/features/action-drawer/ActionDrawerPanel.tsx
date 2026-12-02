@@ -1,10 +1,5 @@
 import { lazy, useCallback, useEffect, useRef } from "react";
-import {
-  PrismTabs,
-  PrismTabList,
-  PrismTab,
-  PrismTabPanel,
-} from "~/components/prism";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "~/components/ui/tabs";
 import { useIsDesktop } from "~/hooks/useIsDesktop";
 import { useVisibleViewport } from "~/hooks/useVisibleViewport";
 import { useAppContext } from "~/contexts/AppContext";
@@ -105,11 +100,11 @@ export function ActionDrawerPanel({
         data-action-layout={sideBySide ? "side-by-side" : "tabs"}
         style={{ top: panelTop, height: panelHeight }}
       >
-        <PrismTabs
+        <Tabs
           className="flex h-full min-h-0 flex-col"
           data-focus-indicator="background"
-          selectedKey={activeKey ?? undefined}
-          onSelectionChange={(key) => activateAction(String(key))}
+          value={activeKey ?? undefined}
+          onValueChange={(value) => activateAction(String(value))}
         >
           <div
             className={cn(
@@ -118,9 +113,10 @@ export function ActionDrawerPanel({
             )}
             hidden={entries.length < 2 || sideBySide}
           >
-            <PrismTabList
+            <TabsList
               aria-label="Ações abertas"
-              className="flex min-w-0 flex-1"
+              className="flex h-auto min-w-0 flex-1 rounded-none p-0"
+              variant="line"
             >
               {entries.map((entry) => {
                 const title = entry.currentAction.title || "Nova ação";
@@ -128,10 +124,10 @@ export function ActionDrawerPanel({
                   entry.currentAction.partners.includes(candidate.slug),
                 );
                 return (
-                  <PrismTab
-                    id={entry.key}
+                  <TabsTrigger
+                    value={entry.key}
                     key={entry.key}
-                    className="flex-col items-start gap-0 px-4 py-2 text-left"
+                    className="flex-col items-start gap-0 rounded-none px-4 py-2 text-left"
                   >
                     <span
                       className="block truncate text-sm font-medium"
@@ -144,10 +140,10 @@ export function ActionDrawerPanel({
                         {partner.title}
                       </span>
                     )}
-                  </PrismTab>
+                  </TabsTrigger>
                 );
               })}
-            </PrismTabList>
+            </TabsList>
           </div>
           <div className="flex min-h-0 flex-1 overflow-hidden">
             {entries.map((entry) => (
@@ -162,7 +158,7 @@ export function ActionDrawerPanel({
               />
             ))}
           </div>
-        </PrismTabs>
+        </Tabs>
       </div>
     </>
   );
@@ -192,20 +188,19 @@ function ActionPanelSurface({
     }
   };
   return (
-    <PrismTabPanel
-      id={entry.key}
-      shouldForceMount
-      isAlwaysVisible={sideBySide}
+    <TabsContent
+      value={entry.key}
+      keepMounted
+      {...(sideBySide ? { hidden: false, inert: false } : {})}
       aria-label={entry.currentAction.title || "Nova ação"}
       ref={ref}
       data-action-surface={entry.key}
       className={cn(
         "@container/action min-h-0 overflow-hidden outline-none",
-        "block",
         sideBySide
           ? entry.view === "instagram"
-            ? "w-3xl shrink-0 border-r last:border-r-0"
-            : "w-2xl shrink-0 border-r last:border-r-0"
+            ? "block w-3xl flex-none shrink-0 border-r last:border-r-0"
+            : "block w-2xl flex-none shrink-0 border-r last:border-r-0"
           : "min-w-0 flex-1",
       )}
       onFocusCapture={(event) => activate(event.target)}
@@ -218,7 +213,7 @@ function ActionPanelSurface({
         isActive={isActive}
         isSearchOpen={isSearchOpen}
       />
-    </PrismTabPanel>
+    </TabsContent>
   );
 }
 

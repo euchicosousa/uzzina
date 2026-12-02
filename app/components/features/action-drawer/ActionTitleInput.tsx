@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PrismBadge } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
 import { cn } from "cnfast";
 interface ActionTitleInputProps {
   title: string;
@@ -52,9 +52,16 @@ export function ActionTitleInput({
       />
       {localTitle.length > 70 && !textareaClassName && (
         <div className="absolute right-0 bottom-0">
-          <PrismBadge variant={localTitle.length > 100 ? "error" : "warning"}>
+          <Badge
+            variant={localTitle.length > 100 ? "destructive" : "secondary"}
+            className={
+              localTitle.length <= 100
+                ? "bg-warning-background text-warning"
+                : undefined
+            }
+          >
             {localTitle.length}
-          </PrismBadge>
+          </Badge>
         </div>
       )}
     </div>

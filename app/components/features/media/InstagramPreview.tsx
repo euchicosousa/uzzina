@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { PrismButton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
 import { UImage } from "~/components/uzzina/UImage";
 import { detectPostType } from "./InstagramHelpers";
 import { ChevronLeftIcon, ChevronRightIcon, ImageIcon } from "lucide-react";
@@ -153,37 +153,39 @@ export function InstagramPreview({ files, compact }: InstagramPreviewProps) {
 
       {/* Setas de navegação */}
       {canPrev && (
-        <PrismButton
+        <Button
           size="icon-sm"
+          type="button"
           variant="ghost"
           onClick={() => scrollToSlide(carouselIndex - 1)}
           className="absolute top-1/2 left-2 -translate-y-1/2 rounded-full bg-transparent image-icon hover:bg-transparent"
           aria-label="Imagem anterior"
         >
           <ChevronLeftIcon className="size-6 opacity-100" />
-        </PrismButton>
+        </Button>
       )}
       {canNext && (
-        <PrismButton
+        <Button
           size="icon-sm"
+          type="button"
           variant="ghost"
           onClick={() => scrollToSlide(carouselIndex + 1)}
           className="absolute top-1/2 right-2 -translate-y-1/2 rounded-full bg-transparent image-icon hover:bg-transparent"
           aria-label="Próxima imagem"
         >
           <ChevronRightIcon className="size-6 opacity-100" />
-        </PrismButton>
+        </Button>
       )}
 
       {/* Indicador de pontos */}
       <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
         {files.map((url, i) => (
-          <PrismButton
+          <button
             key={`${i}-${url}`}
-            variant="unstyled"
+            type="button"
             onClick={() => scrollToSlide(i)}
             aria-label={`Ir para o slide ${i + 1}`}
-            className={`size-1.5 rounded-full drop-shadow-[0_1px_2px_rgb(0_0_0/0.55)] transition outline-none ${
+            className={`size-1.5 cursor-pointer rounded-full drop-shadow-[0_1px_2px_rgb(0_0_0/0.55)] transition outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               i === carouselIndex ? "bg-white" : "bg-white/50"
             }`}
           />

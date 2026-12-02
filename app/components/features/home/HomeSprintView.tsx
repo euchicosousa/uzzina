@@ -29,7 +29,8 @@ import {
   UViewOptions,
   useUViewOptions,
 } from "~/components/uzzina/UViewOptions";
-import { PrismButton, PrismSkeleton } from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { Skeleton } from "~/components/ui/skeleton";
 import { useAppContext } from "~/contexts/AppContext";
 import { useLoading } from "~/hooks/useLoading";
 import { useSprintOrder } from "~/hooks/useSprintOrder";
@@ -91,10 +92,15 @@ export function HomeSprintView({ actions }: { actions: Action[] }) {
       OptionsComponent={
         <div className="flex items-center gap-2">
           {hasCustomOrder && (
-            <PrismButton onClick={clearOrder} size="sm" variant="error">
+            <Button
+              onClick={clearOrder}
+              size="sm"
+              type="button"
+              variant="destructive"
+            >
               Restaurar ordem
               <RotateCcwIcon className="size-3.5" />
-            </PrismButton>
+            </Button>
           )}
           <UViewOptions
             setViewOptions={setViewOptions}
@@ -109,10 +115,7 @@ export function HomeSprintView({ actions }: { actions: Action[] }) {
           <div className="grid grid-cols-4 gap-4 py-4">
             {["sprint-sk-1", "sprint-sk-2", "sprint-sk-3", "sprint-sk-4"].map(
               (skKey) => (
-                <PrismSkeleton
-                  key={skKey}
-                  className="h-32 rounded-2xl squircle"
-                />
+                <Skeleton key={skKey} className="h-32 rounded-2xl squircle" />
               ),
             )}
           </div>

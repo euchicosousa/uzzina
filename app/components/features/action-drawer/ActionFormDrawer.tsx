@@ -54,25 +54,24 @@ import {
 } from "~/hooks/useActionMutations";
 import { cn } from "cnfast";
 import {
-  PrismTabs,
-  PrismTabList,
-  PrismTab,
-  PrismTabPanel,
-  PrismAccordion,
-  PrismAccordionContent,
-  PrismAccordionItem,
-  PrismAccordionTrigger,
-  PrismBadge,
-  PrismButton,
-  PrismButtonGroup,
-  PrismCheckbox,
-  PrismDialog,
-  PrismDialogDescription,
-  PrismDialogHeader,
-  PrismDialogFooter,
-  PrismDialogTitle,
-} from "~/components/prism";
-import { tabVariants } from "~/components/prism/tabs";
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "~/components/ui/accordion";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Checkbox } from "~/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 const DEFAULT_PARTNER_FILTERS: string[] = [];
 const DEFAULT_PARTNERS: Partner[] = [];
 import { useAppContext } from "~/contexts/AppContext";
@@ -1075,9 +1074,9 @@ export function ActionFormDrawer({
           <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-error-background p-2 text-sm font-medium text-error">
             <ArchiveIcon className="size-4" />
             Esta ação está arquivada.
-            <PrismButton
+            <Button
               className="ml-2"
-              onPress={() => {
+              onClick={() => {
                 setRawAction((prev) => ({
                   ...prev,
                   archived: false,
@@ -1087,10 +1086,11 @@ export function ActionFormDrawer({
                 });
               }}
               size="xs"
+              type="button"
               variant="link"
             >
               Desarquivar
-            </PrismButton>
+            </Button>
           </div>
         )}
 
@@ -1107,14 +1107,15 @@ export function ActionFormDrawer({
               </span>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <PrismButton
-                isDisabled={isComparing}
-                onPress={compareLatestForSave}
+              <Button
+                disabled={isComparing}
+                onClick={compareLatestForSave}
                 size="xs"
+                type="button"
                 variant="link"
               >
                 Comparar e salvar
-              </PrismButton>
+              </Button>
             </div>
           </div>
         )}
@@ -1133,14 +1134,15 @@ export function ActionFormDrawer({
                     : "Há uma versão mais recente desta ação."}
                 </span>
               </div>
-              <PrismButton
+              <Button
                 className="shrink-0"
-                onPress={() => setComparison(coordinatorState.remoteVersion)}
+                onClick={() => setComparison(coordinatorState.remoteVersion)}
                 size="xs"
+                type="button"
                 variant="link"
               >
                 Comparar
-              </PrismButton>
+              </Button>
             </div>
           )}
 
@@ -1165,32 +1167,31 @@ export function ActionFormDrawer({
                 {coordinatorState.errorMessage || "Erro ao salvar alterações."}
               </span>
             </div>
-            <PrismButton
+            <Button
               className="shrink-0"
-              onPress={() => {
+              onClick={() => {
                 handleSave();
               }}
               size="xs"
+              type="button"
               variant="link"
             >
               Tentar novamente
-            </PrismButton>
+            </Button>
           </div>
         )}
 
-        <PrismTabs
-          variant="drawer"
-          selectedKey={view}
-          keyboardActivation="manual"
-          onSelectionChange={(key) => {
+        <Tabs
+          value={view}
+          onValueChange={(value) => {
             if (
-              (key === "essential" ||
-                key === "instagram" ||
-                key === "observations") &&
-              key !== view &&
+              (value === "essential" ||
+                value === "instagram" ||
+                value === "observations") &&
+              value !== view &&
               canLeaveUpload()
             )
-              setView(key);
+              setView(value);
           }}
           className="min-h-0 flex-1"
         >
@@ -1200,54 +1201,54 @@ export function ActionFormDrawer({
             data-drawer-navigation
             onKeyDownCapture={(event) => {
               // These view tabs keep the drawer's existing full Tab sequence;
-              // React Aria still handles arrows and activation within the list.
+              // Base UI still handles arrows and activation within the list.
               if (event.key === "Tab") event.stopPropagation();
             }}
           >
-            <PrismTabList
+            <TabsList
               aria-label="Seções da ação"
-              className="h-16 min-w-0 flex-1"
+              className="h-16 min-w-0 flex-1 rounded-none border-b p-0"
+              variant="line"
             >
-              <PrismTab
-                id="essential"
+              <TabsTrigger
+                value="essential"
                 tabIndex={0}
-                className="px-2 py-3 text-xs sm:p-4 sm:text-sm"
+                className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
               >
                 <span className="truncate">ESSENCIAL</span>
                 <HeartIcon className="size-4 shrink-0" />
-              </PrismTab>
+              </TabsTrigger>
               {isSocialMediaContent(RawAction.category) && (
-                <PrismTab
-                  id="instagram"
+                <TabsTrigger
+                  value="instagram"
                   tabIndex={0}
-                  className="px-2 py-3 text-xs sm:p-4 sm:text-sm"
+                  className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
                 >
                   <span className="truncate">INSTAGRAM</span>
                   <UIcons className="size-4 shrink-0" slug="instagram" />
-                </PrismTab>
+                </TabsTrigger>
               )}
-              <PrismTab
-                id="observations"
+              <TabsTrigger
+                value="observations"
                 tabIndex={0}
-                className="px-2 py-3 text-xs sm:p-4 sm:text-sm"
+                className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
               >
                 <span className="truncate">OBSERVAÇÕES</span>
                 <MessageSquareIcon className="size-4 shrink-0" />
-              </PrismTab>
-            </PrismTabList>
-            <PrismButton
+              </TabsTrigger>
+            </TabsList>
+            <Button
               aria-label="Fechar"
-              className={cn(
-                tabVariants(),
-                "size-16 flex-none px-0 data-[focus-visible]:bg-secondary data-[focus-visible]:outline-none",
-              )}
+              className="size-16 flex-none rounded-none border-b px-0"
               data-action-panel-close
               data-focus-indicator="background"
-              onPress={handleSafeClose}
-              variant="unstyled"
+              onClick={handleSafeClose}
+              size="icon-lg"
+              type="button"
+              variant="ghost"
             >
               <XIcon className="size-4" />
-            </PrismButton>
+            </Button>
           </div>
 
           <div
@@ -1261,8 +1262,8 @@ export function ActionFormDrawer({
             {/* Essencial */}
             <div className="flex h-full w-full divide-x overflow-hidden bg-popover">
               {view === "essential" && (
-                <PrismTabPanel
-                  id="essential"
+                <TabsContent
+                  value="essential"
                   className={cn(
                     view !== "essential" && "hidden",
                     "w-full max-w-full",
@@ -1302,12 +1303,12 @@ export function ActionFormDrawer({
                     uploadPreset={uploadPreset}
                     workFiles={workFiles}
                   />
-                </PrismTabPanel>
+                </TabsContent>
               )}
               {/* Instagram */}
               {view === "instagram" && (
-                <PrismTabPanel
-                  id="instagram"
+                <TabsContent
+                  value="instagram"
                   className={cn("w-full", "h-full")}
                 >
                   <InstagramTab
@@ -1340,22 +1341,22 @@ export function ActionFormDrawer({
                     updateContentFiles={updateContentFiles}
                     uploadPreset={uploadPreset}
                   />
-                </PrismTabPanel>
+                </TabsContent>
               )}
               {view === "observations" && (
-                <PrismTabPanel
-                  id="observations"
+                <TabsContent
+                  value="observations"
                   className={cn("w-full", "h-full")}
                 >
                   <ObservationsTab
                     actionId={RawAction.id}
                     partnerUsersIds={currentPartners[0]?.users_ids || []}
                   />
-                </PrismTabPanel>
+                </TabsContent>
               )}
             </div>
           </div>
-        </PrismTabs>
+        </Tabs>
         {/* Create/update stays outside the tab collection. */}
         <ActionFormFooter
           compact={compact}
@@ -1380,67 +1381,73 @@ export function ActionFormDrawer({
           <p className="text-sm text-secondary-foreground">
             A edição da ação precisa da tela na vertical.
           </p>
-          <PrismButton variant="outline" size="sm" onPress={handleSafeClose}>
+          <Button
+            variant="outline"
+            size="sm"
+            type="button"
+            onClick={handleSafeClose}
+          >
             Fechar ação
-          </PrismButton>
+          </Button>
         </div>
       )}
-      <PrismDialog
-        size="xl"
-        isOpen={isActive && comparison !== null && !isStrategyModalOpen}
-        isDismissable={!isResolvingConflict}
-        showCloseButton={false}
+      <Dialog
+        open={isActive && comparison !== null && !isStrategyModalOpen}
+        disablePointerDismissal={isResolvingConflict}
         onOpenChange={(open) => {
           if (!open && !isResolvingConflict) setComparison(null);
         }}
       >
-        <PrismDialogHeader>
-          <PrismDialogTitle>Comparar alterações</PrismDialogTitle>
-          <PrismDialogDescription>
-            {coordinatorState.isDirty
-              ? "Outra pessoa ou sessão modificou esta ação. Confira os campos abaixo. Ao salvar, somente os campos que você alterou serão gravados sobre a versão atual."
-              : "Outra pessoa ou sessão modificou esta ação depois que ela foi aberta aqui. Você não tem alterações pendentes; use a versão atual para continuar a partir dela."}
-          </PrismDialogDescription>
-        </PrismDialogHeader>
-        {comparison && (
-          <ConflictComparison
-            base={coordinatorState.confirmedAction}
-            latest={comparison}
-            local={RawAction as unknown as Record<string, unknown>}
-            pending={coordinatorState.pendingPatch}
-          />
-        )}
-        <PrismDialogFooter>
-          <PrismButton
-            autoFocus
-            isDisabled={isResolvingConflict}
-            variant="outline"
-            onPress={() => setComparison(null)}
-          >
-            Cancelar
-          </PrismButton>
-          <PrismButton
-            isDisabled={isResolvingConflict || isPending}
-            variant={coordinatorState.isDirty ? "error" : "default"}
-            onPress={acceptServerVersion}
-          >
-            Usar versão atual
-          </PrismButton>
-          {coordinatorState.isDirty && (
-            <PrismButton
-              isDisabled={isResolvingConflict || isPending}
-              onPress={keepLocalChanges}
-            >
-              {isResolvingConflict ? "Salvando…" : "Usar minha versão"}
-            </PrismButton>
+        <DialogContent className="sm:max-w-2xl" showCloseButton={false}>
+          <DialogHeader>
+            <DialogTitle>Comparar alterações</DialogTitle>
+            <DialogDescription>
+              {coordinatorState.isDirty
+                ? "Outra pessoa ou sessão modificou esta ação. Confira os campos abaixo. Ao salvar, somente os campos que você alterou serão gravados sobre a versão atual."
+                : "Outra pessoa ou sessão modificou esta ação depois que ela foi aberta aqui. Você não tem alterações pendentes; use a versão atual para continuar a partir dela."}
+            </DialogDescription>
+          </DialogHeader>
+          {comparison && (
+            <ConflictComparison
+              base={coordinatorState.confirmedAction}
+              latest={comparison}
+              local={RawAction as unknown as Record<string, unknown>}
+              pending={coordinatorState.pendingPatch}
+            />
           )}
-        </PrismDialogFooter>
-      </PrismDialog>
+          <DialogFooter>
+            <Button
+              autoFocus
+              disabled={isResolvingConflict}
+              type="button"
+              variant="outline"
+              onClick={() => setComparison(null)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              disabled={isResolvingConflict || isPending}
+              type="button"
+              variant={coordinatorState.isDirty ? "destructive" : "default"}
+              onClick={acceptServerVersion}
+            >
+              Usar versão atual
+            </Button>
+            {coordinatorState.isDirty && (
+              <Button
+                disabled={isResolvingConflict || isPending}
+                type="button"
+                onClick={keepLocalChanges}
+              >
+                {isResolvingConflict ? "Salvando…" : "Usar minha versão"}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-      <PrismDialog
-        className="flex flex-col"
-        size="xl"
-        isOpen={isActive && isStrategyModalOpen}
+      <Dialog
+        open={isActive && isStrategyModalOpen}
         onOpenChange={(open) => {
           setIsStrategyModalOpen(open);
           if (!open && strategyStatus === "saved") {
@@ -1448,277 +1455,281 @@ export function ActionFormDrawer({
           }
         }}
       >
-        <PrismDialogHeader className="shrink-0 px-6 pt-6 sm:px-8 sm:pt-8">
-          <PrismDialogTitle className="text-2xl">
-            5 Estratégias Sugeridas
-          </PrismDialogTitle>
+        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="shrink-0 px-6 pt-6 sm:px-8 sm:pt-8">
+            <DialogTitle className="text-2xl">
+              5 Estratégias Sugeridas
+            </DialogTitle>
 
-          {strategyOptions.length > 0 && !isGenerating ? (
-            <PrismDialogDescription>
-              Escolha uma das 5 estratégias criativas abaixo para gerar o
-              conteúdo da ação.
-            </PrismDialogDescription>
-          ) : isInitialGenerating ? (
-            <PrismDialogDescription className="text-secondary-foreground">
-              Aguarde a criação das opções para esta ação e mantenha a aba
-              aberta.
-            </PrismDialogDescription>
-          ) : isRecreating ? (
-            <PrismDialogDescription className="text-secondary-foreground">
-              Uma nova geração de estratégias está em andamento. Mantenha a aba
-              aberta até terminar.
-            </PrismDialogDescription>
-          ) : null}
-        </PrismDialogHeader>
-        <UAIProgressBar isGenerating={isGenerating} />
-        <div className="flex flex-col gap-4 px-6 pb-6 sm:px-8 sm:pb-8">
-          {isSavingSelection && (
-            <div
-              className="flex items-center gap-2 py-2 text-sm text-secondary-foreground"
-              role="status"
-              aria-live="polite"
-            >
-              <ULoader size="sm" />
-              <span>Salvando seleção…</span>
-            </div>
-          )}
-          {isGenerating && (
-            <div
-              className="flex items-center justify-between gap-3 py-2 text-sm text-secondary-foreground"
-              role="status"
-              aria-live="polite"
-            >
-              <div className="flex items-center gap-2">
+            {strategyOptions.length > 0 && !isGenerating ? (
+              <DialogDescription>
+                Escolha uma das 5 estratégias criativas abaixo para gerar o
+                conteúdo da ação.
+              </DialogDescription>
+            ) : isInitialGenerating ? (
+              <DialogDescription className="text-secondary-foreground">
+                Aguarde a criação das opções para esta ação e mantenha a aba
+                aberta.
+              </DialogDescription>
+            ) : isRecreating ? (
+              <DialogDescription className="text-secondary-foreground">
+                Uma nova geração de estratégias está em andamento. Mantenha a
+                aba aberta até terminar.
+              </DialogDescription>
+            ) : null}
+          </DialogHeader>
+          <UAIProgressBar isGenerating={isGenerating} />
+          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 sm:px-8 sm:pb-8">
+            {isSavingSelection && (
+              <div
+                className="flex items-center gap-2 py-2 text-sm text-secondary-foreground"
+                role="status"
+                aria-live="polite"
+              >
                 <ULoader size="sm" />
-                <span>
-                  {strategyStatus === "saving"
-                    ? "Salvando estratégias…"
-                    : isRecreating
-                      ? "Recriando estratégias…"
-                      : "Criando estratégias…"}
-                </span>
+                <span>Salvando seleção…</span>
               </div>
-              {isRecreating && (
-                <PrismBadge
-                  variant="outline"
-                  className="text-secondary-foreground"
-                >
-                  Resultado anterior
-                </PrismBadge>
-              )}
-            </div>
-          )}
-          {strategyStatus === "saved" && (
-            <p
-              className="py-2 text-sm text-secondary-foreground"
-              role="status"
-              aria-live="polite"
-            >
-              {isSyncingStrategies
-                ? "Carregando estratégias salvas…"
-                : canonicalStrategies.some((s) => s.selected)
-                  ? "Seleção salva."
-                  : "Estratégias salvas."}
-            </p>
-          )}
-          {strategyStatus === "error" && (
-            <div className="space-y-3 py-2">
-              <p role="alert" className="text-sm text-error">
-                {strategySelectionError ||
-                  coordinatorState.errorMessage ||
-                  durableStrategies.error ||
-                  strategyGeneration.error ||
-                  "Não foi possível salvar a seleção."}
-              </p>
-              <PrismButton
-                isDisabled={isPending}
-                onPress={() => {
-                  if (strategySelectionError) {
-                    const currentStrategies = parseStrategies(
-                      rawActionRef.current.strategies,
-                    );
-                    const selectedIdx = currentStrategies.findIndex(
-                      (s) => s.selected,
-                    );
-                    if (selectedIdx >= 0) {
-                      void selectStrategy(selectedIdx, true);
-                    } else {
-                      void coordinatorRef.current?.scheduleUpdate();
-                    }
-                  } else {
-                    void triggerAIAction(INTENT.ai_strategy);
-                  }
-                }}
-              >
-                {strategySelectionError
-                  ? "Tentar salvar novamente"
-                  : "Tentar gerar novamente"}
-              </PrismButton>
-            </div>
-          )}
-          {(strategyStatus === "conflict" ||
-            coordinatorState.status === "conflict") && (
-            <div className="space-y-3 py-2" role="alert">
-              <p className="text-sm text-error">
-                Conflito ao salvar a seleção: a ação foi alterada em outra
-                sessão.
-              </p>
-              <PrismButton
-                isDisabled={isPending}
-                onPress={() => {
-                  if (coordinatorState.remoteVersion) {
-                    setComparison(coordinatorState.remoteVersion);
-                  }
-                }}
-              >
-                Revisar conflito
-              </PrismButton>
-            </div>
-          )}
-          {strategyStatus === "unsaved" && (
-            <div className="space-y-3 py-2">
-              <p role="alert" className="text-sm text-error">
-                As estratégias ainda não foram salvas.{" "}
-                {durableStrategies.error ||
-                  coordinatorState.errorMessage ||
-                  "Use o salvamento da ação para confirmar as alterações."}
-              </p>
-              <PrismButton
-                isDisabled={
-                  isPending || isRetryingStrategy || durableStrategies.pending
-                }
-                onPress={retryStrategySave}
-              >
-                {isRetryingStrategy
-                  ? "Aplicando…"
-                  : coordinatorState.remoteVersion ||
-                      coordinatorState.status === "conflict"
-                    ? "Revisar conflito"
-                    : durableStrategies.operation?.result
-                      ? durableStrategies.needsReview ||
-                        durableStrategies.operation.state === "conflict"
-                        ? "Revisar e aplicar resultado preservado"
-                        : "Aplicar resultado preservado"
-                      : "Tentar salvar estratégias"}
-              </PrismButton>
-            </div>
-          )}
-          {canonicalStrategies.length > 0 && (
-            <div className="flex justify-end">
-              <PrismButton
-                isDisabled={
-                  strategyControlsBlocked ||
-                  isPending ||
-                  isRetryingStrategy ||
-                  strategyStatus === "unsaved"
-                }
-                onPress={() => {
-                  void triggerAIAction(INTENT.ai_strategy, {
-                    model: activeStrategyModel,
-                  });
-                }}
-                size="sm"
-                variant="secondary"
-              >
-                Recriar estratégias
-                {isGenerating ? <ULoader size="sm" inheritColor /> : null}
-              </PrismButton>
-            </div>
-          )}
-          <PrismAccordion
-            className={cn(
-              "border-none transition-opacity",
-              isRecreating && "opacity-75",
             )}
-          >
-            {strategyOptions.map((strat, i) => (
-              <PrismAccordionItem
-                key={strat.headline || i}
-                defaultExpanded={i === 0}
-                id={String(i)}
+            {isGenerating && (
+              <div
+                className="flex items-center justify-between gap-3 py-2 text-sm text-secondary-foreground"
+                role="status"
+                aria-live="polite"
               >
-                <div className="flex w-full items-start gap-3">
-                  <div className="relative mt-5 flex shrink-0 items-center justify-center">
-                    <PrismCheckbox
-                      aria-label="Selecionar estratégia"
-                      isSelected={!!strat.selected}
-                      isDisabled={strategyControlsBlocked}
-                      onChange={(isSelected) => {
-                        void selectStrategy(i, isSelected);
-                      }}
-                    />
-                  </div>
-                  <PrismAccordionTrigger className="min-w-0 flex-1 px-2">
-                    <div
-                      className="min-w-0 flex-1 truncate text-lg font-normal tracking-tight group-aria-expanded/accordion-trigger:whitespace-normal"
-                      title={strat.headline}
-                    >
-                      {strat.headline}
-                    </div>
-                  </PrismAccordionTrigger>
+                <div className="flex items-center gap-2">
+                  <ULoader size="sm" />
+                  <span>
+                    {strategyStatus === "saving"
+                      ? "Salvando estratégias…"
+                      : isRecreating
+                        ? "Recriando estratégias…"
+                        : "Criando estratégias…"}
+                  </span>
                 </div>
-                <PrismAccordionContent>
-                  <div className="flex flex-col gap-3 text-base">
-                    <PrismBadge variant="outline">{strat.angulo}</PrismBadge>
-                    <p>
-                      <strong className="text-foreground">Racional:</strong>{" "}
-                      {strat.racional}
-                    </p>
-                    <p>
-                      <strong className="text-foreground">
-                        Direcionamento:
-                      </strong>{" "}
-                      {strat.direcionamento}
-                    </p>
-                    <PrismButtonGroup
-                      className="max-w-full self-end"
-                      size="sm"
-                      aria-label="Geração de conteúdo"
-                    >
-                      <PrismButton
-                        isDisabled={strategyControlsBlocked || isAIProcessing}
-                        onClick={async () => {
-                          if (
-                            !canLeaveUpload() ||
-                            !(await selectStrategy(i, true))
-                          )
-                            return;
-                          void triggerAIAction(INTENT.ai_content, {
-                            model: contentModel,
-                            headline: strat.headline,
-                            racional: strat.racional,
-                            direcionamento: strat.direcionamento,
-                          });
-                          setIsStrategyModalOpen(false);
-                          setView("instagram");
+                {isRecreating && (
+                  <Badge
+                    variant="outline"
+                    className="text-secondary-foreground"
+                  >
+                    Resultado anterior
+                  </Badge>
+                )}
+              </div>
+            )}
+            {strategyStatus === "saved" && (
+              <p
+                className="py-2 text-sm text-secondary-foreground"
+                role="status"
+                aria-live="polite"
+              >
+                {isSyncingStrategies
+                  ? "Carregando estratégias salvas…"
+                  : canonicalStrategies.some((s) => s.selected)
+                    ? "Seleção salva."
+                    : "Estratégias salvas."}
+              </p>
+            )}
+            {strategyStatus === "error" && (
+              <div className="space-y-3 py-2">
+                <p role="alert" className="text-sm text-error">
+                  {strategySelectionError ||
+                    coordinatorState.errorMessage ||
+                    durableStrategies.error ||
+                    strategyGeneration.error ||
+                    "Não foi possível salvar a seleção."}
+                </p>
+                <Button
+                  disabled={isPending}
+                  type="button"
+                  onClick={() => {
+                    if (strategySelectionError) {
+                      const currentStrategies = parseStrategies(
+                        rawActionRef.current.strategies,
+                      );
+                      const selectedIdx = currentStrategies.findIndex(
+                        (s) => s.selected,
+                      );
+                      if (selectedIdx >= 0) {
+                        void selectStrategy(selectedIdx, true);
+                      } else {
+                        void coordinatorRef.current?.scheduleUpdate();
+                      }
+                    } else {
+                      void triggerAIAction(INTENT.ai_strategy);
+                    }
+                  }}
+                >
+                  {strategySelectionError
+                    ? "Tentar salvar novamente"
+                    : "Tentar gerar novamente"}
+                </Button>
+              </div>
+            )}
+            {(strategyStatus === "conflict" ||
+              coordinatorState.status === "conflict") && (
+              <div className="space-y-3 py-2" role="alert">
+                <p className="text-sm text-error">
+                  Conflito ao salvar a seleção: a ação foi alterada em outra
+                  sessão.
+                </p>
+                <Button
+                  disabled={isPending}
+                  type="button"
+                  onClick={() => {
+                    if (coordinatorState.remoteVersion) {
+                      setComparison(coordinatorState.remoteVersion);
+                    }
+                  }}
+                >
+                  Revisar conflito
+                </Button>
+              </div>
+            )}
+            {strategyStatus === "unsaved" && (
+              <div className="space-y-3 py-2">
+                <p role="alert" className="text-sm text-error">
+                  As estratégias ainda não foram salvas.{" "}
+                  {durableStrategies.error ||
+                    coordinatorState.errorMessage ||
+                    "Use o salvamento da ação para confirmar as alterações."}
+                </p>
+                <Button
+                  disabled={
+                    isPending || isRetryingStrategy || durableStrategies.pending
+                  }
+                  type="button"
+                  onClick={retryStrategySave}
+                >
+                  {isRetryingStrategy
+                    ? "Aplicando…"
+                    : coordinatorState.remoteVersion ||
+                        coordinatorState.status === "conflict"
+                      ? "Revisar conflito"
+                      : durableStrategies.operation?.result
+                        ? durableStrategies.needsReview ||
+                          durableStrategies.operation.state === "conflict"
+                          ? "Revisar e aplicar resultado preservado"
+                          : "Aplicar resultado preservado"
+                        : "Tentar salvar estratégias"}
+                </Button>
+              </div>
+            )}
+            {canonicalStrategies.length > 0 && (
+              <div className="flex justify-end">
+                <Button
+                  disabled={
+                    strategyControlsBlocked ||
+                    isPending ||
+                    isRetryingStrategy ||
+                    strategyStatus === "unsaved"
+                  }
+                  onClick={() => {
+                    void triggerAIAction(INTENT.ai_strategy, {
+                      model: activeStrategyModel,
+                    });
+                  }}
+                  size="sm"
+                  type="button"
+                  variant="secondary"
+                >
+                  Recriar estratégias
+                  {isGenerating ? <ULoader size="sm" inheritColor /> : null}
+                </Button>
+              </div>
+            )}
+            <Accordion
+              defaultValue={["0"]}
+              multiple
+              className={cn(
+                "border-none transition-opacity",
+                isRecreating && "opacity-75",
+              )}
+            >
+              {strategyOptions.map((strat, i) => (
+                <AccordionItem key={strat.headline || i} value={String(i)}>
+                  <div className="flex w-full items-start gap-3">
+                    <div className="relative mt-5 flex shrink-0 items-center justify-center">
+                      <Checkbox
+                        aria-label="Selecionar estratégia"
+                        checked={!!strat.selected}
+                        disabled={strategyControlsBlocked}
+                        onCheckedChange={(checked) => {
+                          void selectStrategy(i, Boolean(checked));
                         }}
-                        size="sm"
-                        variant="secondary"
-                      >
-                        {savingSelectionIndex === i ? (
-                          <span className="flex items-center gap-2">
-                            <ULoader size="xs" inheritColor /> Salvando...
-                          </span>
-                        ) : (
-                          "USAR ESTA ESTRATÉGIA"
-                        )}
-                      </PrismButton>
-                      <UAIModelSelect
-                        models={contentAIModels}
-                        value={activeContentModel}
-                        onChange={changeContentModel}
-                        size="sm"
-                        variant="secondary"
-                        isDisabled={strategyControlsBlocked || isAIProcessing}
                       />
-                    </PrismButtonGroup>
+                    </div>
+                    <AccordionTrigger className="min-w-0 flex-1 px-2">
+                      <div
+                        className="min-w-0 flex-1 truncate text-lg font-normal tracking-tight group-aria-expanded/accordion-trigger:whitespace-normal"
+                        title={strat.headline}
+                      >
+                        {strat.headline}
+                      </div>
+                    </AccordionTrigger>
                   </div>
-                </PrismAccordionContent>
-              </PrismAccordionItem>
-            ))}
-          </PrismAccordion>
-        </div>
-      </PrismDialog>
+                  <AccordionContent>
+                    <div className="flex flex-col gap-3 text-base">
+                      <Badge variant="outline">{strat.angulo}</Badge>
+                      <p>
+                        <strong className="text-foreground">Racional:</strong>{" "}
+                        {strat.racional}
+                      </p>
+                      <p>
+                        <strong className="text-foreground">
+                          Direcionamento:
+                        </strong>{" "}
+                        {strat.direcionamento}
+                      </p>
+                      <ButtonGroup
+                        className="max-w-full self-end"
+                        aria-label="Geração de conteúdo"
+                      >
+                        <Button
+                          disabled={strategyControlsBlocked || isAIProcessing}
+                          onClick={async () => {
+                            if (
+                              !canLeaveUpload() ||
+                              !(await selectStrategy(i, true))
+                            )
+                              return;
+                            void triggerAIAction(INTENT.ai_content, {
+                              model: contentModel,
+                              headline: strat.headline,
+                              racional: strat.racional,
+                              direcionamento: strat.direcionamento,
+                            });
+                            setIsStrategyModalOpen(false);
+                            setView("instagram");
+                          }}
+                          size="sm"
+                          type="button"
+                          variant="secondary"
+                        >
+                          {savingSelectionIndex === i ? (
+                            <span className="flex items-center gap-2">
+                              <ULoader size="xs" inheritColor /> Salvando...
+                            </span>
+                          ) : (
+                            "USAR ESTA ESTRATÉGIA"
+                          )}
+                        </Button>
+                        <UAIModelSelect
+                          models={contentAIModels}
+                          value={activeContentModel}
+                          onChange={changeContentModel}
+                          size="sm"
+                          variant="secondary"
+                          isDisabled={strategyControlsBlocked || isAIProcessing}
+                        />
+                      </ButtonGroup>
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </div>
+        </DialogContent>
+      </Dialog>
     </ActionDrawerFocusScope>
   );
 }

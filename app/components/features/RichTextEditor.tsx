@@ -39,10 +39,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { Toolbar as AriaToolbar } from "react-aria-components";
-import { PrismButton, PrismSeparator, PrismToggle } from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { Separator } from "~/components/ui/separator";
+import { Toggle } from "~/components/ui/toggle";
 
-/** Plain command button (no pressed state) using the standard Prism icon button. */
+/** Plain command button (no pressed state) using the standard icon button. */
 function ToolbarCommandButton({
   icon: Icon,
   label,
@@ -57,11 +58,11 @@ function ToolbarCommandButton({
   className?: string;
 }) {
   return (
-    <PrismButton
+    <Button
       aria-label={label}
       className={className}
-      isDisabled={isDisabled}
-      onPress={onPress}
+      disabled={isDisabled}
+      onClick={onPress}
       size="icon-sm"
       type="button"
       variant="ghost"
@@ -69,7 +70,7 @@ function ToolbarCommandButton({
       <span className="contents" title={label}>
         <Icon />
       </span>
-    </PrismButton>
+    </Button>
   );
 }
 
@@ -85,13 +86,45 @@ function EditorToolbar({
   shortcut?: string;
 }) {
   return (
-    <AriaToolbar
+    <div
+      role="toolbar"
       aria-label={label}
       aria-keyshortcuts={shortcut}
       className={className}
+      onKeyDown={(event) => {
+        if (
+          event.key !== "ArrowRight" &&
+          event.key !== "ArrowLeft" &&
+          event.key !== "Home" &&
+          event.key !== "End"
+        ) {
+          return;
+        }
+        const buttons = Array.from(
+          event.currentTarget.querySelectorAll<HTMLButtonElement>(
+            "button:not(:disabled)",
+          ),
+        );
+        const currentIndex = buttons.indexOf(
+          document.activeElement as HTMLButtonElement,
+        );
+        if (currentIndex === -1 || buttons.length === 0) return;
+        event.preventDefault();
+        let nextIndex = currentIndex;
+        if (event.key === "ArrowRight") {
+          nextIndex = (currentIndex + 1) % buttons.length;
+        } else if (event.key === "ArrowLeft") {
+          nextIndex = (currentIndex - 1 + buttons.length) % buttons.length;
+        } else if (event.key === "Home") {
+          nextIndex = 0;
+        } else if (event.key === "End") {
+          nextIndex = buttons.length - 1;
+        }
+        buttons[nextIndex]?.focus();
+      }}
     >
       {children}
-    </AriaToolbar>
+    </div>
   );
 }
 interface TiptapToolbarProps {
@@ -133,18 +166,18 @@ function ToolbarButton({
     );
   }
   return (
-    <PrismToggle
+    <Toggle
       aria-label={label}
-      isDisabled={!state.editable}
-      isSelected={state.active}
-      onChange={() => action()}
-      size="icon-sm"
-      variant="ghost"
+      disabled={!state.editable}
+      onPressedChange={() => action()}
+      pressed={state.active}
+      size="sm"
+      variant="default"
     >
       <span className="contents" title={label}>
         <Icon className="size-4" />
       </span>
-    </PrismToggle>
+    </Toggle>
   );
 }
 function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
@@ -315,7 +348,7 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
         <ToolbarButton key={btn.label} {...btn} editor={editor} />
       ))}
 
-      <PrismSeparator className="mx-1 h-4 self-center" orientation="vertical" />
+      <Separator className="mx-1 h-4 self-center" orientation="vertical" />
 
       <ToolbarCommandButton
         icon={Undo2}

@@ -6,13 +6,87 @@ import {
   type ReactNode,
   type KeyboardEventHandler,
 } from "react";
-import { FocusScope, useFocusManager } from "react-aria/FocusScope";
 
 const PRIMARY_TARGETS = [
   '[data-drawer-focus="title"] textarea',
   '[data-drawer-focus="description"] .tiptap[contenteditable="true"]',
   '[data-drawer-focus="control"] button',
 ].join(",");
+
+const TABBABLE_SELECTOR = [
+  "a[href]",
+  "area[href]",
+  "button:not([disabled])",
+  'input:not([disabled]):not([type="hidden"])',
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  '[contenteditable="true"]',
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+function getTabbableElements(
+  root: HTMLElement,
+  accept: (node: Element) => boolean,
+): HTMLElement[] {
+  const candidates = root.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR);
+  const result: HTMLElement[] = [];
+  for (const element of candidates) {
+    if (element.tabIndex < 0) continue;
+    if (element.closest("[hidden], [inert], [aria-hidden='true']")) continue;
+    const style = getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden") continue;
+    if (!accept(element)) continue;
+    result.push(element);
+  }
+  return result;
+}
+
+function focusRelative(
+  root: HTMLElement,
+  target: Element,
+  direction: "next" | "previous",
+  accept: (node: Element) => boolean,
+): HTMLElement | null {
+  const elements = getTabbableElements(root, accept);
+  if (direction === "next") {
+    const next = elements.find(
+      (element) =>
+        element !== target &&
+        Boolean(
+          target.compareDocumentPosition(element) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        ),
+    );
+    next?.focus();
+    return next ?? null;
+  }
+  for (let index = elements.length - 1; index >= 0; index -= 1) {
+    const element = elements[index];
+    if (
+      element !== target &&
+      Boolean(
+        target.compareDocumentPosition(element) &
+        Node.DOCUMENT_POSITION_PRECEDING,
+      )
+    ) {
+      element.focus();
+      return element;
+    }
+  }
+  return null;
+}
+
+function focusEdge(
+  root: HTMLElement,
+  edge: "first" | "last",
+  accept: (node: Element) => boolean,
+): HTMLElement | null {
+  const elements = getTabbableElements(root, accept);
+  const element =
+    edge === "first" ? elements[0] : elements[elements.length - 1];
+  element?.focus();
+  return element ?? null;
+}
 
 interface ActionDrawerFocusScopeProps {
   children: ReactNode;
@@ -21,23 +95,15 @@ interface ActionDrawerFocusScopeProps {
   onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
 }
 
-export function ActionDrawerFocusScope(props: ActionDrawerFocusScopeProps) {
-  return (
-    <FocusScope>
-      <DrawerFocusContent {...props} />
-    </FocusScope>
-  );
-}
-
-function DrawerFocusContent({
+export function ActionDrawerFocusScope({
   children,
   className,
   enabled,
   onKeyDown,
 }: ActionDrawerFocusScopeProps) {
-  const focusManager = useFocusManager();
   const rootRef = useRef<HTMLDivElement>(null);
   const [opener] = useState(() =>
+    typeof document !== "undefined" &&
     document.activeElement instanceof HTMLElement
       ? document.activeElement
       : null,
@@ -45,7 +111,7 @@ function DrawerFocusContent({
   useLayoutEffect(() => {
     const root = rootRef.current;
     return () => {
-      // Restore only on close; FocusScope restoreFocus also redirects the last Tab.
+      // Restore only on close so closing returns focus to the triggering element.
       const active = document.activeElement;
       if (!root?.contains(active) && active !== document.body) return;
       queueMicrotask(() => {
@@ -103,29 +169,23 @@ function DrawerFocusContent({
         const inNavigation = !!target.closest("[data-drawer-navigation]");
         const isNavigation = (node: Element) =>
           root.contains(node) && !!node.closest("[data-drawer-navigation]");
-        const options = {
-          tabbable: true,
-          accept: (node: Element) =>
-            root.contains(node) &&
-            !node.closest("[data-editor-context-toolbar]") &&
-            (allControls ||
-              node.matches(PRIMARY_TARGETS) ||
-              (inNavigation && isNavigation(node))),
-        };
+        const accept = (node: Element) =>
+          root.contains(node) &&
+          !node.closest("[data-editor-context-toolbar]") &&
+          (allControls ||
+            node.matches(PRIMARY_TARGETS) ||
+            (inNavigation && isNavigation(node)));
         let next = event.shiftKey
-          ? focusManager?.focusPrevious(options)
-          : focusManager?.focusNext(options);
+          ? focusRelative(root, target, "previous", accept)
+          : focusRelative(root, target, "next", accept);
         if (!next && !event.shiftKey && target.matches(PRIMARY_TARGETS)) {
-          next = focusManager?.focusFirst({
-            tabbable: true,
-            accept: isNavigation,
-          });
+          next = focusEdge(root, "first", isNavigation);
         } else if (!next && event.shiftKey && inNavigation) {
-          next = focusManager?.focusLast({
-            tabbable: true,
-            accept: (node) =>
-              root.contains(node) && node.matches(PRIMARY_TARGETS),
-          });
+          next = focusEdge(
+            root,
+            "last",
+            (node) => root.contains(node) && node.matches(PRIMARY_TARGETS),
+          );
         }
         if (next) {
           // Run before the editor can indent a list or move/create table cells.

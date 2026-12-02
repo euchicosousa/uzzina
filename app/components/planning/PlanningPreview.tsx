@@ -1,6 +1,6 @@
 import { eachDayOfInterval, endOfWeek, format, startOfWeek } from "date-fns";
 import { CalendarGrid } from "~/components/features/Calendar";
-import { PrismBadge } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
 import { UIcons } from "~/components/uzzina/UIcons";
 import { CATEGORIES } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
@@ -120,9 +120,7 @@ export function PlanningPreview({
               key={index}
             >
               <span>Ideia {index + 1}</span>
-              <PrismBadge variant="outline">
-                {PLANNING_FORMAT_LABELS[item]}
-              </PrismBadge>
+              <Badge variant="outline">{PLANNING_FORMAT_LABELS[item]}</Badge>
             </li>
           ))}
         </ol>

@@ -10,14 +10,9 @@ import { ContentFilesManager } from "~/components/features/media/InstagramConten
 import { InstagramPreview } from "~/components/features/media/InstagramPreview";
 import { RichTextEditor } from "~/components/features/RichTextEditor";
 import { UAvatarGroup } from "~/components/uzzina/UAvatar";
-import {
-  PrismTabs,
-  PrismTabList,
-  PrismTab,
-  PrismTabPanel,
-  PrismButton,
-  PrismButtonGroup,
-} from "~/components/prism";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { INTENT } from "~/lib/CONSTANTS";
 import {
   getFormattedPartnersLinks,
@@ -192,10 +187,11 @@ export function InstagramTab({
         />
       </div>
 
-      <PrismTabs
-        selectedKey={instagramSubTab}
-        onSelectionChange={(key) => {
-          if (key === "content" || key === "caption") setInstagramSubTab(key);
+      <Tabs
+        value={instagramSubTab}
+        onValueChange={(value) => {
+          if (value === "content" || value === "caption")
+            setInstagramSubTab(value);
         }}
         className={cn(
           "flex flex-col @[47rem]/action:overflow-hidden",
@@ -208,15 +204,24 @@ export function InstagramTab({
         ref={columnRef}
         style={sizedColumn ? { height: writingHeight } : undefined}
       >
-        <PrismTabList aria-label="Texto do Instagram" data-writing-controls>
-          <PrismTab id="content">Conteúdo</PrismTab>
-          <PrismTab id="caption">Legenda</PrismTab>
-        </PrismTabList>
+        <TabsList
+          aria-label="Texto do Instagram"
+          className="h-10 w-full shrink-0 rounded-none border-b p-0"
+          data-writing-controls
+          variant="line"
+        >
+          <TabsTrigger className="rounded-none" value="content">
+            Conteúdo
+          </TabsTrigger>
+          <TabsTrigger className="rounded-none" value="caption">
+            Legenda
+          </TabsTrigger>
+        </TabsList>
 
         {/* Sub-aba CONTEÚDO */}
         {instagramSubTab === "content" && (
-          <PrismTabPanel
-            id="content"
+          <TabsContent
+            value="content"
             className={cn(
               "flex flex-col overflow-hidden",
               writingLayout ? "min-h-0 flex-1" : "h-full",
@@ -249,22 +254,20 @@ export function InstagramTab({
                 return (
                   strategies.length > 0 &&
                   onOpenStrategyModal && (
-                    <PrismButtonGroup
-                      attached={false}
-                      className="max-w-70 min-w-0 shrink @[40rem]/action:max-w-xs @[47rem]/action:max-w-sm"
-                    >
-                      <PrismButton
+                    <ButtonGroup className="max-w-70 min-w-0 shrink @[40rem]/action:max-w-xs @[47rem]/action:max-w-sm">
+                      <Button
                         aria-label="Ver estratégias"
                         onClick={onOpenStrategyModal}
-                        variant="secondary"
                         size="sm"
+                        type="button"
+                        variant="secondary"
                       >
                         <ListIcon />
-                      </PrismButton>
+                      </Button>
 
-                      <PrismButton
+                      <Button
                         className="min-w-0 flex-1 shrink truncate"
-                        isDisabled={isAIProcessing || strategiesBlocked}
+                        disabled={isAIProcessing || strategiesBlocked}
                         onClick={() => {
                           const stratToUse = selectedStrat || strategies[0];
                           if (stratToUse) {
@@ -280,8 +283,9 @@ export function InstagramTab({
                             });
                           }
                         }}
-                        variant="secondary"
                         size="sm"
+                        type="button"
+                        variant="secondary"
                       >
                         <span
                           className="block min-w-0 truncate"
@@ -293,7 +297,7 @@ export function InstagramTab({
                         activeAIIntent === INTENT.ai_content ? (
                           <ULoader size="sm" inheritColor />
                         ) : null}
-                      </PrismButton>
+                      </Button>
                       <UAIModelSelect
                         models={contentModels ?? actionAIModels}
                         value={contentModel}
@@ -302,7 +306,7 @@ export function InstagramTab({
                         variant="secondary"
                         size="sm"
                       />
-                    </PrismButtonGroup>
+                    </ButtonGroup>
                   )
                 );
               })()}
@@ -329,13 +333,13 @@ export function InstagramTab({
               handleChange={onContentDescriptionChange}
               placeholder="Descreva o conteúdo do post: slides do carrossel, roteiro do reel..."
             />
-          </PrismTabPanel>
+          </TabsContent>
         )}
 
         {/* Sub-aba LEGENDA */}
         {instagramSubTab === "caption" && (
-          <PrismTabPanel
-            id="caption"
+          <TabsContent
+            value="caption"
             className={cn(
               "flex flex-col",
               writingLayout ? "min-h-0 flex-1" : "h-full",
@@ -361,21 +365,21 @@ export function InstagramTab({
                   {getFormattedPartnersLinks(currentPartners)}
                 </div>
               </div>
-              <PrismButtonGroup
-                attached={false}
+              <ButtonGroup
                 aria-label="Geração de legenda"
                 className="min-w-0 shrink"
               >
-                <PrismButton
+                <Button
                   className="min-w-0 shrink truncate"
-                  isDisabled={isAIProcessing}
-                  onPress={() =>
+                  disabled={isAIProcessing}
+                  onClick={() =>
                     void triggerAIAction(INTENT.ai_caption, {
                       model: captionModel,
                     })
                   }
-                  variant="secondary"
                   size="sm"
+                  type="button"
+                  variant="secondary"
                 >
                   <span
                     className="block min-w-0 truncate"
@@ -386,7 +390,7 @@ export function InstagramTab({
                   {isAIProcessing && activeAIIntent === INTENT.ai_caption && (
                     <ULoader size="xs" inheritColor />
                   )}
-                </PrismButton>
+                </Button>
                 <UAIModelSelect
                   models={captionModels ?? actionAIModels}
                   value={captionModel}
@@ -395,7 +399,7 @@ export function InstagramTab({
                   variant="secondary"
                   size="sm"
                 />
-              </PrismButtonGroup>
+              </ButtonGroup>
 
               <UAIProgressBar
                 isGenerating={isAIProcessing}
@@ -441,9 +445,9 @@ export function InstagramTab({
                 }
               />
             </div>
-          </PrismTabPanel>
+          </TabsContent>
         )}
-      </PrismTabs>
+      </Tabs>
       {/* Room for the part of the scroll area under the iOS keyboard, so the
           writing column can scroll fully into the visible area. */}
       {writingLayout && keyboardInset > 0 && (

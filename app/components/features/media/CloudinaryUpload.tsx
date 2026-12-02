@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
-import { PrismButton, type PrismButtonVariantProps } from "~/components/prism";
+import type { VariantProps } from "class-variance-authority";
+import { Button, type buttonVariants } from "~/components/ui/button";
+import { cn } from "~/lib/utils";
 
 // Tipagem mínima do Cloudinary Upload Widget global
 declare global {
@@ -63,8 +65,8 @@ interface CloudinaryUploadProps {
   children: React.ReactNode;
   "aria-label"?: string;
   className?: string;
-  variant?: NonNullable<PrismButtonVariantProps["variant"]>;
-  size?: NonNullable<PrismButtonVariantProps["size"]>;
+  variant?: NonNullable<VariantProps<typeof buttonVariants>["variant"]>;
+  size?: NonNullable<VariantProps<typeof buttonVariants>["size"]>;
   isRounded?: boolean;
 }
 export function CloudinaryUpload({
@@ -245,16 +247,15 @@ export function CloudinaryUpload({
     widgetRef.current.open();
   }
   return (
-    <PrismButton
+    <Button
       aria-label={ariaLabel}
-      className={className}
-      isRounded={isRounded}
+      className={cn(isRounded && "rounded-full", className)}
       onClick={openWidget}
       size={size}
       type="button"
       variant={variant}
     >
       {children}
-    </PrismButton>
+    </Button>
   );
 }

@@ -1,21 +1,23 @@
 import { SaveIcon } from "lucide-react";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
 import {
-  PrismButton,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogFooter,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismInput,
-  PrismLabel,
-  PrismSelect,
-  PrismSelectContent,
-  PrismSelectItem,
-  PrismSelectTrigger,
-  PrismSelectValue,
-  PrismTextarea,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "~/components/ui/dialog";
+import { Input } from "~/components/ui/input";
+import { Label } from "~/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
+import { Textarea } from "~/components/ui/textarea";
 import type { PlanFormat, PlanSuggestion } from "~/lib/social-planning/types";
 import { PLANNING_FORMAT_LABELS } from "./PlanningPreview";
 
@@ -79,112 +81,121 @@ export function PlanningSuggestionEditor({
   };
 
   return (
-    <PrismDialog
-      isDismissable={!isSaving}
-      isKeyboardDismissDisabled={isSaving}
-      isOpen
+    <Dialog
+      disablePointerDismissal={isSaving}
       onOpenChange={(open) => {
         if (!open && !isSaving) onClose();
       }}
-      size="lg"
+      open
     >
-      <PrismDialogHeader>
-        <PrismDialogTitle>Editar sugestão</PrismDialogTitle>
-      </PrismDialogHeader>
-      <form onSubmit={handleSave}>
-        <PrismDialogBody>
-          {error && (
-            <p className="text-base text-error" role="alert">
-              {error}
-            </p>
-          )}
-          <fieldset className="grid gap-4" disabled={isSaving}>
-            <div className="grid gap-1.5">
-              <PrismLabel htmlFor="edit-title">Título</PrismLabel>
-              <PrismInput
-                autoFocus
-                id="edit-title"
-                onChange={(event) => setTitle(event.target.value)}
-                value={title}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+      <DialogContent className="sm:max-w-lg" showCloseButton={!isSaving}>
+        <DialogHeader>
+          <DialogTitle>Editar sugestão</DialogTitle>
+        </DialogHeader>
+        <form className="grid gap-4" onSubmit={handleSave}>
+          <div className="grid gap-4">
+            {error && (
+              <p className="text-base text-error" role="alert">
+                {error}
+              </p>
+            )}
+            <fieldset className="grid gap-4" disabled={isSaving}>
               <div className="grid gap-1.5">
-                <PrismLabel>Formato</PrismLabel>
-                <PrismSelect
-                  aria-label="Formato do conteúdo"
-                  isDisabled={isSaving}
-                  onSelectionChange={(key) => {
-                    if (
-                      key === "static" ||
-                      key === "carousel" ||
-                      key === "reels"
-                    ) {
-                      setFormat(key);
-                    }
-                  }}
-                  selectedKey={format}
-                >
-                  <PrismSelectTrigger>
-                    <PrismSelectValue />
-                  </PrismSelectTrigger>
-                  <PrismSelectContent>
-                    <PrismSelectItem id="static">
-                      {PLANNING_FORMAT_LABELS.static}
-                    </PrismSelectItem>
-                    <PrismSelectItem id="carousel">
-                      {PLANNING_FORMAT_LABELS.carousel}
-                    </PrismSelectItem>
-                    <PrismSelectItem id="reels">
-                      {PLANNING_FORMAT_LABELS.reels}
-                    </PrismSelectItem>
-                  </PrismSelectContent>
-                </PrismSelect>
-              </div>
-
-              <div className="grid gap-1.5">
-                <PrismLabel htmlFor="edit-date">Data prevista</PrismLabel>
-                <PrismInput
-                  id="edit-date"
-                  required
-                  onChange={(event) => setDate(event.target.value)}
-                  type="date"
-                  value={date}
+                <Label htmlFor="edit-title">Título</Label>
+                <Input
+                  autoFocus
+                  id="edit-title"
+                  onChange={(event) => setTitle(event.target.value)}
+                  value={title}
                 />
               </div>
-            </div>
 
-            <div className="grid gap-1.5">
-              <PrismLabel htmlFor="edit-objective">Objetivo</PrismLabel>
-              <PrismInput
-                id="edit-objective"
-                onChange={(event) => setObjective(event.target.value)}
-                value={objective}
-              />
-            </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="grid gap-1.5">
+                  <Label>Formato</Label>
+                  <Select
+                    disabled={isSaving}
+                    onValueChange={(value) => {
+                      if (
+                        value === "static" ||
+                        value === "carousel" ||
+                        value === "reels"
+                      ) {
+                        setFormat(value);
+                      }
+                    }}
+                    value={format}
+                  >
+                    <SelectTrigger
+                      aria-label="Formato do conteúdo"
+                      className="w-full"
+                    >
+                      <SelectValue>
+                        {PLANNING_FORMAT_LABELS[format]}
+                      </SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="static">
+                        {PLANNING_FORMAT_LABELS.static}
+                      </SelectItem>
+                      <SelectItem value="carousel">
+                        {PLANNING_FORMAT_LABELS.carousel}
+                      </SelectItem>
+                      <SelectItem value="reels">
+                        {PLANNING_FORMAT_LABELS.reels}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <div className="grid gap-1.5">
-              <PrismLabel htmlFor="edit-briefing">Briefing</PrismLabel>
-              <PrismTextarea
-                className="min-h-24"
-                id="edit-briefing"
-                onChange={(event) => setBriefing(event.target.value)}
-                value={briefing}
-              />
-            </div>
-          </fieldset>
-        </PrismDialogBody>
-        <PrismDialogFooter>
-          <PrismButton isDisabled={isSaving} onPress={onClose} variant="ghost">
-            Cancelar
-          </PrismButton>
-          <PrismButton isDisabled={isSaving} type="submit">
-            {isSaving ? "Salvando…" : "Salvar alterações"}
-            <SaveIcon data-icon="inline-end" />
-          </PrismButton>
-        </PrismDialogFooter>
-      </form>
-    </PrismDialog>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="edit-date">Data prevista</Label>
+                  <Input
+                    id="edit-date"
+                    onChange={(event) => setDate(event.target.value)}
+                    required
+                    type="date"
+                    value={date}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-objective">Objetivo</Label>
+                <Input
+                  id="edit-objective"
+                  onChange={(event) => setObjective(event.target.value)}
+                  value={objective}
+                />
+              </div>
+
+              <div className="grid gap-1.5">
+                <Label htmlFor="edit-briefing">Briefing</Label>
+                <Textarea
+                  className="min-h-24"
+                  id="edit-briefing"
+                  onChange={(event) => setBriefing(event.target.value)}
+                  value={briefing}
+                />
+              </div>
+            </fieldset>
+          </div>
+          <DialogFooter>
+            <Button
+              disabled={isSaving}
+              onClick={onClose}
+              type="button"
+              variant="ghost"
+            >
+              Cancelar
+            </Button>
+            <Button disabled={isSaving} type="submit">
+              {isSaving ? "Salvando…" : "Salvar alterações"}
+              <SaveIcon data-icon="inline-end" />
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

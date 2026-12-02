@@ -5,7 +5,7 @@ import { useAppContext } from "~/contexts/AppContext";
 import { cn } from "cnfast";
 import type { Action } from "~/types";
 import { HomeViewWrapper } from "./HomeViewWrapper";
-import { PrismBadge } from "~/components/prism";
+import { Badge } from "~/components/ui/badge";
 export function HomePartnersView({ actions }: { actions: Action[] }) {
   const { partners } = useAppContext();
   const sortedPartners = [...partners].sort((a, b) =>
@@ -61,7 +61,7 @@ export function HomePartnersView({ actions }: { actions: Action[] }) {
 
               {partner.lateActionsLength > 0 && (
                 <div className="absolute -top-2 -right-6 flex">
-                  <PrismBadge>{partner.lateActionsLength}</PrismBadge>
+                  <Badge>{partner.lateActionsLength}</Badge>
                 </div>
               )}
             </div>

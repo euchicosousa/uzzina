@@ -1,15 +1,19 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { format } from "date-fns";
+import { addDays, differenceInCalendarDays, format, subDays } from "date-fns";
+import { ptBR } from "date-fns/locale/pt-BR";
 import {
   ArrowRightIcon,
   CalendarIcon,
+  ChevronDownIcon,
   FolderOpenIcon,
   ListIcon,
   RotateCcwIcon,
   SparklesIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { DateRange } from "react-day-picker";
+import { toast } from "sonner";
 import { z } from "zod";
 import { AdminGuard } from "~/components/features/AdminGuard";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
@@ -28,35 +32,31 @@ import {
   resolveSuggestionFilter,
   type SuggestionFilter,
 } from "~/components/planning/PlanningSuggestionsList";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Calendar } from "~/components/ui/calendar";
+import { Checkbox } from "~/components/ui/checkbox";
 import {
-  PrismBadge,
-  PrismButton,
-  PrismButtonGroup,
-  PrismCheckbox,
-  PrismDateRangePicker,
-  PrismDialog,
-  PrismDialogBody,
-  PrismDialogDescription,
-  PrismDialogHeader,
-  PrismDialogTitle,
-  PrismDialogTrigger,
-  PrismLabel,
-  PrismRadio,
-  PrismRadioGroup,
-  PrismSlider,
-  PrismSliderFill,
-  PrismSliderThumb,
-  PrismSliderTrack,
-  PrismTab,
-  PrismTabList,
-  PrismTabPanel,
-  PrismTabs,
-  PrismTextarea,
-  PrismToggle,
-  PrismToggleGroup,
-  PrismToggleGroupItem,
-  toast,
-} from "~/components/prism";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "~/components/ui/dialog";
+import { Label } from "~/components/ui/label";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
+import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
+import { Slider } from "~/components/ui/slider";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
+import { Textarea } from "~/components/ui/textarea";
+import { Toggle } from "~/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAIModelSelect } from "~/components/uzzina/UAIModelSelect";
 import { UAIProgressBar } from "~/components/uzzina/UAIProgressBar";
 import { UPartnersCombobox } from "~/components/uzzina/UPartnersCombobox";
@@ -670,19 +670,19 @@ function PlanningPage() {
   const showGenerate =
     !planningGeneration.requestId || planningGeneration.isBusy;
   const generateButton = (
-    <PrismButton
+    <Button
       data-planning-primary
-      isDisabled={
+      disabled={
         !selectedPartner ||
         isGenerationBusy ||
         isFormInvalid ||
         isSavingSuggestions
       }
-      onPress={handleGenerate}
+      onClick={handleGenerate}
     >
       {isGenerationBusy ? "Gerando sugestões…" : "Gerar planejamento"}
       <SparklesIcon data-icon="inline-end" />
-    </PrismButton>
+    </Button>
   );
 
   return (
@@ -716,53 +716,57 @@ function PlanningPage() {
             }}
           />
           {currentPlan && (
-            <PrismBadge variant="secondary">
+            <Badge variant="secondary">
               {currentPlan.mode === "period" ? "Por período" : "Por tema"}
-            </PrismBadge>
+            </Badge>
           )}
         </div>
         <div className="flex items-center gap-2">
           {/* Only offer saved proposals when there is one, or when the list
               failed to load so the dialog can retry. */}
           {(savedPlans.length > 0 || savedPlansError || currentPlan) && (
-            <PrismButtonGroup aria-label="Propostas">
+            <ButtonGroup aria-label="Propostas">
               {(savedPlans.length > 0 || savedPlansError) && (
-                <PrismDialogTrigger
-                  isOpen={isSavedPlansOpen}
+                <Dialog
                   onOpenChange={setIsSavedPlansOpen}
+                  open={isSavedPlansOpen}
                 >
-                  <PrismButton
-                    isDisabled={
-                      !selectedPartner ||
-                      isSavingSuggestions ||
-                      planningGeneration.isBusy
+                  <DialogTrigger
+                    render={
+                      <Button
+                        disabled={
+                          !selectedPartner ||
+                          isSavingSuggestions ||
+                          planningGeneration.isBusy
+                        }
+                        variant="outline"
+                      />
                     }
-                    variant="outline"
                   >
                     <FolderOpenIcon data-icon="inline-start" />
                     Propostas salvas
-                  </PrismButton>
-                  <PrismDialog>
-                    <PrismDialogHeader>
-                      <PrismDialogTitle>Propostas salvas</PrismDialogTitle>
-                      <PrismDialogDescription>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Propostas salvas</DialogTitle>
+                      <DialogDescription>
                         {selectedPartner?.title}
-                      </PrismDialogDescription>
-                    </PrismDialogHeader>
-                    <PrismDialogBody className="pb-4">
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="max-h-[60vh] overflow-auto pb-4">
                       {savedPlansError ? (
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="text-base text-error" role="alert">
                             Não foi possível carregar as propostas.
                           </p>
-                          <PrismButton
-                            isDisabled={savedPlansFetching}
-                            onPress={() => void refetchSavedPlans()}
+                          <Button
+                            disabled={savedPlansFetching}
+                            onClick={() => void refetchSavedPlans()}
                             size="sm"
                             variant="secondary"
                           >
                             Tentar novamente
-                          </PrismButton>
+                          </Button>
                         </div>
                       ) : savedPlansLoading ? (
                         <p className="text-secondary-foreground" role="status">
@@ -798,9 +802,12 @@ function PlanningPage() {
                                       {modeLabel}
                                     </span>
                                     {plan.status === "finalized" && (
-                                      <PrismBadge variant="success">
+                                      <Badge
+                                        className="border-success-background bg-success-background text-success"
+                                        variant="secondary"
+                                      >
                                         Finalizado
-                                      </PrismBadge>
+                                      </Badge>
                                     )}
                                   </div>
                                   <p className="text-sm text-secondary-foreground">
@@ -811,9 +818,9 @@ function PlanningPage() {
                                     · {savedAt}
                                   </p>
                                 </div>
-                                <PrismButton
+                                <Button
                                   aria-label={`Abrir proposta ${modeLabel.toLowerCase()} de ${savedAt}`}
-                                  onPress={() => {
+                                  onClick={() => {
                                     handleOpenPlan(plan);
                                     setIsSavedPlansOpen(false);
                                   }}
@@ -822,19 +829,19 @@ function PlanningPage() {
                                 >
                                   Abrir
                                   <ArrowRightIcon data-icon="inline-end" />
-                                </PrismButton>
+                                </Button>
                               </li>
                             );
                           })}
                         </ul>
                       )}
-                    </PrismDialogBody>
-                  </PrismDialog>
-                </PrismDialogTrigger>
+                    </div>
+                  </DialogContent>
+                </Dialog>
               )}
               {currentPlan && (
-                <PrismButton
-                  isDisabled={isSavingSuggestions || planningGeneration.isBusy}
+                <Button
+                  disabled={isSavingSuggestions || planningGeneration.isBusy}
                   onClick={() => {
                     setCurrentPlan(null);
                     setSuggestionSaveError(null);
@@ -844,21 +851,21 @@ function PlanningPage() {
                 >
                   Nova proposta
                   <RotateCcwIcon className="size-4" />
-                </PrismButton>
+                </Button>
               )}
-            </PrismButtonGroup>
+            </ButtonGroup>
           )}
           {planningGeneration.requestId && !planningGeneration.isBusy && (
-            <PrismButton
+            <Button
               data-planning-primary
-              isDisabled={!selectedPartner || isSavingSuggestions}
-              onPress={verifyPlanningProposal}
+              disabled={!selectedPartner || isSavingSuggestions}
+              onClick={verifyPlanningProposal}
             >
               Verificar proposta
-            </PrismButton>
+            </Button>
           )}
           {showGenerate && (
-            <PrismButtonGroup aria-label="Gerar proposta">
+            <ButtonGroup aria-label="Gerar proposta">
               {generateButton}
               <UAIModelSelect
                 models={planningModels}
@@ -868,7 +875,7 @@ function PlanningPage() {
                 }}
                 isDisabled={isGenerationBusy || isSavingSuggestions}
               />
-            </PrismButtonGroup>
+            </ButtonGroup>
           )}
         </div>
       </header>
@@ -908,73 +915,76 @@ function PlanningPage() {
 
               {/* Modo de planejamento */}
               <div className="grid gap-3">
-                <PrismTabs
-                  isDisabled={planningGeneration.isBusy}
+                <Tabs
                   className="w-full"
-                  onSelectionChange={(key) => {
+                  onValueChange={(key) => {
                     formatEdit.current = null;
                     setMode(String(key));
                   }}
-                  selectedKey={mode}
+                  value={mode}
                 >
-                  <PrismTabList
+                  <TabsList
                     aria-label="Modo de planejamento"
                     className="w-full"
                   >
-                    <PrismTab id="period">Por período</PrismTab>
-                    <PrismTab id="theme">Por tema</PrismTab>
-                  </PrismTabList>
+                    <TabsTrigger
+                      disabled={planningGeneration.isBusy}
+                      value="period"
+                    >
+                      Por período
+                    </TabsTrigger>
+                    <TabsTrigger
+                      disabled={planningGeneration.isBusy}
+                      value="theme"
+                    >
+                      Por tema
+                    </TabsTrigger>
+                  </TabsList>
 
                   {/* Painel: Por período */}
-                  <PrismTabPanel
+                  <TabsContent
                     className="grid gap-6 pt-6"
-                    id="period"
-                    shouldForceMount
+                    keepMounted
+                    value="period"
                   >
                     <Field id="planning-period" label="Período">
-                      <PrismDateRangePicker
+                      <PlanningPeriodPicker
+                        endDate={endDate}
                         id="planning-period"
                         maxRangeDays={MAX_PLANNING_PERIOD_DAYS}
-                        onChange={(range) => {
+                        onChange={(nextStart, nextEnd) => {
                           formatEdit.current = null;
-                          setStartDate(range.startDateString);
-                          setEndDate(range.endDateString);
+                          setStartDate(nextStart);
+                          setEndDate(nextEnd);
                         }}
-                        value={{
-                          start: startDate,
-                          end: endDate,
-                        }}
+                        startDate={startDate}
                       />
                     </Field>
 
                     {/* Slider Conteúdos por semana */}
                     <div className="grid gap-2.5">
                       <div className="flex items-center justify-between gap-4">
-                        <PrismLabel htmlFor="planning-frequency-slider">
+                        <Label htmlFor="planning-frequency-slider">
                           Conteúdos por semana
-                        </PrismLabel>
+                        </Label>
                         <span className="text-sm font-medium text-foreground">
                           {postsPerWeek}{" "}
                           {postsPerWeek === 1 ? "conteúdo" : "conteúdos"}/semana
                         </span>
                       </div>
-                      <PrismSlider
+                      <Slider
                         aria-label="Conteúdos por semana"
                         id="planning-frequency-slider"
-                        maxValue={7}
-                        minValue={1}
-                        onChange={(val) => {
-                          if (typeof val !== "number") return;
+                        max={7}
+                        min={1}
+                        onValueChange={(val) => {
+                          const next = Array.isArray(val) ? val[0] : val;
+                          if (typeof next !== "number") return;
                           formatEdit.current = null;
-                          setPostsPerWeek(val);
+                          setPostsPerWeek(next);
                         }}
-                        value={postsPerWeek}
-                      >
-                        <PrismSliderTrack>
-                          <PrismSliderFill />
-                          <PrismSliderThumb />
-                        </PrismSliderTrack>
-                      </PrismSlider>
+                        value={[postsPerWeek]}
+                      />
                     </div>
 
                     {/* Dias da semana (começando no Domingo) */}
@@ -990,12 +1000,11 @@ function PlanningPage() {
                         {DAYS_OF_WEEK.map((day) => {
                           const isSelected = selectedDays.includes(day.id);
                           return (
-                            <PrismToggle
+                            <Toggle
                               aria-label={day.full}
-                              className="h-10 min-w-10 flex-1 px-2 text-sm font-semibold data-selected:bg-primary data-selected:text-primary-foreground"
-                              isSelected={isSelected}
+                              className="h-10 min-w-10 flex-1 bg-secondary px-2 text-sm font-semibold hover:bg-secondary-hover data-pressed:bg-primary data-pressed:text-primary-foreground"
                               key={day.id}
-                              onChange={() => {
+                              onPressedChange={() => {
                                 formatEdit.current = null;
                                 setSelectedDays((prev) =>
                                   prev.includes(day.id)
@@ -1003,11 +1012,12 @@ function PlanningPage() {
                                     : [...prev, day.id],
                                 );
                               }}
+                              pressed={isSelected}
                               size="sm"
-                              variant="secondary"
+                              variant="default"
                             >
                               {day.label}
-                            </PrismToggle>
+                            </Toggle>
                           );
                         })}
                       </div>
@@ -1034,71 +1044,67 @@ function PlanningPage() {
                       id="planning-period-direction"
                       label="Direcionamento (obrigatório)"
                     >
-                      <PrismTextarea
+                      <Textarea
                         className="min-h-24"
                         id="planning-period-direction"
-                        required
                         onChange={(e) =>
                           changeDirection("period", e.target.value)
                         }
                         placeholder="Orientações estratégicas, foco do período ou campanhas a enfatizar"
+                        required
                         value={periodDirection}
                       />
                     </Field>
-                  </PrismTabPanel>
+                  </TabsContent>
 
                   {/* Painel: Por tema */}
-                  <PrismTabPanel
+                  <TabsContent
                     className="grid gap-6 pt-6"
-                    id="theme"
-                    shouldForceMount
+                    keepMounted
+                    value="theme"
                   >
                     <div className="grid gap-2.5">
                       <div className="flex items-center justify-between gap-4">
-                        <PrismLabel htmlFor="planning-theme-count">
+                        <Label htmlFor="planning-theme-count">
                           Quantidade de conteúdos
-                        </PrismLabel>
+                        </Label>
                         <span className="text-sm font-medium text-foreground">
                           {themeCount}{" "}
                           {themeCount === 1 ? "conteúdo" : "conteúdos"}
                         </span>
                       </div>
-                      <PrismSlider
+                      <Slider
                         aria-label="Quantidade de conteúdos"
                         id="planning-theme-count"
-                        maxValue={30}
-                        minValue={1}
-                        onChange={(val) => {
-                          if (typeof val !== "number") return;
+                        max={30}
+                        min={1}
+                        onValueChange={(val) => {
+                          const next = Array.isArray(val) ? val[0] : val;
+                          if (typeof next !== "number") return;
                           formatEdit.current = null;
-                          setThemeCount(val);
+                          setThemeCount(next);
                         }}
-                        value={themeCount}
-                      >
-                        <PrismSliderTrack>
-                          <PrismSliderFill />
-                          <PrismSliderThumb />
-                        </PrismSliderTrack>
-                      </PrismSlider>
+                        value={[themeCount]}
+                      />
                     </div>
 
                     <Field
                       id="planning-theme-direction"
                       label="Tema e direcionamento (obrigatório)"
                     >
-                      <PrismTextarea
+                      <Textarea
                         className="min-h-28"
                         id="planning-theme-direction"
-                        required
                         onChange={(e) =>
                           changeDirection("theme", e.target.value)
                         }
                         placeholder="Descreva o tema, campanha ou assuntos a abordar neste lote de propostas"
+                        required
                         value={themeDirection}
                       />
                     </Field>
-                  </PrismTabPanel>
-                </PrismTabs>
+                  </TabsContent>
+                </Tabs>
               </div>
 
               {/* Formatos de conteúdo */}
@@ -1106,48 +1112,63 @@ function PlanningPage() {
                 <h2 className="text-base font-semibold text-foreground">
                   Formatos de conteúdo
                 </h2>
-                <PrismRadioGroup
+                <RadioGroup
                   aria-label="Distribuição de formatos"
                   className="flex flex-row flex-wrap gap-5 text-sm"
-                  onChange={(val) => {
+                  onValueChange={(val) => {
                     formatEdit.current = null;
                     setManualFormats(val === "manual" ? formatCounts : null);
                   }}
                   value={formatMode}
                 >
-                  <PrismRadio value="auto">Distribuição automática</PrismRadio>
-                  <PrismRadio value="manual">Definir quantidades</PrismRadio>
-                </PrismRadioGroup>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem id="format-mode-auto" value="auto" />
+                    <Label
+                      className="cursor-pointer font-normal"
+                      htmlFor="format-mode-auto"
+                    >
+                      Distribuição automática
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <RadioGroupItem id="format-mode-manual" value="manual" />
+                    <Label
+                      className="cursor-pointer font-normal"
+                      htmlFor="format-mode-manual"
+                    >
+                      Definir quantidades
+                    </Label>
+                  </div>
+                </RadioGroup>
 
                 {formatMode === "manual" && (
-                  <div className="grid gap-2">
+                  <div className="grid gap-3">
                     {PLANNING_FORMATS.map((item, index) => {
                       const sliderIndex = index as 0 | 1 | 2;
                       const label = PLANNING_FORMAT_LABELS[item];
                       return (
-                        <PrismSlider
-                          key={item}
-                          aria-label={label}
-                          isDisabled={!total}
-                          maxValue={total || 1}
-                          minValue={0}
-                          onChange={(value) => {
-                            if (typeof value === "number")
-                              changeFormatQuantity(sliderIndex, value);
-                          }}
-                          value={formatCounts[sliderIndex]}
-                        >
+                        <div className="grid gap-2" key={item}>
                           <div className="flex justify-between gap-2 text-sm">
-                            <PrismLabel>{label}</PrismLabel>
+                            <Label>{label}</Label>
                             <span className="tabular-nums">
                               {formatCounts[sliderIndex]}
                             </span>
                           </div>
-                          <PrismSliderTrack>
-                            <PrismSliderFill />
-                            <PrismSliderThumb />
-                          </PrismSliderTrack>
-                        </PrismSlider>
+                          <Slider
+                            aria-label={label}
+                            disabled={!total}
+                            max={total || 1}
+                            min={0}
+                            onValueChange={(value) => {
+                              const next = Array.isArray(value)
+                                ? value[0]
+                                : value;
+                              if (typeof next === "number")
+                                changeFormatQuantity(sliderIndex, next);
+                            }}
+                            value={[formatCounts[sliderIndex]]}
+                          />
+                        </div>
                       );
                     })}
                   </div>
@@ -1159,23 +1180,36 @@ function PlanningPage() {
                 <h2 className="text-base font-semibold text-foreground">
                   Datas e ocasiões
                 </h2>
-                <PrismCheckbox
-                  isDisabled={mode !== "period"}
-                  isSelected={considerHolidays}
-                  onChange={setConsiderHolidays}
+                <Label
+                  className={cn(
+                    "flex items-center gap-2 text-sm font-normal",
+                    mode !== "period"
+                      ? "cursor-not-allowed opacity-50"
+                      : "cursor-pointer",
+                  )}
                 >
+                  <Checkbox
+                    checked={considerHolidays}
+                    disabled={mode !== "period"}
+                    onCheckedChange={(checked) =>
+                      setConsiderHolidays(Boolean(checked))
+                    }
+                  />
                   Considerar datas comemorativas
-                </PrismCheckbox>
+                </Label>
 
                 {mode === "period" ? (
                   considerHolidays ? (
                     <div className="grid gap-3 pt-1">
-                      <PrismCheckbox
-                        isSelected={replaceRegularPost}
-                        onChange={setReplaceRegularPost}
-                      >
+                      <Label className="flex cursor-pointer items-center gap-2 text-sm font-normal">
+                        <Checkbox
+                          checked={replaceRegularPost}
+                          onCheckedChange={(checked) =>
+                            setReplaceRegularPost(Boolean(checked))
+                          }
+                        />
                         Substituir o post do dia
-                      </PrismCheckbox>
+                      </Label>
                       <p className="text-base text-secondary-foreground">
                         Selecione as datas comemorativas do período que deseja
                         incluir:
@@ -1208,26 +1242,30 @@ function PlanningPage() {
                               "dd/MM",
                             );
                             return (
-                              <PrismCheckbox
-                                isSelected={isChecked}
+                              <Label
+                                className="flex cursor-pointer items-center gap-2"
                                 key={celebration.id}
-                                onChange={(checked) => {
-                                  setSelectedCelebrationIds((prev) =>
-                                    checked
-                                      ? [...prev, celebration.id]
-                                      : prev.filter(
-                                          (id) => id !== celebration.id,
-                                        ),
-                                  );
-                                }}
                               >
+                                <Checkbox
+                                  checked={isChecked}
+                                  onCheckedChange={(checked) => {
+                                    const next = Boolean(checked);
+                                    setSelectedCelebrationIds((prev) =>
+                                      next
+                                        ? [...prev, celebration.id]
+                                        : prev.filter(
+                                            (id) => id !== celebration.id,
+                                          ),
+                                    );
+                                  }}
+                                />
                                 <span className="text-sm font-medium text-foreground">
                                   {celebration.title}
                                 </span>
                                 <span className="text-sm text-secondary-foreground">
                                   ({dayFormatted})
                                 </span>
-                              </PrismCheckbox>
+                              </Label>
                             );
                           })}
                         </div>
@@ -1269,24 +1307,31 @@ function PlanningPage() {
             {/* Barra única: visualização, filtros (só na lista) e Finalizar */}
             {currentPlan && !isGenerationBusy && (
               <div className="flex shrink-0 items-center gap-3 border-b border-border px-6 py-3">
-                <PrismToggleGroup
+                <ToggleGroup
                   aria-label="Visualização das sugestões"
-                  disallowEmptySelection
-                  onSelectionChange={(keys) =>
-                    setViewMode(keys.has("calendar") ? "calendar" : "list")
-                  }
-                  selectedKeys={[viewMode]}
-                  selectionMode="single"
-                  size="icon-sm"
-                  variant="ghost"
+                  onValueChange={(values) => {
+                    if (values.includes("calendar")) setViewMode("calendar");
+                    else if (values.includes("list")) setViewMode("list");
+                  }}
+                  size="sm"
+                  value={[viewMode]}
+                  variant="default"
                 >
-                  <PrismToggleGroupItem aria-label="Lista" id="list">
+                  <ToggleGroupItem
+                    aria-label="Lista"
+                    className="size-8 p-0"
+                    value="list"
+                  >
                     <ListIcon />
-                  </PrismToggleGroupItem>
-                  <PrismToggleGroupItem aria-label="Calendário" id="calendar">
+                  </ToggleGroupItem>
+                  <ToggleGroupItem
+                    aria-label="Calendário"
+                    className="size-8 p-0"
+                    value="calendar"
+                  >
                     <CalendarIcon />
-                  </PrismToggleGroupItem>
-                </PrismToggleGroup>
+                  </ToggleGroupItem>
+                </ToggleGroup>
 
                 {viewMode === "list" ? (
                   <PlanningFilterTabs
@@ -1402,6 +1447,121 @@ function PlanningPage() {
   );
 }
 
+function PlanningPeriodPicker({
+  id,
+  startDate,
+  endDate,
+  maxRangeDays,
+  onChange,
+}: {
+  id?: string;
+  startDate: string;
+  endDate: string;
+  maxRangeDays: number;
+  onChange: (startDateString: string, endDateString: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [draftRange, setDraftRange] = useState<DateRange | undefined>(
+    undefined,
+  );
+
+  const committedRange = useMemo<DateRange | undefined>(() => {
+    if (!startDate || !endDate) return undefined;
+    return { from: parseU(startDate), to: parseU(endDate) };
+  }, [startDate, endDate]);
+
+  const selectedRange = draftRange ?? committedRange;
+
+  const formattedDisplayText = useMemo(() => {
+    if (!committedRange?.from || !committedRange?.to) {
+      return "Selecione o período";
+    }
+    const startText = format(committedRange.from, "dd 'de' MMM", {
+      locale: ptBR,
+    });
+    const endText = format(committedRange.to, "dd 'de' MMM 'de' yyyy", {
+      locale: ptBR,
+    });
+    return `${startText} – ${endText}`;
+  }, [committedRange]);
+
+  const disabledMatcher = useMemo(() => {
+    if (!draftRange?.from || draftRange.to) return undefined;
+    return {
+      before: subDays(draftRange.from, maxRangeDays - 1),
+      after: addDays(draftRange.from, maxRangeDays - 1),
+    };
+  }, [draftRange, maxRangeDays]);
+
+  return (
+    <Popover
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) setDraftRange(undefined);
+      }}
+      open={open}
+    >
+      <PopoverTrigger
+        render={
+          <Button
+            aria-label="Selecionar período"
+            className="w-full justify-between font-medium"
+            id={id}
+            variant="outline"
+          />
+        }
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
+          <CalendarIcon className="size-4 shrink-0 opacity-60" />
+          <span
+            className={cn(
+              "truncate",
+              !committedRange?.from || !committedRange?.to
+                ? "text-secondary-foreground"
+                : "text-foreground",
+            )}
+          >
+            {formattedDisplayText}
+          </span>
+        </span>
+        <ChevronDownIcon className="size-4 shrink-0 opacity-60" />
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto p-2">
+        <Calendar
+          defaultMonth={committedRange?.from}
+          disabled={disabledMatcher}
+          locale={ptBR}
+          mode="range"
+          numberOfMonths={2}
+          onSelect={(range) => {
+            if (!range?.from) {
+              setDraftRange(undefined);
+              return;
+            }
+            if (range.to) {
+              const span =
+                Math.abs(differenceInCalendarDays(range.to, range.from)) + 1;
+              if (span <= maxRangeDays) {
+                onChange(
+                  format(range.from, "yyyy-MM-dd"),
+                  format(range.to, "yyyy-MM-dd"),
+                );
+                setDraftRange(undefined);
+                setOpen(false);
+                return;
+              }
+              setDraftRange({ from: range.from, to: undefined });
+              return;
+            }
+            setDraftRange({ from: range.from, to: undefined });
+          }}
+          selected={selectedRange}
+        />
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function Field({
   children,
   id,
@@ -1413,7 +1573,7 @@ function Field({
 }) {
   return (
     <div className="grid min-w-0 gap-2">
-      <PrismLabel htmlFor={id}>{label}</PrismLabel>
+      <Label htmlFor={id}>{label}</Label>
       {children}
     </div>
   );
