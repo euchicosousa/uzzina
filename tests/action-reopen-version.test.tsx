@@ -21,7 +21,7 @@ import {
   useActionPanels,
   type ActionPanels,
 } from "../app/hooks/useActionPanels";
-import { AppThemeProvider } from "../app/hooks/useAppTheme";
+import { AppearanceProvider } from "../app/contexts/AppearanceContext";
 import { AppContext } from "../app/contexts/AppContext";
 import { ActionDrawerPanel } from "../app/components/features/action-drawer/ActionDrawerPanel";
 import {
@@ -291,7 +291,7 @@ async function open(opened: Action, stored: Action | null = opened) {
   render(
     <RouterContextProvider router={router}>
       <QueryClientProvider client={client}>
-        <AppThemeProvider>
+        <AppearanceProvider>
           <AppContext.Provider
             value={{
               person,
@@ -311,7 +311,7 @@ async function open(opened: Action, stored: Action | null = opened) {
             />
             <Toaster />
           </AppContext.Provider>
-        </AppThemeProvider>
+        </AppearanceProvider>
       </QueryClientProvider>
     </RouterContextProvider>,
   );

@@ -5,7 +5,8 @@ import {
 } from "./action-ai-models";
 import { publicAIModels } from "./ai-model-registry";
 import type { PhaseColorMode } from "./CONSTANTS";
-import { DEFAULT_PALETTE_ID, getPaletteById } from "./palettes";
+
+const DEFAULT_PALETTE_ID = "default";
 
 export type TodayViewMode =
   "kanban" | "feed" | "categories" | "partners" | "priority" | "timeline";
@@ -157,12 +158,11 @@ export function resolvePaletteId(
   themeColor: unknown,
   legacyIndex?: unknown,
 ): string {
-  const byId = getPaletteById(themeColor);
-  if (byId) return byId.id;
+  if (typeof themeColor === "string" && themeColor.trim().length > 0) {
+    return themeColor;
+  }
   if (typeof legacyIndex === "number" && Number.isInteger(legacyIndex)) {
-    const legacyId = LEGACY_PALETTE_ORDER[legacyIndex];
-    const byLegacy = getPaletteById(legacyId);
-    if (byLegacy) return byLegacy.id;
+    return LEGACY_PALETTE_ORDER[legacyIndex] ?? DEFAULT_PALETTE_ID;
   }
   return DEFAULT_PALETTE_ID;
 }

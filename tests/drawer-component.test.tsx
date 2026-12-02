@@ -20,7 +20,7 @@ import {
   createRouter,
   RouterContextProvider,
 } from "@tanstack/react-router";
-import { AppThemeProvider } from "../app/hooks/useAppTheme";
+import { AppearanceProvider } from "../app/contexts/AppearanceContext";
 import { GlobalSearchCommand } from "../app/components/features/GlobalSearchCommand";
 import { AppContext } from "../app/contexts/AppContext";
 import { ActionDrawerPanel } from "../app/components/features/action-drawer/ActionDrawerPanel";
@@ -359,7 +359,7 @@ function mount(
   const view = (selected: Action, version: number) => (
     <RouterContextProvider router={router}>
       <QueryClientProvider client={client}>
-        <AppThemeProvider>
+        <AppearanceProvider>
           <AppContext.Provider
             value={{
               person,
@@ -380,7 +380,7 @@ function mount(
               key={`${selected.id || "draft"}:${version}`}
             />
           </AppContext.Provider>
-        </AppThemeProvider>
+        </AppearanceProvider>
       </QueryClientProvider>
     </RouterContextProvider>
   );

@@ -46,16 +46,10 @@ import {
 import { toast } from "sonner";
 import { useAppContext } from "~/contexts/AppContext";
 import { useAppearance } from "~/contexts/AppearanceContext";
-import {
-  Theme,
-  type ThemePreference,
-  useAppThemeContext,
-} from "~/hooks/useAppTheme";
+import type { ColorMode } from "~/lib/shadcn-appearance";
 import { useNotifications } from "~/hooks/useNotifications";
 import { usePreferencePersistence } from "~/hooks/usePreferencePersistence";
-import { UThemeSwatch } from "~/components/uzzina/UThemeSwatch";
 import { SIZE } from "~/lib/CONSTANTS";
-import { PALLETE } from "~/lib/palettes";
 import { getQuerySessionGeneration } from "~/lib/query-client";
 import { QUERY_KEYS } from "~/lib/query-keys";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
@@ -545,12 +539,12 @@ export function Header({
   );
 }
 const THEME_OPTIONS: {
-  id: ThemePreference;
+  id: ColorMode;
   label: string;
   Icon: typeof SunIcon;
 }[] = [
-  { id: Theme.LIGHT, label: "Claro", Icon: SunIcon },
-  { id: Theme.DARK, label: "Escuro", Icon: MoonIcon },
+  { id: "light", label: "Claro", Icon: SunIcon },
+  { id: "dark", label: "Escuro", Icon: MoonIcon },
   { id: "system", label: "do sistema", Icon: LaptopIcon },
 ];
 
@@ -566,23 +560,11 @@ export const HeaderMenu = ({
   onSignOut: () => void;
   planningTo?: string;
 }) => {
-  const {
-    theme,
-    themePreference,
-    setTheme,
-    setPrimaryColorId,
-    primaryColorId,
-  } = useAppThemeContext();
-  const { updateAppearance } = useAppearance();
+  const { appearance, updateAppearance } = useAppearance();
   const { queuePreference, retry, hasError } = usePreferencePersistence(person);
-  const changeTheme = (newTheme: ThemePreference) => {
-    setTheme(newTheme);
+  const changeTheme = (newTheme: ColorMode) => {
     updateAppearance({ mode: newTheme });
     queuePreference({ theme: newTheme });
-  };
-  const changeColor = (id: string) => {
-    setPrimaryColorId(id);
-    queuePreference({ themeColor: id });
   };
   return (
     <DropdownMenu>
@@ -608,43 +590,11 @@ export const HeaderMenu = ({
             <DropdownMenuItem key={id} onClick={() => changeTheme(id)}>
               <Icon className="size-4" />
               <span>{`Tema ${label.toLowerCase()}`}</span>
-              {themePreference === id ? (
+              {appearance.mode === id ? (
                 <CheckCircle2Icon className="ml-auto size-4" />
               ) : null}
             </DropdownMenuItem>
           ))}
-        </DropdownMenuGroup>
-
-        <DropdownMenuSeparator />
-
-        <DropdownMenuGroup
-          aria-label="Paleta de cores"
-          className="grid grid-cols-5 gap-1 px-2 py-1"
-        >
-          {PALLETE.map((paletteConfig) => {
-            const isSelected = primaryColorId === paletteConfig.id;
-            return (
-              <DropdownMenuItem
-                key={paletteConfig.id}
-                aria-label={
-                  isSelected
-                    ? `${paletteConfig.label}, selecionada`
-                    : paletteConfig.label
-                }
-                className="mx-auto h-7 w-auto min-w-0 justify-center rounded-2xl px-1.5 py-1 transition-opacity squircle"
-                closeOnClick={false}
-                label={paletteConfig.label}
-                onClick={() => changeColor(paletteConfig.id)}
-              >
-                <UThemeSwatch
-                  mode={theme === Theme.DARK ? "dark" : "light"}
-                  palette={paletteConfig}
-                  selected={isSelected}
-                  size="sm"
-                />
-              </DropdownMenuItem>
-            );
-          })}
         </DropdownMenuGroup>
 
         <DropdownMenuSeparator />

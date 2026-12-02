@@ -8,16 +8,16 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Route as GalleryRoute } from "~/routes/ui";
-import { AppThemeProvider } from "~/hooks/useAppTheme";
+import { AppearanceProvider } from "~/contexts/AppearanceContext";
 import { Toaster } from "~/components/ui/sonner";
 import "~/styles/shadcn.css";
 
 const rootRoute = createRootRoute({
   component: () => (
-    <AppThemeProvider>
+    <AppearanceProvider>
       <Outlet />
       <Toaster />
-    </AppThemeProvider>
+    </AppearanceProvider>
   ),
 });
 const uiRoute = createRoute({

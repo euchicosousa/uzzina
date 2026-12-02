@@ -30,7 +30,6 @@ import {
   Volume2Icon,
   ZapIcon,
 } from "lucide-react";
-import { Theme } from "~/hooks/useAppTheme";
 export interface UIconsProps {
   slug?: string;
   className?: string;
@@ -131,11 +130,14 @@ export function UIcons({ slug, className, style, color }: UIconsProps) {
       return <HelpCircleIcon className={cn(className)} style={style} />;
   }
 }
-export const getThemeIcon = (theme: Theme | null, className?: string) => {
+export const getThemeIcon = (
+  theme: "light" | "dark" | "system" | null,
+  className?: string,
+) => {
   switch (theme) {
-    case Theme.DARK:
+    case "dark":
       return <MoonIcon className={cn(className)} />;
-    case Theme.LIGHT:
+    case "light":
       return <SunIcon className={cn(className)} />;
     default:
       return <MonitorIcon className={cn(className)} />;

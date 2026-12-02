@@ -40,16 +40,10 @@ import {
   SettingsIcon,
   RotateCcwIcon,
 } from "lucide-react";
-import { PALLETE } from "~/lib/palettes";
-import { UThemeSwatch } from "~/components/uzzina/UThemeSwatch";
-import {
-  Theme,
-  useAppThemeContext,
-  type ThemePreference,
-} from "~/hooks/useAppTheme";
 import { usePreferencePersistence } from "~/hooks/usePreferencePersistence";
 import { useAppContext } from "~/contexts/AppContext";
 import { useAppearance } from "~/contexts/AppearanceContext";
+import type { ColorMode } from "~/lib/shadcn-appearance";
 import { createActionDraft, resolveDraftPartners } from "~/utils/factory";
 type GlobalSearchCommandProps = {
   open: boolean;
@@ -74,9 +68,7 @@ export function GlobalSearchCommand({
     const frame = requestAnimationFrame(() => setCreatingCelebration("open"));
     return () => cancelAnimationFrame(frame);
   }, [creatingCelebration, open]);
-  const { setTheme, themePreference, primaryColorId, setPrimaryColorId } =
-    useAppThemeContext();
-  const { updateAppearance } = useAppearance();
+  const { appearance, updateAppearance } = useAppearance();
   // Keep the persistence owner mounted when a command closes the search.
   const { queuePreference, hasError, retry } = usePreferencePersistence(person);
   const initialPartnerSlug =
@@ -94,16 +86,10 @@ export function GlobalSearchCommand({
             {...props}
             onCreateCelebration={() => setCreatingCelebration("pending")}
             initialPartnerSlug={initialPartnerSlug}
-            themePreference={themePreference}
+            themePreference={appearance.mode}
             onThemeChange={(theme) => {
-              setTheme(theme);
               updateAppearance({ mode: theme });
               queuePreference({ theme });
-            }}
-            paletteId={primaryColorId}
-            onPaletteChange={(id) => {
-              setPrimaryColorId(id);
-              queuePreference({ themeColor: id });
             }}
             preferenceError={hasError}
             retryPreferences={retry}
@@ -130,24 +116,19 @@ function GlobalSearchContent({
   onBeforeLeave,
   themePreference,
   onThemeChange,
-  paletteId,
-  onPaletteChange,
   preferenceError,
   retryPreferences,
 }: Omit<GlobalSearchCommandProps, "open"> & {
   initialPartnerSlug: string | null;
   onCreateCelebration: () => void;
-  themePreference: ThemePreference;
-  onThemeChange: (theme: ThemePreference) => void;
-  paletteId?: string;
-  onPaletteChange?: (id: string) => void;
+  themePreference: ColorMode;
+  onThemeChange: (theme: ColorMode) => void;
   preferenceError: boolean;
   retryPreferences: () => void;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { person, partnerFilters } = useAppContext();
-  const { theme } = useAppThemeContext();
   const navigatingResultsRef = useRef(false);
   const shiftKeyRef = useRef(false);
   const [searchResults, setSearchResults] = useState<{
@@ -288,18 +269,6 @@ function GlobalSearchContent({
       selected: themePreference === id,
       run: () => {
         onThemeChange(id);
-        return true;
-      },
-    })),
-    ...PALLETE.map((palette) => ({
-      id: `palette-${palette.id}`,
-      label: `Usar paleta ${palette.label}`,
-      palette,
-      selected: paletteId === palette.id,
-      run: () => {
-        if (onPaletteChange) {
-          onPaletteChange(palette.id);
-        }
         return true;
       },
     })),
@@ -699,15 +668,7 @@ function GlobalSearchContent({
                   void runCommand(command.id);
                 }}
               >
-                {"palette" in command ? (
-                  <UThemeSwatch
-                    mode={theme === Theme.DARK ? "dark" : "light"}
-                    palette={command.palette}
-                    size="sm"
-                  />
-                ) : (
-                  <command.Icon className="size-4" />
-                )}
+                <command.Icon className="size-4" />
                 <span>{command.label}</span>
               </CommandItem>
             ))}

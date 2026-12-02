@@ -14,7 +14,7 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AppThemeProvider } from "~/hooks/useAppTheme";
+import { AppearanceProvider } from "~/contexts/AppearanceContext";
 import type { SupabaseClient } from "@supabase/supabase-js";
 // API tests replace the ESM factory; use the real SDK's separately exported CJS entry.
 import { createClient, AuthError } from "@supabase/supabase-js/dist/index.cjs";
@@ -393,9 +393,9 @@ async function mount(
   });
   render(
     <QueryClientProvider client={queryClient}>
-      <AppThemeProvider>
+      <AppearanceProvider>
         <RouterProvider router={router} />
-      </AppThemeProvider>
+      </AppearanceProvider>
     </QueryClientProvider>,
   );
   const user = userEvent.setup();

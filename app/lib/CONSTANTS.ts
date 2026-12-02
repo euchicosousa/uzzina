@@ -1,4 +1,34 @@
-import { oklchToCss, SHARED_COLORS } from "./palettes";
+type OklchColor = { h: number; c: number; l: number };
+
+function oklchToCss(color: OklchColor): string {
+  return `oklch(${color.l} ${color.c} ${color.h})`;
+}
+
+const SHARED_COLORS = {
+  phases: {
+    idea: { h: 84.43, c: 0.1644, l: 0.8369 },
+    do: { h: 47.6, c: 0.1867, l: 0.7049 },
+    doing: { h: 354.3, c: 0.212, l: 0.656 },
+    review: { h: 303.9, c: 0.233, l: 0.627 },
+    done: { h: 232.7, c: 0.139, l: 0.754 },
+    finished: { h: 151.7, c: 0.182, l: 0.8 },
+  },
+  categories: {
+    ads: { h: 248.8, c: 0.184, l: 0.669 },
+    capture: { h: 168.29, c: 0.1793, l: 0.8883 },
+    carousel: { h: 7.1, c: 0.257, l: 0.641 },
+    design: { h: 2.47, c: 0.2603, l: 0.6453 },
+    dev: { h: 128.6, c: 0.241, l: 0.914 },
+    finance: { h: 147.4, c: 0.167, l: 0.699 },
+    meeting: { h: 266.4, c: 0.175, l: 0.509 },
+    post: { h: 34.5, c: 0.233, l: 0.656 },
+    print: { h: 338.7, c: 0.222, l: 0.595 },
+    reels: { h: 307, c: 0.299, l: 0.581 },
+    sm: { h: 27.9, c: 0.257, l: 0.629 },
+    stories: { h: 121.71, c: 0.1748, l: 0.7934 },
+    todo: { h: 254.1, c: 0.202, l: 0.632 },
+  },
+} as const;
 
 export const PHASES = {
   idea: {

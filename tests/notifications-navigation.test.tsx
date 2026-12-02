@@ -296,7 +296,6 @@ mock.module("~/lib/supabase.client", () => ({
 }));
 
 const { Route: AppRoute } = await import("../app/routes/app");
-const { AppThemeProvider } = await import("../app/hooks/useAppTheme");
 const { AppearanceProvider } = await import("../app/contexts/AppearanceContext");
 const { Toaster } = await import("../app/components/ui/sonner");
 
@@ -376,9 +375,9 @@ function renderApp(initialEntries = ["/app"], initialIndex?: number) {
   });
   render(
     <QueryClientProvider client={queryClient}>
-      <AppThemeProvider>
+      <AppearanceProvider>
         <RouterProvider router={router} />
-      </AppThemeProvider>
+      </AppearanceProvider>
     </QueryClientProvider>,
   );
   return router;

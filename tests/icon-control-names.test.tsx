@@ -12,7 +12,7 @@ import {
 } from "@tanstack/react-router";
 import { AppContext } from "~/contexts/AppContext";
 import { MultiSelectionProvider } from "~/hooks/useMultiSelection";
-import { AppThemeProvider } from "~/hooks/useAppTheme";
+import { AppearanceProvider } from "~/contexts/AppearanceContext";
 import { UCalendarToolbar } from "~/components/uzzina/UCalendarToolbar";
 import { ClientCalendar } from "~/components/client/ClientCalendar";
 import { AppBar } from "~/components/layout/AppBar";
@@ -79,7 +79,7 @@ async function mount(children: ReactNode, path = "/app") {
   const root = createRootRoute({
     component: () => (
       <QueryClientProvider client={client}>
-        <AppThemeProvider>
+        <AppearanceProvider>
           <AppContext.Provider
             value={{
               person: calendarPerson,
@@ -93,7 +93,7 @@ async function mount(children: ReactNode, path = "/app") {
           >
             <MultiSelectionProvider>{children}</MultiSelectionProvider>
           </AppContext.Provider>
-        </AppThemeProvider>
+        </AppearanceProvider>
       </QueryClientProvider>
     ),
   });
