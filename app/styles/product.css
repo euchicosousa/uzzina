@@ -161,6 +161,16 @@ iframe[data-test="uw-iframe"] {
     var(--phase-color, var(--background)) 14%,
     var(--background)
   );
+  color: color-mix(
+    in oklab,
+    var(--foreground) 65%,
+    var(--phase-color, var(--foreground))
+  );
+  --muted-foreground: color-mix(
+    in oklab,
+    var(--foreground) 45%,
+    var(--phase-color, var(--foreground))
+  );
   --tw-ring-color: color-mix(
     in oklab,
     var(--phase-color, var(--border)) 42%,
