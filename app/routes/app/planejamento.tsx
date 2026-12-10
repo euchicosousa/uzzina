@@ -39,6 +39,7 @@ import { Calendar } from "~/components/ui/calendar";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -55,7 +56,6 @@ import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Slider } from "~/components/ui/slider";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { Textarea } from "~/components/ui/textarea";
-import { Toggle } from "~/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAIModelSelect } from "~/components/uzzina/UAIModelSelect";
 import { UAIProgressBar } from "~/components/uzzina/UAIProgressBar";
@@ -680,7 +680,11 @@ function PlanningPage() {
       }
       onClick={handleGenerate}
     >
-      {isGenerationBusy ? "Gerando sugestões…" : "Gerar planejamento"}
+      {isGenerationBusy ? (
+        <span className="shimmer">Gerando sugestões…</span>
+      ) : (
+        "Gerar planejamento"
+      )}
       <SparklesIcon data-icon="inline-end" />
     </Button>
   );
@@ -753,10 +757,13 @@ function PlanningPage() {
                         {selectedPartner?.title}
                       </DialogDescription>
                     </DialogHeader>
-                    <div className="max-h-[60vh] overflow-auto pb-4">
+                    <DialogBody>
                       {savedPlansError ? (
                         <div className="flex flex-wrap items-center gap-2">
-                          <p className="text-base text-destructive" role="alert">
+                          <p
+                            className="text-base text-destructive"
+                            role="alert"
+                          >
                             Não foi possível carregar as propostas.
                           </p>
                           <Button
@@ -803,7 +810,7 @@ function PlanningPage() {
                                     </span>
                                     {plan.status === "finalized" && (
                                       <Badge
-                                        className="border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                                        className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400"
                                         variant="secondary"
                                       >
                                         Finalizado
@@ -835,7 +842,7 @@ function PlanningPage() {
                           })}
                         </ul>
                       )}
-                    </div>
+                    </DialogBody>
                   </DialogContent>
                 </Dialog>
               )}
@@ -903,10 +910,7 @@ function PlanningPage() {
               )}
               {selectedPartner &&
                 (partnerDetail.isPending || partnerDetail.isLoadingError) && (
-                  <p
-                    role="status"
-                    className="text-base text-muted-foreground"
-                  >
+                  <p role="status" className="text-base text-muted-foreground">
                     {partnerDetail.isPending
                       ? "Carregando o direcionamento do parceiro…"
                       : "O direcionamento padrão não pôde ser carregado. Você pode preenchê-lo nesta proposta."}
@@ -992,35 +996,28 @@ function PlanningPage() {
                       <span className="text-sm font-medium text-foreground">
                         Dias preferidos da semana
                       </span>
-                      <div
+                      <ToggleGroup
                         aria-label="Dias da semana para publicação"
-                        className="flex flex-wrap gap-2"
-                        role="group"
+                        className="w-full flex-wrap"
+                        multiple
+                        onValueChange={(values) => {
+                          formatEdit.current = null;
+                          setSelectedDays(values.map(String));
+                        }}
+                        value={selectedDays}
+                        variant="secondary"
                       >
-                        {DAYS_OF_WEEK.map((day) => {
-                          const isSelected = selectedDays.includes(day.id);
-                          return (
-                            <Toggle
-                              aria-label={day.full}
-                              className="h-10 min-w-10 flex-1 bg-secondary px-2 text-sm font-semibold hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] data-pressed:bg-primary data-pressed:text-primary-foreground"
-                              key={day.id}
-                              onPressedChange={() => {
-                                formatEdit.current = null;
-                                setSelectedDays((prev) =>
-                                  prev.includes(day.id)
-                                    ? prev.filter((d) => d !== day.id)
-                                    : [...prev, day.id],
-                                );
-                              }}
-                              pressed={isSelected}
-                              size="sm"
-                              variant="default"
-                            >
-                              {day.label}
-                            </Toggle>
-                          );
-                        })}
-                      </div>
+                        {DAYS_OF_WEEK.map((day) => (
+                          <ToggleGroupItem
+                            aria-label={day.full}
+                            className="flex-1 px-2"
+                            key={day.id}
+                            value={day.id}
+                          >
+                            {day.label}
+                          </ToggleGroupItem>
+                        ))}
+                      </ToggleGroup>
                       {/* Resumo de slots calculados / validação (C02) */}
                       {periodValidation.isValid ? (
                         <p className="text-sm text-muted-foreground">
@@ -1373,7 +1370,7 @@ function PlanningPage() {
                     role="status"
                     aria-live="polite"
                   >
-                    <p className="text-base font-medium text-foreground">
+                    <p className="w-fit shimmer text-base font-medium text-foreground">
                       {generationText}
                     </p>
                     <UAIProgressBar
@@ -1526,7 +1523,7 @@ function PlanningPeriodPicker({
         </span>
         <ChevronDownIcon className="size-4 shrink-0 opacity-60" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-2">
+      <PopoverContent align="start" size="auto">
         <Calendar
           defaultMonth={committedRange?.from}
           disabled={disabledMatcher}

@@ -37,7 +37,9 @@ import {
 } from "~/components/ui/input-group";
 import {
   Popover,
+  PopoverBody,
   PopoverContent,
+  PopoverHeader,
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Toggle } from "~/components/ui/toggle";
@@ -195,17 +197,15 @@ function PartnerPage() {
                 >
                   <Badge>{lateCount}</Badge>
                 </PopoverTrigger>
-                <PopoverContent
-                  align="start"
-                  className="max-h-100 w-96 space-y-4 overflow-y-auto"
-                  side="bottom"
-                >
-                  <h5>Ações Atrasadas ({lateCount})</h5>
-                  <ActionContainer
-                    actions={currentLateActions}
-                    onClick={(action) => setPrimaryAction?.(action)}
-                    variant="line"
-                  />
+                <PopoverContent align="start" side="bottom" size="xl">
+                  <PopoverHeader>Ações Atrasadas ({lateCount})</PopoverHeader>
+                  <PopoverBody className="max-h-100 overflow-y-auto">
+                    <ActionContainer
+                      actions={currentLateActions}
+                      onClick={(action) => setPrimaryAction?.(action)}
+                      variant="line"
+                    />
+                  </PopoverBody>
                 </PopoverContent>
               </Popover>
             )}
@@ -254,7 +254,7 @@ function PartnerPage() {
             showDate
           />
 
-          <InputGroup className="h-8 w-auto">
+          <InputGroup className="w-auto">
             <InputGroupAddon>
               <SearchIcon />
             </InputGroupAddon>

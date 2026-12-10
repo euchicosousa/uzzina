@@ -26,7 +26,7 @@ export function UAIAllowanceMeter({
       <div className="h-2 w-full overflow-hidden rounded-full bg-input/30">
         <div
           className={cn(
-            "h-full rounded-full transition-all duration-500",
+            "h-full rounded-full transition-[width,background-color] duration-300 ease-(--ease-out)",
             percentage >= 90
               ? "bg-destructive"
               : percentage >= 75

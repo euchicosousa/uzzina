@@ -115,8 +115,7 @@ export function ActionDrawerPanel({
           >
             <TabsList
               aria-label="Ações abertas"
-              className="flex h-auto min-w-0 flex-1 rounded-none p-0"
-              variant="line"
+              className="flex h-auto min-w-0 flex-1 border-b-0"
             >
               {entries.map((entry) => {
                 const title = entry.currentAction.title || "Nova ação";
@@ -127,7 +126,7 @@ export function ActionDrawerPanel({
                   <TabsTrigger
                     value={entry.key}
                     key={entry.key}
-                    className="flex-col items-start gap-0 rounded-none px-4 py-2 text-left"
+                    className="flex-col items-start gap-0 px-4 py-2 text-left"
                   >
                     <span
                       className="block truncate text-sm font-medium"

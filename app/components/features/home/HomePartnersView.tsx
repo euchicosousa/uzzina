@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
-import { getShortText } from "~/components/uzzina/UAvatar";
+import { UPartnerMonogram } from "~/components/uzzina/UPartnerMonogram";
 import { useAppContext } from "~/contexts/AppContext";
 import { cn } from "~/lib/utils";
 import type { Action } from "~/types";
@@ -46,7 +46,7 @@ export function HomePartnersView({ actions }: { actions: Action[] }) {
         {partnersWithActionsLength.map((partner) => (
           <Link
             key={partner.id}
-            className="group/partner relative grid place-content-center p-8"
+            className="relative grid place-content-center p-8"
             params={{
               slug: partner.slug,
             }}
@@ -56,8 +56,8 @@ export function HomePartnersView({ actions }: { actions: Action[] }) {
             }}
             to="/app/partner/$slug"
           >
-            <div className="relative transition duration-500 group-hover/partner:scale-80">
-              {getShortText(partner.short)}
+            <div className="relative transition-transform duration-150 ease-(--ease-out)">
+              <UPartnerMonogram text={partner.short} />
 
               {partner.lateActionsLength > 0 && (
                 <div className="absolute -top-2 -right-6 flex">

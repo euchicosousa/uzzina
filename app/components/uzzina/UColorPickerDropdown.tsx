@@ -1,3 +1,4 @@
+import type { VariantProps } from "class-variance-authority";
 import {
   Fragment,
   isValidElement,
@@ -7,13 +8,20 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import type { VariantProps } from "class-variance-authority";
 import { Button, type buttonVariants } from "~/components/ui/button";
+import {
+  ColorArea,
+  ColorHueSlider,
+  hexToHsb,
+  hsbToHex,
+  type HsbColor,
+} from "~/components/ui/color-picker";
 import { Input } from "~/components/ui/input";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  type popoverContentVariants,
 } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
 import { cn } from "~/lib/utils";
@@ -44,7 +52,7 @@ export interface UColorPickerDropdownProps {
   trigger?: ReactNode;
   variant?: ButtonStyleProps["variant"];
   size?: ButtonStyleProps["size"];
-  popoverSize?: "sm" | "default" | "lg";
+  popoverSize?: VariantProps<typeof popoverContentVariants>["size"];
   disabled?: boolean;
   tabIndex?: number;
   "aria-label"?: string;
@@ -63,12 +71,6 @@ function getSwatchSizeClass(size: ButtonStyleProps["size"]) {
     : size === "sm" || size === "icon-sm" || size === "icon-xs"
       ? "size-4"
       : "size-5";
-}
-
-function getPopoverWidthClass(popoverSize: "sm" | "default" | "lg") {
-  if (popoverSize === "sm") return "w-56";
-  if (popoverSize === "lg") return "w-80";
-  return "w-64";
 }
 
 export function UColorPickerDropdown({
@@ -92,6 +94,7 @@ export function UColorPickerDropdown({
   );
 
   const [colorHex, setColorHex] = useState<string>(normalizedIncoming);
+  const [hsb, setHsb] = useState<HsbColor>(() => hexToHsb(normalizedIncoming));
   const [hexDraft, setHexDraft] = useState<string>(normalizedIncoming);
   const [isDraftInvalid, setIsDraftInvalid] = useState(false);
 
@@ -103,6 +106,7 @@ export function UColorPickerDropdown({
     prevIncomingRef.current = normalizedIncoming;
     lastEmittedHexRef.current = normalizedIncoming;
     setColorHex(normalizedIncoming);
+    setHsb(hexToHsb(normalizedIncoming));
     setHexDraft(normalizedIncoming);
     setIsDraftInvalid(false);
   }
@@ -137,15 +141,26 @@ export function UColorPickerDropdown({
   );
 
   // Commit color: only emits if valid and different from last emitted value
-  const commitHex = (rawHex: string) => {
+  const commitHex = (rawHex: string, nextHsb?: HsbColor) => {
     const nextHex = toUpperHex(rawHex);
     setColorHex(nextHex);
+    setHsb(nextHsb ?? hexToHsb(nextHex));
     setHexDraft(nextHex);
     setIsDraftInvalid(false);
     if (nextHex !== lastEmittedHexRef.current) {
       lastEmittedHexRef.current = nextHex;
       onChange?.(nextHex);
     }
+  };
+
+  const handleAreaChange = ({ s, b }: { s: number; b: number }) => {
+    const nextHsb: HsbColor = { h: hsb.h, s, b };
+    commitHex(hsbToHex(nextHsb.h, nextHsb.s, nextHsb.b), nextHsb);
+  };
+
+  const handleHueChange = (h: number) => {
+    const nextHsb: HsbColor = { h, s: hsb.s, b: hsb.b };
+    commitHex(hsbToHex(nextHsb.h, nextHsb.s, nextHsb.b), nextHsb);
   };
 
   const handleHexInputChange = (rawText: string) => {
@@ -155,6 +170,7 @@ export function UColorPickerDropdown({
     if (HEX_PATTERN.test(withHash)) {
       const normalized = normalizeHexColor(withHash).toUpperCase();
       setColorHex(normalized);
+      setHsb(hexToHsb(normalized));
       setIsDraftInvalid(false);
       if (normalized !== lastEmittedHexRef.current) {
         lastEmittedHexRef.current = normalized;
@@ -243,17 +259,12 @@ export function UColorPickerDropdown({
         </PopoverTrigger>
       )}
 
-      <PopoverContent
-        className={cn(
-          "flex flex-col gap-3 p-3",
-          getPopoverWidthClass(popoverSize),
-        )}
-      >
+      <PopoverContent size={popoverSize}>
         {/* 1. Partner color swatches grouped with vertical separators */}
         {validGroups.length > 0 && (
           <div
             aria-label="Cores dos parceiros"
-            className="flex w-full flex-wrap items-center gap-1"
+            className="flex w-full flex-wrap items-center gap-px"
             role="group"
           >
             {validGroups.map((group, groupIdx) => (
@@ -292,24 +303,28 @@ export function UColorPickerDropdown({
           </div>
         )}
 
-        {/* 2. Native color picker + Hex Input */}
-        <div
-          className={cn(
-            "flex items-center gap-2",
-            validGroups.length > 0 && "border-t border-border pt-3",
-          )}
-        >
-          <input
-            aria-label="Selecionar cor"
-            className="h-9 w-11 shrink-0 cursor-pointer rounded-md border border-input bg-transparent p-0.5"
-            onChange={(e) => commitHex(e.target.value)}
-            type="color"
-            value={colorHex}
+        {/* 2. Color Area + Hue Slider */}
+        <div className="flex flex-col gap-2.5">
+          <ColorArea
+            brightness={hsb.b}
+            hue={hsb.h}
+            onChange={handleAreaChange}
+            saturation={hsb.s}
+          />
+          <ColorHueSlider hue={hsb.h} onChange={handleHueChange} />
+        </div>
+
+        {/* 3. Swatch preview + Hex Input */}
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="size-8 shrink-0 rounded-full border border-border shadow-xs"
+            style={{ backgroundColor: colorHex }}
           />
           <Input
             aria-invalid={isDraftInvalid ? "true" : undefined}
             aria-label="Código Hex da Cor"
-            className="h-9 flex-1 font-mono text-xs uppercase"
+            className="flex-1 font-mono uppercase"
             maxLength={7}
             onBlur={handleHexInputBlur}
             onChange={(e) => handleHexInputChange(e.target.value)}

@@ -28,7 +28,7 @@ export function UPhaseIcon({
   if (variant === "icon") {
     return (
       <UIcons
-        className={cn(sizeClasses, "transition-colors duration-500")}
+        className={cn(sizeClasses, "transition-colors duration-200 ease-out")}
         color={phase.color}
         slug={phase.slug}
       />
@@ -82,7 +82,7 @@ export function UPhaseIcon({
       </svg>
       {/* Progress circle */}
       <svg
-        className="phase-ring size-full -rotate-90 stroke-2 transition-all duration-500"
+        className="phase-ring size-full -rotate-90 stroke-2 transition-colors duration-500 ease-(--ease-out)"
         style={{
           color: phase.color,
         }}
@@ -90,7 +90,7 @@ export function UPhaseIcon({
       >
         <title>Progresso</title>
         <circle
-          className="transition-all duration-500"
+          className="transition-[stroke-dasharray] duration-500 ease-(--ease-out)"
           cx="10"
           cy="10"
           fill="none"

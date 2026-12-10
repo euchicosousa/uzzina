@@ -1,9 +1,14 @@
 /* Minimal UZZINA product-only CSS rules (non-shadcn exceptions only) */
 
 :root {
+  /* AppBar is 66px tall with a 16px offset below it; keep the same 16px above it */
+  --app-bar-space: 98px;
   --category-icon-fill-alpha: 0.16;
   --category-icon-stroke-alpha: 0.9;
   --category-icon-chroma: 1;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -37,100 +42,123 @@ iframe[data-test="uw-iframe"] {
   @apply relative before:absolute before:top-0 before:left-1/2 before:h-px before:w-screen before:-translate-x-1/2 before:bg-border;
 }
 
+/* Debug borders */
+.debug-1 {
+  @apply border border-red-500;
+}
+.debug-2 {
+  @apply border border-yellow-500;
+}
+.debug-3 {
+  @apply border border-green-500;
+}
+.debug-4 {
+  @apply border border-blue-500;
+}
+.debug-5 {
+  @apply border border-indigo-500;
+}
+.debug-6 {
+  @apply border border-purple-500;
+}
+
+/* Subtle scrollbar fallback for native scrollable panels */
+::-webkit-scrollbar {
+  @apply h-2 w-2 appearance-none;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-full border-2 border-transparent bg-foreground/15 bg-clip-padding;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-foreground/30;
+}
+
+/* Text selection */
+::selection {
+  background-color: color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
 /* Tiptap / ProseMirror rich text editor */
+.tiptap::-webkit-scrollbar {
+  @apply w-1;
+}
+
+.tiptap::-webkit-scrollbar-thumb {
+  @apply border-0;
+}
+
 .tiptap.ProseMirror {
-  outline: none;
-  font-size: 0.875rem;
-  line-height: 1.6;
+  @apply h-full overflow-y-auto p-4 text-base outline-none;
 }
 
 .tiptap.ProseMirror p {
-  margin-bottom: 0.5rem;
+  @apply my-1.5 leading-normal;
 }
 
 .tiptap.ProseMirror ul {
   list-style-type: disc;
-  padding-left: 1.25rem;
-  margin-bottom: 0.5rem;
+  @apply my-2 space-y-1 pl-6;
 }
 
 .tiptap.ProseMirror ol {
   list-style-type: decimal;
-  padding-left: 1.25rem;
-  margin-bottom: 0.5rem;
+  @apply my-2 space-y-1 pl-6;
 }
 
 .tiptap.ProseMirror li {
-  margin-bottom: 0.125rem;
+  @apply list-item;
 }
 
 .tiptap.ProseMirror blockquote {
-  border-left: 2px solid var(--border);
-  padding-left: 0.75rem;
-  color: var(--muted-foreground);
-  margin: 0.5rem 0;
+  @apply my-3 border-l-4 border-primary/30 pl-4 text-muted-foreground italic;
 }
 
 .tiptap.ProseMirror h1 {
-  font-size: 1.5rem;
-  font-weight: 700;
-  margin: 0.75rem 0 0.5rem;
+  @apply mt-8 mb-4 p-0 text-3xl font-normal;
 }
 
 .tiptap.ProseMirror h2 {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0.75rem 0 0.375rem;
+  @apply mt-6 mb-3 p-0 text-2xl font-normal;
 }
 
 .tiptap.ProseMirror h3 {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  margin: 0.5rem 0 0.25rem;
+  @apply mt-4 mb-2 p-0 text-xl font-normal tracking-wider uppercase;
 }
 
 .tiptap.ProseMirror hr {
-  border-color: var(--border);
-  margin: 0.75rem 0;
+  @apply my-8 border-border;
 }
 
 .tiptap.ProseMirror a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
+  @apply cursor-pointer text-primary underline decoration-primary/40 underline-offset-4 transition-colors hover:decoration-primary;
 }
 
 .tiptap.ProseMirror mark {
-  background-color: color-mix(in oklch, var(--primary) 20%, transparent);
-  color: inherit;
-  border-radius: 0.25rem;
-  padding: 0 0.125rem;
+  @apply rounded bg-amber-300/70 px-0.5 text-neutral-950 dark:bg-amber-400/35 dark:text-amber-100;
 }
 
 .tiptap.ProseMirror table {
-  border-collapse: collapse;
-  width: 100%;
-  margin: 0.5rem 0;
+  @apply my-4 w-full table-fixed border-collapse overflow-hidden rounded-xl border border-border;
 }
 
 .tiptap.ProseMirror th,
 .tiptap.ProseMirror td {
-  border: 1px solid var(--border);
-  padding: 0.375rem 0.5rem;
-  text-align: left;
+  @apply relative min-w-48 border border-border p-2 text-left align-top text-sm;
 }
 
 .tiptap.ProseMirror th {
-  background-color: var(--muted);
-  font-weight: 600;
+  @apply bg-muted font-semibold;
 }
 
 .tiptap.ProseMirror p.is-editor-empty:first-child::before {
+  @apply pointer-events-none float-left h-0 text-muted-foreground;
   content: attr(data-placeholder);
-  color: var(--muted-foreground);
-  float: left;
-  height: 0;
-  pointer-events: none;
 }
 
 .mention {
@@ -283,7 +311,7 @@ iframe[data-test="uw-iframe"] {
     black calc(50% + var(--avatar-cutout-gap) + 0.75px)
   );
   mask-image: radial-gradient(
-    circle at calc(150% - var(--avatar-overlap)) 50%,
+    circle at calc(175% - var(--avatar-overlap)) 50%,
     transparent calc(50% + var(--avatar-cutout-gap)),
     black calc(50% + var(--avatar-cutout-gap) + 0.75px)
   );
@@ -318,19 +346,74 @@ iframe[data-test="uw-iframe"] {
 
 @keyframes pop {
   0% {
-    transform: scale(0.85);
+    opacity: 0;
+    transform: scale(0.8);
   }
   60% {
-    transform: scale(1.08);
+    opacity: 1;
+    transform: scale(1.1);
   }
   100% {
+    opacity: 1;
     transform: scale(1);
   }
 }
 
 @utility animate-pop {
-  animation: pop 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: pop 240ms var(--ease-out);
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+/* Subtle @starting-style entrances for contextual floating bars */
+@utility enter-from-bottom {
+  transition:
+    transform 200ms var(--ease-out),
+    opacity 180ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 150ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+@utility enter-bubble {
+  transition:
+    transform 150ms var(--ease-out),
+    opacity 150ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 120ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+
+@utility enter-page {
+  transition:
+    transform 280ms var(--ease-out),
+    opacity 260ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 160ms ease;
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
   }
 }

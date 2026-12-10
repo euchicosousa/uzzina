@@ -165,7 +165,7 @@ function DashHome() {
         }}
         className="min-h-0 w-full flex-1 lg:hidden"
       >
-        <TabsList aria-label="Visualização do portal" variant="line">
+        <TabsList aria-label="Visualização do portal">
           <TabsTrigger value="calendar">Calendário</TabsTrigger>
           <TabsTrigger value="feed">Feed</TabsTrigger>
         </TabsList>

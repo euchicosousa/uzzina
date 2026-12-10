@@ -111,7 +111,7 @@ export function UTopicCombobox({
           </span>
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-56 overflow-hidden p-0">
+      <PopoverContent size="sm">
         <Command>
           {hasTopics && <CommandInput placeholder="Procurar tópico..." />}
           <CommandList>

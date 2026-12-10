@@ -137,7 +137,11 @@ function ViewMenuTrigger({
         render={
           <TooltipTrigger
             render={
-              <Button aria-label={accessibleName} size="sm" variant="ghost" />
+              <Button
+                aria-label={accessibleName}
+                size="default"
+                variant="ghost"
+              />
             }
           />
         }
@@ -179,7 +183,7 @@ function VisualizeMenu({
         icon={<LayoutListIcon />}
         label="Visualizar"
       />
-      <DropdownMenuContent className="w-56">
+      <DropdownMenuContent>
         {groups.variant && (
           <DropdownMenuGroup>
             <DropdownMenuLabel>Modo de exibição</DropdownMenuLabel>
@@ -266,7 +270,7 @@ function SortMenu({ viewOptions, setViewOptions, context }: ViewMenuProps) {
         icon={<ListOrderedIcon />}
         label="Ordenar"
       />
-      <DropdownMenuContent className="w-56">
+      <DropdownMenuContent>
         {showOptions.order && (
           <DropdownMenuGroup>
             <DropdownMenuLabel>Ordenar por</DropdownMenuLabel>
@@ -329,7 +333,7 @@ function DisplayMenu({ viewOptions, setViewOptions, context }: ViewMenuProps) {
         icon={<EyeIcon />}
         label="Exibir"
       />
-      <DropdownMenuContent className="w-56">
+      <DropdownMenuContent>
         <DropdownMenuGroup aria-label="Exibição de Campos">
           <DropdownMenuLabel>Mostrar em cada ação</DropdownMenuLabel>
           {showOptions.responsibles && (

@@ -31,6 +31,7 @@ import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogHeader,
@@ -175,7 +176,7 @@ function SortableThumbnail({
         "group relative aspect-square overflow-hidden rounded-xl border bg-card",
         maxWidth && "w-full justify-self-center",
         selected &&
-          "after:pointer-events-none after:absolute after:inset-0 after:rounded-[calc(var(--radius-xl)-2px)] after:border-2 after:border-primary after:",
+          "after: after:pointer-events-none after:absolute after:inset-0 after:rounded-[calc(var(--radius-xl)-2px)] after:border-2 after:border-primary",
         previewPanelId &&
           "ring-2 ring-primary ring-offset-2 ring-offset-popover",
         !onPreview && selecting && !locked && "cursor-pointer",
@@ -713,15 +714,12 @@ export function FileManagerDialog({
       }}
     >
       <DialogContent
-        className={cn(
-          "max-h-[90dvh] gap-0 overflow-hidden p-0 sm:max-w-2xl",
-          directUpload && "grid-rows-[minmax(0,1fr)]",
-          previewItem && "h-[min(48rem,90dvh)] sm:max-w-6xl",
-        )}
+        className={cn("max-h-[90dvh]", previewItem && "h-[min(48rem,90dvh)]")}
+        size={previewItem ? "6xl" : "2xl"}
       >
         <div
           className={cn(
-            "flex min-h-0 flex-col",
+            "flex min-h-0 flex-1 flex-col",
             !directUpload && "overflow-y-auto",
           )}
           onKeyDownCapture={(event) => {
@@ -737,7 +735,7 @@ export function FileManagerDialog({
             closePreview();
           }}
         >
-          <DialogHeader className="shrink-0 border-b px-5 py-4">
+          <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <SlidersHorizontalIcon className="size-4" />
               {directUpload
@@ -753,8 +751,9 @@ export function FileManagerDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div
+          <DialogBody
             className={cn(
+              "overflow-visible p-0",
               directUpload && "grid min-h-0 flex-1",
               previewItem && "grid-cols-[minmax(0,1fr)_clamp(18rem,38%,28rem)]",
             )}
@@ -1040,7 +1039,7 @@ export function FileManagerDialog({
                 url={previewItem.url}
               />
             )}
-          </div>
+          </DialogBody>
 
           {/* Toolbar inferior */}
           <div
@@ -1091,7 +1090,6 @@ export function FileManagerDialog({
                     >
                       <Toggle
                         aria-label="Leitura cuidadosa"
-                        className="size-8 p-0"
                         disabled={readable.length === 0}
                         pressed={reading.careful}
                         onPressedChange={(value) => {
@@ -1099,7 +1097,7 @@ export function FileManagerDialog({
                           if (reading.interpretation)
                             void reading.interpret(readable, value);
                         }}
-                        size="sm"
+                        size="icon-sm"
                         variant="outline"
                       >
                         <ScanSearchIcon />

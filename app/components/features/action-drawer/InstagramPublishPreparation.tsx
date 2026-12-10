@@ -36,6 +36,7 @@ import { ButtonGroup } from "~/components/ui/button-group";
 import { Calendar } from "~/components/ui/calendar";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -88,13 +89,15 @@ function getAttemptStatus(status: string) {
       return {
         label: "Publicado",
         variant: "secondary" as const,
-        className: "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+        className:
+          "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
       };
     case "pending":
       return {
         label: "Em andamento",
         variant: "secondary" as const,
-        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
+        className:
+          "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "failed":
       return {
@@ -106,13 +109,15 @@ function getAttemptStatus(status: string) {
       return {
         label: "Parcial",
         variant: "secondary" as const,
-        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        className:
+          "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     default:
       return {
         label: "Conferir",
         variant: "secondary" as const,
-        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        className:
+          "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
   }
 }
@@ -123,25 +128,29 @@ function getScheduleStatus(status: string) {
       return {
         label: "Programado",
         variant: "secondary" as const,
-        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
+        className:
+          "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "preparing":
       return {
         label: "Preparando",
         variant: "secondary" as const,
-        className: "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
+        className:
+          "bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400",
       };
     case "processing":
       return {
         label: "Publicando",
         variant: "secondary" as const,
-        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        className:
+          "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "published":
       return {
         label: "Publicado",
         variant: "secondary" as const,
-        className: "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
+        className:
+          "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
       };
     case "failed":
       return {
@@ -153,7 +162,8 @@ function getScheduleStatus(status: string) {
       return {
         label: "Parcial",
         variant: "secondary" as const,
-        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        className:
+          "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
     case "cancelled":
       return {
@@ -165,7 +175,8 @@ function getScheduleStatus(status: string) {
       return {
         label: "Conferir",
         variant: "secondary" as const,
-        className: "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
+        className:
+          "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400",
       };
   }
 }
@@ -249,7 +260,7 @@ function ScheduleDateTimePicker({
           ? getFormattedDateTime(date, DATE_TIME_DISPLAY.DayDateMonthTime)
           : placeholder}
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-2">
+      <PopoverContent size="auto">
         <Calendar
           defaultMonth={selectedDate}
           locale={ptBR}
@@ -260,13 +271,12 @@ function ScheduleDateTimePicker({
         <Separator className="my-2" />
         <div className="flex items-center justify-between gap-2 px-1">
           <Label
-            className="text-muted-foreground text-xs"
+            className="text-xs text-muted-foreground"
             htmlFor={timeInputId}
           >
             Defina a hora
           </Label>
           <Input
-            className="h-8 w-auto"
             id={timeInputId}
             onChange={handleTimeChange}
             type="time"
@@ -746,8 +756,8 @@ export function InstagramPublishPreparation({
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="shrink-0 border-b px-6 py-4">
+        <DialogContent size="2xl">
+          <DialogHeader>
             <DialogTitle>Instagram</DialogTitle>
           </DialogHeader>
           <Tabs
@@ -757,7 +767,7 @@ export function InstagramPublishPreparation({
               if (value === "publish" || value === "schedule") setMode(value);
             }}
           >
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-4">
+            <DialogBody className="flex min-w-0 flex-col gap-4">
               {loading && (
                 <p className="text-muted-foreground">Consultando perfil…</p>
               )}
@@ -927,18 +937,13 @@ export function InstagramPublishPreparation({
               {mediaError && (
                 <p className="text-base text-destructive">{mediaError}</p>
               )}
-            </div>
+            </DialogBody>
             <TabsList
               aria-label="Modo de publicação"
-              className="h-10 w-full shrink-0 rounded-none border-y p-0"
-              variant="line"
+              className="w-full shrink-0 border-t"
             >
-              <TabsTrigger className="rounded-none" value="publish">
-                Publicar
-              </TabsTrigger>
-              <TabsTrigger className="rounded-none" value="schedule">
-                Programar
-              </TabsTrigger>
+              <TabsTrigger value="publish">Publicar</TabsTrigger>
+              <TabsTrigger value="schedule">Programar</TabsTrigger>
             </TabsList>
             <TabsContent value="publish" className="w-full shrink-0 p-4">
               <Button
@@ -1005,7 +1010,7 @@ export function InstagramPublishPreparation({
                 ))}
 
                 {scheduledCount === 10 && (
-                  <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                  <Alert className="border-amber-500/30/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
                     <AlertTriangleIcon />
                     <AlertDescription>
                       Limite de 10 programações por vez.
@@ -1086,7 +1091,7 @@ export function InstagramPublishPreparation({
                   </div>
                 )}
                 {scheduleHasInvalidDate ? (
-                  <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
+                  <Alert className="border-amber-500/30/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
                     <AlertTriangleIcon />
                     <AlertDescription>
                       Escolha horários com pelo menos 5 minutos de antecedência.

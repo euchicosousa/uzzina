@@ -1,6 +1,7 @@
 import { SIZE } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "~/components/ui/avatar";
+import { UPartnerMonogram } from "./UPartnerMonogram";
 
 export type UAvatarItem = {
   id?: string;
@@ -42,7 +43,7 @@ export function UAvatar({
 }: UAvatarItem) {
   const fallbackText = (
     size === SIZE.xs
-      ? fallback[0]
+      ? fallback[0] || ""
       : size === SIZE.sm
         ? fallback.substring(0, 2)
         : fallback
@@ -57,34 +58,6 @@ export function UAvatar({
           ? "size-24"
           : undefined;
 
-  const textClasses =
-    fallbackText.length <= 2
-      ? {
-          xs: "text-[8px]",
-          sm: "text-[10px]",
-          md: "text-[12px]",
-          lg: "text-[18px]",
-          xl: "text-[28px]",
-          "2xl": "text-[38px]",
-        }[size as keyof typeof SIZE]
-      : fallbackText.length <= 4
-        ? {
-            xs: "",
-            sm: "",
-            md: "text-[9px] tracking-[1px]",
-            lg: "text-[16px] tracking-[2px]",
-            xl: "text-[24px] tracking-[2px]",
-            "2xl": "text-[34px] tracking-[2px]",
-          }[size as keyof typeof SIZE]
-        : {
-            xs: "",
-            sm: "",
-            md: "text-[8px] tracking-[1px]",
-            lg: "text-[15px] tracking-[2px]",
-            xl: "text-[20px] tracking-[2px]",
-            "2xl": "text-[30px] tracking-[2px]",
-          }[size as keyof typeof SIZE];
-
   const styles =
     backgroundColor && color
       ? {
@@ -96,12 +69,7 @@ export function UAvatar({
   return (
     <Avatar
       size={toShadcnAvatarSize(size)}
-      className={cn(
-        extraSizeClass,
-        textClasses,
-        "p-0 leading-none font-bold",
-        className,
-      )}
+      className={cn("@container p-0", extraSizeClass, className)}
       id={id}
     >
       {image && <AvatarImage alt={alt || ""} src={image} />}
@@ -109,19 +77,8 @@ export function UAvatar({
         className="grid place-content-center bg-muted text-center text-muted-foreground"
         style={styles}
       >
-        {getShortText(fallbackText)}
+        <UPartnerMonogram fitContainer text={fallbackText} />
       </AvatarFallback>
     </Avatar>
-  );
-}
-
-export function getShortText(text: string) {
-  return text.length <= 3 ? (
-    text
-  ) : (
-    <div>
-      <div>{text.substring(0, 2)}</div>
-      <div>{text.substring(text.length - 2)}</div>
-    </div>
   );
 }

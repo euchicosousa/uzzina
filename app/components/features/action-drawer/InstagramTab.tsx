@@ -207,16 +207,11 @@ export function InstagramTab({
       >
         <TabsList
           aria-label="Texto do Instagram"
-          className="h-10 w-full shrink-0 rounded-none border-b p-0"
+          className="w-full shrink-0"
           data-writing-controls
-          variant="line"
         >
-          <TabsTrigger className="rounded-none" value="content">
-            Conteúdo
-          </TabsTrigger>
-          <TabsTrigger className="rounded-none" value="caption">
-            Legenda
-          </TabsTrigger>
+          <TabsTrigger value="content">Conteúdo</TabsTrigger>
+          <TabsTrigger value="caption">Legenda</TabsTrigger>
         </TabsList>
 
         {/* Sub-aba CONTEÚDO */}
@@ -294,7 +289,12 @@ export function InstagramTab({
                         variant="secondary"
                       >
                         <span
-                          className="block min-w-0 truncate"
+                          className={cn(
+                            "block min-w-0 truncate",
+                            isAIProcessing &&
+                              activeAIIntent === INTENT.ai_content &&
+                              "shimmer",
+                          )}
                           title={"Selecione a estratégia"}
                         >
                           {"Selecione a estratégia"}
@@ -393,7 +393,12 @@ export function InstagramTab({
                   variant="secondary"
                 >
                   <span
-                    className="block min-w-0 truncate"
+                    className={cn(
+                      "block min-w-0 truncate",
+                      isAIProcessing &&
+                        activeAIIntent === INTENT.ai_caption &&
+                        "shimmer",
+                    )}
                     title="Gerar legenda"
                   >
                     Gerar legenda

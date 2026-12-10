@@ -79,7 +79,7 @@ function ForgotPassword() {
 
         {success ? (
           <div className="flex animate-pop flex-col items-center justify-center py-6 text-center">
-            <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
               <MailOpenIcon className="size-6" />
             </div>
             <h3 className="mb-2 text-lg font-semibold text-foreground">
@@ -108,11 +108,10 @@ function ForgotPassword() {
                 E-mail
               </Label>
               <InputGroup>
-                <InputGroupAddon align="inline-start" className="pr-1 pl-4">
+                <InputGroupAddon align="inline-start">
                   <AtSignIcon className="size-5 opacity-40" />
                 </InputGroupAddon>
                 <InputGroupInput
-                  className="h-full px-3"
                   id="forgot-email"
                   name="email"
                   onChange={(e) => setEmail(e.target.value)}

@@ -86,7 +86,7 @@ export function CalendarDayCell({
             )}
           </div>
           {onCreateAction && (
-            <div className="isolate opacity-0 transition duration-300 group-hover/column:opacity-100 focus-within:opacity-100">
+            <div className="isolate opacity-0 transition-opacity duration-150 ease-(--ease-out) group-hover/column:opacity-100 focus-within:opacity-100">
               <Button
                 aria-label={`Criar ação em ${format(day, "dd/MM/yyyy")}`}
                 className="rounded-full"
@@ -105,7 +105,7 @@ export function CalendarDayCell({
           aria-label={`Ações de ${format(day, "dd/MM/yyyy")}`}
           className={cn(
             "min-h-0",
-            viewOptions.limitHeight && "overflow-y-auto",
+            viewOptions.limitHeight && "scroll-fade scroll-fade-6 overflow-y-auto",
           )}
         >
           {isLoading && actions.length === 0 && (

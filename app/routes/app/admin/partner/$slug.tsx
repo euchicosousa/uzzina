@@ -828,11 +828,11 @@ function AdminPartnerEditPage() {
             >
               {isArchived ? "Desarquivar" : "Arquivar"}
               {savingFields.has("archived") ? (
-                <ULoader className="size-4" />
+                <ULoader />
               ) : isArchived ? (
-                <ArchiveRestoreIcon className="size-4" />
+                <ArchiveRestoreIcon />
               ) : (
-                <ArchiveIcon className="size-4" />
+                <ArchiveIcon />
               )}
             </Button>
 
@@ -857,7 +857,6 @@ function AdminPartnerEditPage() {
           </div>
 
           <Button
-            className="rounded-2xl"
             disabled={isSubmitting}
             type="submit"
           >

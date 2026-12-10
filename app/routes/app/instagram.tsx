@@ -2,31 +2,22 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   addDays,
-  eachDayOfInterval,
   endOfMonth,
   endOfWeek,
   format,
   isSameDay,
-  isSameMonth,
   startOfDay,
   startOfMonth,
   startOfWeek,
-  subMonths,
-  addMonths,
 } from "date-fns";
 import { ptBR } from "date-fns/locale/pt-BR";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ExternalLinkIcon,
-  RefreshCwIcon,
-} from "lucide-react";
+import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import { ButtonGroup } from "~/components/ui/button-group";
+import { Calendar, CalendarDayButton } from "~/components/ui/calendar";
 import { UPartnersCombobox } from "~/components/uzzina/UPartnersCombobox";
 import { useAppContext } from "~/contexts/AppContext";
 import { useFillScrollViewport } from "~/hooks/useFillScrollViewport";
@@ -39,8 +30,6 @@ import type { InstagramCalendarEvent } from "~/models/instagram-publish";
 export const Route = createFileRoute("/app/instagram")({
   component: InstagramCalendarPage,
 });
-
-const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
 function eventStatus(status: string) {
   switch (status) {
@@ -120,13 +109,14 @@ function InstagramCalendarPage() {
   const [openingAction, setOpeningAction] = useState(false);
   useFillScrollViewport(pageRef);
 
-  const days = useMemo(() => {
+  const { from, to } = useMemo(() => {
     const start = startOfWeek(startOfMonth(month), { weekStartsOn: 1 });
     const end = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
-    return eachDayOfInterval({ start, end });
+    return {
+      from: startOfDay(start).toISOString(),
+      to: startOfDay(addDays(end, 1)).toISOString(),
+    };
   }, [month]);
-  const from = startOfDay(days[0] ?? month).toISOString();
-  const to = startOfDay(addDays(days.at(-1) ?? month, 1)).toISOString();
   const calendarQuery = useQuery({
     queryKey: ["instagram-publish-calendar", person.user_id, from, to],
     queryFn: () => instagramPublishCalendarRequest(from, to),
@@ -215,77 +205,55 @@ function InstagramCalendarPage() {
         )}
 
         <section aria-label="Selecionar dia" className="flex flex-col gap-3">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xl capitalize">
-              {format(month, "MMM\/yyyy", { locale: ptBR })}
-            </h3>
-            <ButtonGroup>
-              <Button
-                aria-label="Mês anterior"
-                onClick={() => changeMonth(subMonths(month, 1))}
-                size="icon-sm"
-                variant="secondary"
-              >
-                <ArrowLeftIcon />
-              </Button>
-              <Button onClick={selectToday} size="sm" variant="secondary">
-                Hoje
-              </Button>
-              <Button
-                aria-label="Próximo mês"
-                onClick={() => changeMonth(addMonths(month, 1))}
-                size="icon-sm"
-                variant="secondary"
-              >
-                <ArrowRightIcon />
-              </Button>
-            </ButtonGroup>
-          </div>
-
-          <div className="grid grid-cols-7 text-center text-xs text-muted-foreground">
-            {WEEKDAYS.map((weekday) => (
-              <span className="py-1" key={weekday}>
-                {weekday}
-              </span>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 gap-1">
-            {days.map((day) => {
-              const dayEvents = eventsOnDay(events, day);
-              const selected = isSameDay(day, selectedDay);
-              return (
-                <Button
-                  aria-label={
-                    format(day, "dd 'de' MMMM", { locale: ptBR }) +
-                    ", " +
-                    dayEvents.length +
-                    " publicações"
-                  }
-                  aria-pressed={selected}
-                  className="relative min-h-9 rounded-xl px-0 text-sm"
-                  key={format(day, "yyyy-MM-dd")}
-                  onClick={() => setSelectedDay(day)}
-                  variant={selected ? "secondary" : "ghost"}
-                >
-                  <span
-                    className={
-                      isSameMonth(day, month)
-                        ? undefined
-                        : "text-muted-foreground"
-                    }
+          <Calendar
+            className="w-full bg-transparent p-0"
+            components={{
+              DayButton: ({ day, modifiers, children, ...props }) => {
+                const dayEvents = eventsOnDay(events, day.date);
+                return (
+                  <CalendarDayButton
+                    {...props}
+                    aria-label={`${format(day.date, "dd 'de' MMMM", { locale: ptBR })}, ${dayEvents.length} publicações`}
+                    day={day}
+                    locale={ptBR}
+                    modifiers={modifiers}
                   >
-                    {format(day, "d")}
-                  </span>
-                  {dayEvents.length > 0 && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute right-1 bottom-1 size-1 rounded-full bg-primary"
-                    />
-                  )}
-                </Button>
-              );
-            })}
-          </div>
+                    {children}
+                    {dayEvents.length > 0 && (
+                      <span
+                        aria-hidden="true"
+                        className={
+                          modifiers.selected
+                            ? "absolute bottom-1 size-1 rounded-full bg-primary-foreground"
+                            : "absolute bottom-1 size-1 rounded-full bg-primary"
+                        }
+                      />
+                    )}
+                  </CalendarDayButton>
+                );
+              },
+            }}
+            locale={ptBR}
+            mode="single"
+            month={month}
+            onMonthChange={changeMonth}
+            onSelect={(day) => {
+              if (!day) return;
+              setSelectedDay(startOfDay(day));
+              setMonth(startOfMonth(day));
+            }}
+            required
+            selected={selectedDay}
+            weekStartsOn={1}
+          />
+          <Button
+            className="self-end"
+            onClick={selectToday}
+            size="sm"
+            variant="secondary"
+          >
+            Hoje
+          </Button>
         </section>
         <p className="text-base text-muted-foreground">
           Selecione um dia para ver os envios registrados.

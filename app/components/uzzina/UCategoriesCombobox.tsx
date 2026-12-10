@@ -173,7 +173,7 @@ export function UCategoriesCombobox({
           )}
         </PopoverTrigger>
       )}
-      <PopoverContent className="w-64 overflow-hidden p-0">
+      <PopoverContent>
         <Command
           onKeyDownCapture={(event) => {
             shiftKeyRef.current = event.shiftKey;

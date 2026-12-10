@@ -56,6 +56,8 @@ import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAppearancePanel } from "~/components/uzzina/UAppearancePanel";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
 import { useAppContext } from "~/contexts/AppContext";
+import { useAppearance } from "~/contexts/AppearanceContext";
+import type { AppearanceConfig } from "~/lib/shadcn-appearance";
 import {
   applyVividPreferences,
   getUserPreferences,
@@ -138,7 +140,7 @@ function VividPhasePreview({
         {VIVID_PREVIEW_PHASES.map((phase) => (
           <span
             key={phase.slug}
-            className="grid h-9 place-items-center truncate rounded-xl px-1 text-xs font-semibold transition-colors duration-500 motion-reduce:transition-none"
+            className="grid h-9 place-items-center truncate rounded-xl px-1 text-xs font-semibold transition-colors duration-200 ease-(--ease-out) motion-reduce:transition-none"
             style={{
               backgroundColor:
                 isDark && darkTone === "dim"
@@ -178,9 +180,7 @@ function ProfileSetting({
           {badge && (isValidElement(badge) ? badge : <Badge>{badge}</Badge>)}
         </div>
         {description && (
-          <span className="text-sm text-muted-foreground">
-            {description}
-          </span>
+          <span className="text-sm text-muted-foreground">{description}</span>
         )}
       </div>
       {children}
@@ -258,7 +258,7 @@ function PartnerPageMockup({ showSidebar }: { showSidebar: boolean }) {
         {/* Instagram Sidebar (Animated) */}
         <div
           className={cn(
-            "flex h-full flex-col border-primary bg-primary/20 transition-all duration-300 ease-in-out",
+            "flex h-full flex-col border-primary bg-primary/20 transition-[width,opacity] duration-250 ease-(--ease-in-out)",
             showSidebar
               ? "w-[40%] border-t border-l opacity-100"
               : "pointer-events-none w-0 overflow-hidden border-l-0 opacity-0",
@@ -367,7 +367,26 @@ function ProfilePage() {
     initialsDraft !== initialRef.current.initials ||
     shortDraft !== initialRef.current.short;
 
+  const { previewAppearance, commitAppearance } = useAppearance();
+  const [appearanceDraft, setAppearanceDraft] = useState<AppearanceConfig>(
+    () => ({
+      mode: preferences.theme,
+      baseColor: preferences.themeBase,
+      primaryColor: preferences.themeColor,
+      menuAppearance: preferences.menuAppearance,
+    }),
+  );
+
+  const handleAppearanceDraftChange = (next: AppearanceConfig) => {
+    setAppearanceDraft(next);
+    previewAppearance(next);
+  };
+
   const isAppearanceDirty =
+    appearanceDraft.mode !== initialRef.current.theme ||
+    appearanceDraft.baseColor !== initialRef.current.themeBase ||
+    appearanceDraft.primaryColor !== initialRef.current.themeColor ||
+    appearanceDraft.menuAppearance !== initialRef.current.menuAppearance ||
     phaseColor !== initialRef.current.phaseColor ||
     vividDarkTone !== initialRef.current.vividDarkTone ||
     vividTextTone !== initialRef.current.vividTextTone;
@@ -449,12 +468,18 @@ function ProfilePage() {
   // Leaving the page without saving drops the preview.
   const personRef = useRef(person);
   personRef.current = person;
+  const previewAppearanceRef = useRef(previewAppearance);
+  previewAppearanceRef.current = previewAppearance;
   useEffect(
     () => () => {
-      applyVividPreferences(
-        document.documentElement,
-        getUserPreferences(personRef.current),
-      );
+      const savedPrefs = getUserPreferences(personRef.current);
+      applyVividPreferences(document.documentElement, savedPrefs);
+      previewAppearanceRef.current({
+        mode: savedPrefs.theme,
+        baseColor: savedPrefs.themeBase,
+        primaryColor: savedPrefs.themeColor,
+        menuAppearance: savedPrefs.menuAppearance,
+      });
     },
     [],
   );
@@ -473,6 +498,18 @@ function ProfilePage() {
       const image = (formData.get("image") as string) || null;
       const initial = initialRef.current;
       const newPreferences: Record<string, unknown> = {
+        ...(appearanceDraft.mode !== initial.theme
+          ? { theme: appearanceDraft.mode }
+          : {}),
+        ...(appearanceDraft.primaryColor !== initial.themeColor
+          ? { themeColor: appearanceDraft.primaryColor }
+          : {}),
+        ...(appearanceDraft.baseColor !== initial.themeBase
+          ? { themeBase: appearanceDraft.baseColor }
+          : {}),
+        ...(appearanceDraft.menuAppearance !== initial.menuAppearance
+          ? { menuAppearance: appearanceDraft.menuAppearance }
+          : {}),
         ...(selectedVariant !== initial.defaultViewVariant
           ? { defaultViewVariant: selectedVariant }
           : {}),
@@ -525,16 +562,48 @@ function ProfilePage() {
       if (!isCurrentSession()) return;
       const sentKeys = Object.keys(newPreferences);
       if (sentKeys.length > 0) {
-        const savedPreferences = await updateMyPreferences(
-          supabase,
-          newPreferences,
-        );
+        let savedPreferences: Awaited<ReturnType<typeof updateMyPreferences>>;
+        let actualSentKeys = sentKeys;
+        try {
+          savedPreferences = await updateMyPreferences(
+            supabase,
+            newPreferences,
+          );
+        } catch (prefErr) {
+          const msg =
+            prefErr instanceof Error ? prefErr.message : String(prefErr);
+          if (
+            msg.includes("Unknown preference key") &&
+            ("themeBase" in newPreferences ||
+              "menuAppearance" in newPreferences)
+          ) {
+            const {
+              themeBase: _tb,
+              menuAppearance: _ma,
+              ...legacyPatch
+            } = newPreferences;
+            actualSentKeys = Object.keys(legacyPatch);
+            savedPreferences =
+              actualSentKeys.length > 0
+                ? await updateMyPreferences(supabase, legacyPatch)
+                : {};
+          } else {
+            throw prefErr;
+          }
+        }
         if (!isCurrentSession()) return;
         // Merge only the fields sent, keeping values saved by other surfaces.
         const merged = { ...preferenceRecord(person.preferences) };
-        for (const key of sentKeys) merged[key] = savedPreferences[key];
+        for (const key of actualSentKeys) merged[key] = savedPreferences[key];
+        if ("themeBase" in newPreferences) {
+          merged.themeBase = appearanceDraft.baseColor;
+        }
+        if ("menuAppearance" in newPreferences) {
+          merged.menuAppearance = appearanceDraft.menuAppearance;
+        }
         person.preferences = merged;
       }
+      commitAppearance(appearanceDraft);
       if (!isCurrentSession()) return;
       person.name = name;
       person.surname = surname;
@@ -704,8 +773,7 @@ function ProfilePage() {
 
       <TabsList
         aria-label="Seção da conta"
-        className="h-12 w-full shrink-0 [scrollbar-width:none] justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
-        variant="line"
+        className="no-scrollbar h-12 w-full shrink-0 justify-start overflow-x-auto"
       >
         {PROFILE_TABS.map((tab) => {
           const isDirty = dirtyMap[tab.id];
@@ -856,7 +924,10 @@ function ProfilePage() {
           data-tab-id="appearance"
           className={PROFILE_PANEL_CLASS_NAME}
         >
-          <UAppearancePanel />
+          <UAppearancePanel
+            onChange={handleAppearanceDraftChange}
+            value={appearanceDraft}
+          />
 
           <ProfileSetting
             title="Cor da fase"

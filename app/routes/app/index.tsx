@@ -27,6 +27,7 @@ import { Footer } from "~/components/layout/Footer";
 import { AlertTriangleIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { Skeleton } from "~/components/ui/skeleton";
 
 export const Route = createFileRoute("/app/")({
   component: AppHome,
@@ -119,8 +120,61 @@ function AppHome() {
     [filteredActions, person.user_id],
   );
 
+  if (isLoadingHomeActions && !isHomeActionsError) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Carregando painel inicial"
+        className="mx-2 flex min-h-[calc(100dvh-4rem)] flex-col border-x lg:mx-8"
+      >
+        <div className="border_after relative grid gap-5 px-3 py-8 lg:px-8">
+          <div className="flex items-center justify-between gap-4">
+            <Skeleton className="h-10 w-36 rounded-xl" />
+            <div className="flex items-center gap-2">
+              <Skeleton className="h-9 w-28 rounded-xl" />
+              <Skeleton className="h-9 w-9 rounded-xl" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Skeleton className="h-28 rounded-2xl" />
+            <Skeleton className="h-28 rounded-2xl" />
+            <Skeleton className="h-28 rounded-2xl" />
+            <Skeleton className="h-28 rounded-2xl" />
+          </div>
+        </div>
+
+        <div className="border_after relative grid gap-4 px-3 py-8 lg:px-8">
+          <Skeleton className="h-9 w-44 rounded-xl" />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-7">
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+            <Skeleton className="h-44 rounded-2xl" />
+          </div>
+        </div>
+
+        <div className="border_after relative grid gap-4 px-3 py-8 lg:px-8">
+          <Skeleton className="h-9 w-36 rounded-xl" />
+          <div className="grid grid-cols-3 gap-3 md:grid-cols-6 lg:grid-cols-8">
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <>
+    <div className="enter-page">
       {(isHomeActionsError || isLateActionsError) && (
         <div className="px-6 pt-4 pb-2">
           <Alert variant="destructive">
@@ -135,7 +189,6 @@ function AppHome() {
                 size="default"
                 type="button"
                 variant="ghost"
-                className="h-8 px-3 text-xs"
                 onClick={() => {
                   if (isHomeActionsError) refetchHomeActions();
                   if (isLateActionsError) refetchLateActions();
@@ -148,17 +201,12 @@ function AppHome() {
         </div>
       )}
 
-      {sprintActions.length > 0 && (
-        <>
-          <HomeSprintView actions={sprintActions} />
-          {/* <div className="-mx-8 h-2 border-b"></div> */}
-        </>
-      )}
+      {sprintActions.length > 0 && <HomeSprintView actions={sprintActions} />}
 
       <HomeTodayView
         linkTitle
         actions={filteredActions}
-        isLoading={isLoadingHomeActions}
+        isLoading={false}
       />
       {/* <div className="-mx-8 h-2 border-b"></div> */}
       <HomeCalendarView
@@ -168,6 +216,6 @@ function AppHome() {
       <HomePartnersView actions={filteredLateActions} />
       <HomeLateView actions={filteredLateActions} />
       <Footer />
-    </>
+    </div>
   );
 }

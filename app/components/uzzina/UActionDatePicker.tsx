@@ -8,6 +8,7 @@ import { Label } from "~/components/ui/label";
 import {
   Popover,
   PopoverContent,
+  PopoverFooter,
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { Separator } from "~/components/ui/separator";
@@ -109,32 +110,28 @@ export function UActionDatePicker({
         {date ? getFormattedDateTime(date, dateTimeDisplay) : placeholder}
       </PopoverTrigger>
 
-      <PopoverContent className="w-auto p-2">
+      <PopoverContent>
         <Calendar
           defaultMonth={selectedDate}
           locale={ptBR}
           mode="single"
           onSelect={handleCalendarSelect}
           selected={selectedDate}
+          className="w-full"
         />
 
-        <Separator className="my-2" />
-
-        <div className="flex items-center justify-between gap-2 px-1">
-          <Label
-            className="text-muted-foreground text-xs"
-            htmlFor={timeInputId}
-          >
+        <PopoverFooter className="justify-between">
+          <Label className="text-muted-foreground" htmlFor={timeInputId}>
             Defina a hora
           </Label>
           <Input
-            className="h-8 w-auto"
+            className="w-auto"
             id={timeInputId}
             onChange={handleTimeChange}
             type="time"
             value={formatTimeInputValue(timeValue)}
           />
-        </div>
+        </PopoverFooter>
       </PopoverContent>
     </Popover>
   );

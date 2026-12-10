@@ -248,7 +248,7 @@ function AppLeads() {
               </span>
             </div>
 
-            <InputGroup className="h-8">
+            <InputGroup>
               <InputGroupAddon align="inline-start">
                 <SearchIcon className="ml-1 size-4" />
               </InputGroupAddon>

@@ -10,6 +10,7 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
+  CommandShortcut,
 } from "~/components/ui/command";
 import { Toggle } from "~/components/ui/toggle";
 import { DATE_TIME_DISPLAY, PHASES, type PHASE } from "~/lib/CONSTANTS";
@@ -504,45 +505,43 @@ function GlobalSearchContent({
       }}
     >
       <Command>
-        <div className="flex items-center gap-1 pr-2">
-          <div className="min-w-0 flex-1">
-            <CommandInput
-              placeholder="Faça sua busca..."
-              value={query}
-              onValueChange={(value) => {
-                navigatingResultsRef.current = false;
-                setQuery(value);
-              }}
-            />
-          </div>
-          <div
-            role="group"
-            aria-label="Filtros da busca"
-            className="flex shrink-0 items-center gap-1"
-          >
-            <UPartnersCombobox
-              allowAll
-              size="icon-sm"
-              variant="ghost"
-              selectedPartners={selectedPartners}
-              onSelect={(value) => {
-                navigatingResultsRef.current = false;
-                setSelectedPartners(value);
-              }}
-            />
-            <Toggle
-              aria-label="Incluir arquivadas"
-              size="sm"
-              pressed={includeArchived}
-              onPressedChange={(value) => {
-                navigatingResultsRef.current = false;
-                setIncludeArchived(value);
-              }}
+        <CommandInput
+          endAddon={
+            <div
+              aria-label="Filtros da busca"
+              className="flex shrink-0 items-center gap-0.5"
+              role="group"
             >
-              <ArchiveIcon className="size-4" />
-            </Toggle>
-          </div>
-        </div>
+              <UPartnersCombobox
+                allowAll
+                size="icon-sm"
+                variant="ghost"
+                selectedPartners={selectedPartners}
+                onSelect={(value) => {
+                  navigatingResultsRef.current = false;
+                  setSelectedPartners(value);
+                }}
+              />
+              <Toggle
+                aria-label="Incluir arquivadas"
+                size="icon-sm"
+                pressed={includeArchived}
+                onPressedChange={(value) => {
+                  navigatingResultsRef.current = false;
+                  setIncludeArchived(value);
+                }}
+              >
+                <ArchiveIcon className="size-4" />
+              </Toggle>
+            </div>
+          }
+          placeholder="Faça sua busca..."
+          value={query}
+          onValueChange={(value) => {
+            navigatingResultsRef.current = false;
+            setQuery(value);
+          }}
+        />
         {commandError && (
           <div className="px-4 py-3 text-sm text-destructive" role="alert">
             Não foi possível executar o comando. Tente novamente.
@@ -581,9 +580,7 @@ function GlobalSearchContent({
                     size="sm"
                   />
                   <span>{partner.title}</span>
-                  <span className="ml-auto text-xs tracking-wide opacity-40">
-                    @{partner.slug}
-                  </span>
+                  <CommandShortcut>@{partner.slug}</CommandShortcut>
                 </CommandItem>
               ))}
             </CommandGroup>

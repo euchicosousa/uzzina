@@ -43,7 +43,7 @@ export function UCalendarToolbar({
   days = 1,
   showDate,
   variant = "secondary",
-  size = "sm",
+  size = "default",
   className,
 }: UCalendarToolbarProps) {
   const [isOpen, setIsOpen] = useState(false);
@@ -89,7 +89,7 @@ export function UCalendarToolbar({
             <CalendarDaysIcon />
           )}
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-2" side="bottom">
+        <PopoverContent side="bottom" size="auto">
           <Calendar
             captionLayout="dropdown"
             className="max-w-full"

@@ -85,6 +85,7 @@ export function InstagramReferencePopover({
         side="top"
         align="start"
         aria-label="Importar arquivos por link"
+        size="lg"
       >
         {!target.actionId || !target.partners.length ? (
           <p>Salve a ação com um parceiro para importar arquivos por link.</p>

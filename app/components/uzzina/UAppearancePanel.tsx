@@ -1,282 +1,342 @@
-import { MonitorIcon, MoonIcon, RotateCcwIcon, SunIcon } from "lucide-react";
+import {
+  CheckIcon,
+  MonitorIcon,
+  MoonIcon,
+  RotateCcwIcon,
+  SunIcon,
+} from "lucide-react";
 import { useAppearance } from "~/contexts/AppearanceContext";
 import {
-  GOOGLE_FONTS,
-  SHADCN_BASE_COLORS,
-  SHADCN_MENU_ACCENTS,
-  SHADCN_MENU_APPEARANCES,
-  SHADCN_MENU_COLORS,
-  SHADCN_RADII,
-  SHADCN_STYLES,
-  getThemesForBaseColor,
+  DEFAULT_APPEARANCE,
+  MENU_APPEARANCES,
+  type AppearanceConfig,
   type ColorMode,
-  type ShadcnBaseColorName,
-  type ShadcnFontName,
-  type ShadcnMenuAccent,
-  type ShadcnMenuAppearance,
-  type ShadcnMenuColor,
-  type ShadcnRadiusName,
-  type ShadcnStyleName,
+  type MenuAppearance,
 } from "~/lib/shadcn-appearance";
+import {
+  UZZINA_BASES,
+  UZZINA_PRIMARIES,
+  getThemeBase,
+  getThemePrimary,
+  type ThemeBaseId,
+  type ThemePrimaryId,
+} from "~/lib/uzzina-themes";
+import { cn } from "~/lib/utils";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/ui/card";
-import { Field, FieldLabel } from "~/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "~/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 
-export function UAppearancePanel() {
-  const { appearance, updateAppearance, resetAppearance } = useAppearance();
-  const availableThemes = getThemesForBaseColor(appearance.baseColor);
+const MENU_APPEARANCE_LABELS: Record<MenuAppearance, string> = {
+  solid: "Sólido",
+  translucent: "Translúcido",
+};
+
+const CARD_TOGGLE_CLASS =
+  "h-auto w-full flex-col items-stretch justify-start gap-2 rounded-(--radius-base) border border-border bg-background p-2.5 text-left font-normal whitespace-normal transition-[border-color,box-shadow,background-color] duration-150 ease-(--ease-out) hover:bg-muted/50 data-pressed:border-primary data-pressed:bg-background data-pressed:ring-2 data-pressed:ring-primary/25";
+
+function Section({
+  title,
+  description,
+  badge,
+  children,
+}: {
+  title: string;
+  description?: string;
+  badge?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="grid gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <div className="grid gap-0.5">
+          <h5 className="text-sm font-semibold">{title}</h5>
+          {description && (
+            <p className="text-xs text-muted-foreground">{description}</p>
+          )}
+        </div>
+        {badge && (
+          <Badge variant="secondary" className="shrink-0">
+            {badge}
+          </Badge>
+        )}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+export interface UAppearancePanelProps {
+  value?: AppearanceConfig;
+  onChange?: (next: AppearanceConfig) => void;
+  onReset?: () => void;
+}
+
+export function UAppearancePanel({
+  value,
+  onChange,
+  onReset,
+}: UAppearancePanelProps = {}) {
+  const {
+    appearance: contextAppearance,
+    resolvedMode,
+    updateAppearance,
+    resetAppearance,
+  } = useAppearance();
+  const appearance = value ?? contextAppearance;
+  const handlePatch = (patch: Partial<AppearanceConfig>) => {
+    if (onChange) {
+      onChange({ ...appearance, ...patch });
+    } else {
+      updateAppearance(patch);
+    }
+  };
+  const handleReset = () => {
+    if (onReset) {
+      onReset();
+    } else if (onChange) {
+      onChange({ ...DEFAULT_APPEARANCE });
+    } else {
+      resetAppearance();
+    }
+  };
+  const currentBase = getThemeBase(appearance.baseColor);
+  const currentPrimary = getThemePrimary(appearance.primaryColor);
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
-        <div>
-          <CardTitle>Aparência (shadcn/ui)</CardTitle>
-          <CardDescription>
-            Preset padrão bbVK0Dh — alterações aplicadas em tempo real.
-          </CardDescription>
+    <div className="grid gap-8">
+      {/* Cabeçalho */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+        <div className="grid gap-0.5">
+          <h4 className="text-base font-semibold">Aparência</h4>
+          <p className="text-sm text-muted-foreground">
+            {onChange
+              ? "As alterações entram em prévia na hora e são salvas ao clicar em Salvar."
+              : "Escolha visualmente cada detalhe — as alterações entram em tempo real."}
+          </p>
         </div>
-        <Button variant="outline" size="sm" onClick={resetAppearance}>
+        <Button variant="outline" size="sm" type="button" onClick={handleReset}>
           <RotateCcwIcon />
-          Resetar
+          Restaurar padrão
         </Button>
-      </CardHeader>
-      <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Field>
-          <FieldLabel>Modo</FieldLabel>
-          <ToggleGroup
-            value={[appearance.mode]}
-            onValueChange={(values) => {
-              const next = values[0] as ColorMode | undefined;
-              if (next) updateAppearance({ mode: next });
-            }}
-            variant="outline"
-          >
-            <ToggleGroupItem value="light" aria-label="Claro">
-              <SunIcon />
-              Claro
-            </ToggleGroupItem>
-            <ToggleGroupItem value="dark" aria-label="Escuro">
-              <MoonIcon />
-              Escuro
-            </ToggleGroupItem>
-            <ToggleGroupItem value="system" aria-label="Sistema">
-              <MonitorIcon />
-              Sistema
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </Field>
+      </div>
 
-        <Field>
-          <FieldLabel>Style</FieldLabel>
-          <Select
-            value={appearance.style}
-            onValueChange={(value) => {
-              if (value) updateAppearance({ style: value as ShadcnStyleName });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHADCN_STYLES.map((s) => (
-                <SelectItem key={s.name} value={s.name}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Base Color</FieldLabel>
-          <Select
-            value={appearance.baseColor}
-            onValueChange={(value) => {
-              if (value) {
-                updateAppearance({ baseColor: value as ShadcnBaseColorName });
-              }
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHADCN_BASE_COLORS.map((c) => (
-                <SelectItem key={c.name} value={c.name}>
-                  {c.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Theme</FieldLabel>
-          <Select
-            value={appearance.theme}
-            onValueChange={(value) => {
-              if (value) updateAppearance({ theme: value });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {availableThemes.map((t) => (
-                <SelectItem key={t.name} value={t.name}>
-                  {t.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Chart Color</FieldLabel>
-          <Select
-            value={appearance.chartColor}
-            onValueChange={(value) => {
-              if (value) updateAppearance({ chartColor: value });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {availableThemes.map((t) => (
-                <SelectItem key={t.name} value={t.name}>
-                  {t.title}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Fonte (Heading + Texto)</FieldLabel>
-          <Select
-            value={appearance.font}
-            onValueChange={(value) => {
-              if (value) updateAppearance({ font: value as ShadcnFontName });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {GOOGLE_FONTS.map((f) => (
-                <SelectItem key={f.name} value={f.name}>
-                  {f.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Radius</FieldLabel>
-          <Select
-            value={appearance.radius}
-            onValueChange={(value) => {
-              if (value) updateAppearance({ radius: value as ShadcnRadiusName });
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHADCN_RADII.map((r) => (
-                <SelectItem key={r.name} value={r.name}>
-                  {r.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-
-        <Field>
-          <FieldLabel>Menu (Cor / Aparência)</FieldLabel>
-          <div className="grid grid-cols-2 gap-2">
-            <Select
-              value={appearance.menuColor}
-              onValueChange={(value) => {
-                if (value) {
-                  updateAppearance({ menuColor: value as ShadcnMenuColor });
-                }
-              }}
+      {/* 1. Modo de cor */}
+      <Section
+        title="Modo de cor"
+        description="Alterna entre claro, escuro ou acompanha o sistema."
+      >
+        <ToggleGroup
+          value={[appearance.mode]}
+          onValueChange={(values) => {
+            const next = values[0] as ColorMode | undefined;
+            if (next) handlePatch({ mode: next });
+          }}
+          className="grid w-full grid-cols-3 gap-2"
+        >
+          {(
+            [
+              {
+                value: "light",
+                label: "Claro",
+                icon: SunIcon,
+                bg: "bg-white",
+                card: "bg-neutral-100",
+                bar: "bg-neutral-900",
+              },
+              {
+                value: "dark",
+                label: "Escuro",
+                icon: MoonIcon,
+                bg: "bg-neutral-950",
+                card: "bg-neutral-800",
+                bar: "bg-neutral-100",
+              },
+              {
+                value: "system",
+                label: "Sistema",
+                icon: MonitorIcon,
+                bg: "bg-gradient-to-r from-white from-50% to-neutral-950 to-50%",
+                card: "bg-neutral-400/50",
+                bar: "bg-primary",
+              },
+            ] as const
+          ).map(({ value, label, icon: Icon, bg, card, bar }) => (
+            <ToggleGroupItem
+              key={value}
+              value={value}
+              aria-label={label}
+              className={CARD_TOGGLE_CLASS}
             >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SHADCN_MENU_COLORS.map((m) => (
-                  <SelectItem key={m.name} value={m.name}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={appearance.menuAppearance}
-              onValueChange={(value) => {
-                if (value) {
-                  updateAppearance({
-                    menuAppearance: value as ShadcnMenuAppearance,
-                  });
-                }
-              }}
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {SHADCN_MENU_APPEARANCES.map((m) => (
-                  <SelectItem key={m.name} value={m.name}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </Field>
+              <div
+                className={cn(
+                  "flex h-12 w-full flex-col justify-between overflow-hidden rounded-(--u-radius-sm) border border-border/70 p-2",
+                  bg,
+                )}
+              >
+                <div className="flex items-center gap-1">
+                  <span className={cn("h-1.5 w-6 rounded-full", bar)} />
+                  <span className={cn("h-1.5 w-3 rounded-full", card)} />
+                </div>
+                <div className="flex gap-1">
+                  <span className={cn("h-3 flex-1 rounded-sm", card)} />
+                  <span className={cn("h-3 w-5 rounded-sm", bar)} />
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-1 px-0.5">
+                <span className="flex items-center gap-1.5 text-xs font-medium">
+                  <Icon className="size-3.5" />
+                  {label}
+                </span>
+                {appearance.mode === value && (
+                  <CheckIcon className="size-3.5 text-primary" />
+                )}
+              </div>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Section>
 
-        <Field>
-          <FieldLabel>Menu Accent</FieldLabel>
-          <Select
-            value={appearance.menuAccent}
-            onValueChange={(value) => {
-              if (value) {
-                updateAppearance({ menuAccent: value as ShadcnMenuAccent });
-              }
-            }}
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SHADCN_MENU_ACCENTS.map((m) => (
-                <SelectItem key={m.name} value={m.name}>
-                  {m.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-      </CardContent>
-    </Card>
+      {/* 2. Base neutra (8) */}
+      <Section
+        title="Base neutra"
+        description="Define fundo, cartões, popovers, bordas e botões secundários."
+        badge={currentBase.label}
+      >
+        <ToggleGroup
+          value={[appearance.baseColor]}
+          onValueChange={(values) => {
+            const next = values[0] as ThemeBaseId | undefined;
+            if (next) handlePatch({ baseColor: next });
+          }}
+          className="grid w-full grid-cols-2 gap-2 sm:grid-cols-4"
+        >
+          {UZZINA_BASES.map((base) => {
+            const vars = base[resolvedMode];
+            const isActive = appearance.baseColor === base.id;
+            return (
+              <ToggleGroupItem
+                key={base.id}
+                value={base.id}
+                aria-label={base.label}
+                className={CARD_TOGGLE_CLASS}
+              >
+                <div
+                  className="flex h-11 w-full items-center gap-1.5 rounded-(--u-radius-sm) border p-1.5"
+                  style={{
+                    backgroundColor: vars.background,
+                    borderColor: vars.border,
+                  }}
+                >
+                  <span
+                    className="h-full flex-1 rounded-sm border"
+                    style={{
+                      backgroundColor: vars.card,
+                      borderColor: vars.border,
+                    }}
+                  />
+                  <span
+                    className="h-full w-4 rounded-sm"
+                    style={{ backgroundColor: vars.secondary }}
+                  />
+                  <span
+                    className="h-full w-4 rounded-sm border"
+                    style={{
+                      backgroundColor: vars.popover,
+                      borderColor: vars.border,
+                    }}
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-1 px-0.5">
+                  <span className="truncate text-xs font-medium">
+                    {base.label}
+                  </span>
+                  {isActive && (
+                    <CheckIcon className="size-3.5 shrink-0 text-primary" />
+                  )}
+                </div>
+              </ToggleGroupItem>
+            );
+          })}
+        </ToggleGroup>
+      </Section>
+
+      {/* 3. Cor principal (10) */}
+      <Section
+        title="Cor principal"
+        description="Cor de destaque para botões principais, seleções e anel de foco."
+        badge={currentPrimary.label}
+      >
+        <ToggleGroup
+          value={[appearance.primaryColor]}
+          onValueChange={(values) => {
+            const next = values[0] as ThemePrimaryId | undefined;
+            if (next) handlePatch({ primaryColor: next });
+          }}
+          className="grid w-full grid-cols-2 gap-2 sm:grid-cols-5"
+        >
+          {UZZINA_PRIMARIES.map((primary) => {
+            const vars = primary[resolvedMode];
+            const isActive = appearance.primaryColor === primary.id;
+            return (
+              <ToggleGroupItem
+                key={primary.id}
+                value={primary.id}
+                aria-label={primary.label}
+                className={CARD_TOGGLE_CLASS}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full border border-foreground/15"
+                    style={{
+                      backgroundColor: vars.primary,
+                      color: vars["primary-foreground"],
+                    }}
+                  >
+                    {isActive && <CheckIcon className="size-3.5" />}
+                  </span>
+                  <span className="truncate text-xs font-medium">
+                    {primary.label}
+                  </span>
+                </div>
+              </ToggleGroupItem>
+            );
+          })}
+        </ToggleGroup>
+      </Section>
+
+      {/* 4. Menus flutuantes */}
+      <Section
+        title="Menus flutuantes"
+        description="Aparência de menus suspensos e seletores."
+        badge={MENU_APPEARANCE_LABELS[appearance.menuAppearance]}
+      >
+        <ToggleGroup
+          value={[appearance.menuAppearance]}
+          onValueChange={(values) => {
+            const next = values[0] as MenuAppearance | undefined;
+            if (next) handlePatch({ menuAppearance: next });
+          }}
+          className="grid w-full grid-cols-2 gap-2 sm:max-w-sm"
+        >
+          {MENU_APPEARANCES.map((opt) => (
+            <ToggleGroupItem
+              key={opt}
+              value={opt}
+              aria-label={MENU_APPEARANCE_LABELS[opt]}
+              className={CARD_TOGGLE_CLASS}
+            >
+              <div className="flex items-center justify-between gap-2 px-0.5">
+                <span className="text-xs font-medium">
+                  {MENU_APPEARANCE_LABELS[opt]}
+                </span>
+                {appearance.menuAppearance === opt && (
+                  <CheckIcon className="size-3.5 text-primary" />
+                )}
+              </div>
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Section>
+    </div>
   );
 }

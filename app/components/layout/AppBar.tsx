@@ -85,7 +85,7 @@ export function AppBar({
     : null;
   return (
     <div className="fixed bottom-4 left-1/2 z-20 flex -translate-x-1/2 justify-center">
-      <div className="flex items-center gap-2 rounded-2xl border border-border bg-popover p-2 shadow-lg">
+      <div className="flex items-center gap-2 rounded-(--u-radius-xl) border border-border bg-popover p-2 shadow-lg">
         {/* Home */}
         <Link
           aria-label="Início"
@@ -111,7 +111,9 @@ export function AppBar({
         {/* Slot 3: Nova Ação OU BulkActionMenu */}
         <div className="flex items-center">
           {isSelectionMode ? (
-            <BulkActionMenu />
+            <div className="enter-from-bottom">
+              <BulkActionMenu />
+            </div>
           ) : (
             <Button
               onClick={() => {
@@ -221,7 +223,9 @@ function PartnerFilterPopover({
                 />
               ))}
               {activePartners.length > 3 && (
-                <AvatarGroupCount>+{activePartners.length - 3}</AvatarGroupCount>
+                <AvatarGroupCount>
+                  +{activePartners.length - 3}
+                </AvatarGroupCount>
               )}
             </AvatarGroup>
           ) : (
@@ -239,28 +243,29 @@ function PartnerFilterPopover({
           <HandshakeIcon />
         )}
       </PopoverTrigger>
-      <PopoverContent className="w-72 overflow-hidden p-0" side="top">
-        <Command className="p-0">
-          <div className="flex items-center gap-1 pr-2">
-            <div className="min-w-0 flex-1">
-              <CommandInput placeholder="Parceiro..." />
-            </div>
-            {isAtHome && (
-              <Toggle
-                aria-label="Filtrar ações por parceiro"
-                pressed={isFilterMode}
-                onPressedChange={(selected) => {
-                  setIsFilterMode(selected);
-                  if (!selected) {
-                    setPartnerFilters([]);
-                  }
-                }}
-                size="sm"
-              >
-                <FilterIcon className="size-4" />
-              </Toggle>
-            )}
-          </div>
+      <PopoverContent side="top" size="lg">
+        <Command>
+          <CommandInput
+            endAddon={
+              isAtHome ? (
+                <Toggle
+                  aria-label="Filtrar ações por parceiro"
+                  pressed={isFilterMode}
+                  onPressedChange={(selected) => {
+                    setIsFilterMode(selected);
+                    if (!selected) {
+                      setPartnerFilters([]);
+                    }
+                  }}
+                  size="icon-sm"
+                  className={"mr-1"}
+                >
+                  <FilterIcon />
+                </Toggle>
+              ) : undefined
+            }
+            placeholder="Parceiro..."
+          />
           <CommandList>
             <CommandEmpty>Nenhum parceiro encontrado.</CommandEmpty>
             <CommandGroup>
@@ -304,7 +309,7 @@ function PartnerFilterPopover({
                         className={cn(
                           "ml-auto",
                           lateActionCount < 3 &&
-                            "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400",
+                          "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400",
                         )}
                         variant={
                           lateActionCount >= 3 ? "destructive" : "outline"

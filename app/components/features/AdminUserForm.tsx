@@ -153,7 +153,7 @@ export function AdminUserForm({
                 required
                 type={showPassword ? "text" : "password"}
               />
-              <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+              <InputGroupAddon align="inline-end">
                 <InputGroupButton
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}

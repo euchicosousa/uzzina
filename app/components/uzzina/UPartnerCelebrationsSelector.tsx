@@ -153,7 +153,7 @@ export function UPartnerCelebrationsSelector({
       >
         <TabsList
           aria-label="Filtrar por mês"
-          className="h-10 w-full [scrollbar-width:none] justify-start overflow-x-auto [&::-webkit-scrollbar]:hidden"
+          className="no-scrollbar w-full justify-start overflow-x-auto"
         >
           {MONTHS.map((month) => {
             const dates =
@@ -198,7 +198,7 @@ export function UPartnerCelebrationsSelector({
                     (celebration) => celebration.is_holiday,
                   ) && (
                     <Badge
-                      className="bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                      className="bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
                       variant="secondary"
                     >
                       Feriado

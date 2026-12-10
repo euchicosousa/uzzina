@@ -2,6 +2,7 @@ import { CheckCircle2Icon } from "lucide-react";
 import { Button } from "~/components/ui/button";
 import {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -66,17 +67,20 @@ export function PlanningFinalizeDialog({
         </span>
         <CheckCircle2Icon data-icon="inline-end" />
       </DialogTrigger>
-      <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden">
-        <DialogHeader className="shrink-0 border-b border-border pb-4">
-          <DialogTitle>
-            Criar {count} {count === 1 ? "ação" : "ações"}?
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <CheckCircle2Icon className="size-5 shrink-0 animate-pop text-emerald-600 dark:text-emerald-400" />
+            <span>
+              Criar {count} {count === 1 ? "ação" : "ações"}?
+            </span>
           </DialogTitle>
           <DialogDescription className="text-base">
             {partnerTitle ? `${partnerTitle} · ` : ""}
             na fase Fazer, com você como responsável.
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-0 flex-col gap-3 overflow-auto py-4 text-base [&>*]:shrink-0">
+        <DialogBody className="flex min-h-0 flex-col gap-3 text-base [&>*]:shrink-0">
           <ul className="grid gap-2">
             {toCreate.map((suggestion) => (
               <li className="grid" key={suggestion.id}>
@@ -106,8 +110,8 @@ export function PlanningFinalizeDialog({
               ? `${rejected} ${rejected === 1 ? "descartada não vira" : "descartadas não viram"} ação.`
               : ""}
           </p>
-        </div>
-        <DialogFooter className="shrink-0 border-t border-border pt-4">
+        </DialogBody>
+        <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
             Cancelar
           </DialogClose>

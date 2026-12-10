@@ -8,6 +8,7 @@ import { Calendar } from "~/components/ui/calendar";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -258,11 +259,12 @@ export function CelebrationDialog({
       }}
     >
       <DialogContent
-        className="flex max-h-[90dvh] flex-col overflow-hidden p-0 sm:max-w-3xl"
+        className="max-h-[90dvh]"
         showCloseButton={false}
+        size="3xl"
       >
-        <div className="flex min-h-0 flex-col">
-          <DialogHeader className="shrink-0 px-5 pt-5 pb-2">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <DialogHeader>
             <DialogTitle>
               {celebration
                 ? "Editar data comemorativa"
@@ -273,7 +275,7 @@ export function CelebrationDialog({
               directly without triggering calendar navigation controls. */}
 
           <div className="flex min-h-0 flex-1 flex-col">
-            <div className="grid min-h-0 flex-1 grid-cols-1 gap-6 overflow-y-auto px-5 py-1 md:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)]">
+            <DialogBody className="grid grid-cols-1 gap-6 md:grid-cols-[minmax(0,19.5rem)_minmax(0,1fr)]">
               <div className="flex flex-col gap-4">
                 <form
                   id={formId}
@@ -353,18 +355,18 @@ export function CelebrationDialog({
                   listClassName="md:max-h-[340px] md:overflow-y-auto"
                 />
               </div>
-            </div>
+            </DialogBody>
 
             {error && (
               <p
                 role="alert"
-                className="shrink-0 px-5 pt-2 text-base text-destructive"
+                className="shrink-0 px-(--pad-dialog) pt-2 text-base text-destructive"
               >
                 {error}
               </p>
             )}
 
-            <DialogFooter className="shrink-0 flex-row justify-end px-5 py-3">
+            <DialogFooter className="flex-row justify-end">
               <Button
                 type="button"
                 variant="ghost"

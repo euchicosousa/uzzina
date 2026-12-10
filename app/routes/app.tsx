@@ -31,6 +31,7 @@ import { QUERY_KEYS } from "~/lib/query-keys";
 import { getOperationalPartners } from "~/models/partners";
 import type { Action, Partner, Person } from "~/types";
 import { AppContext, AppNavigationProvider } from "~/contexts/AppContext";
+import { useAppearance } from "~/contexts/AppearanceContext";
 import { UZZINALogo } from "~/components/logo";
 export const Route = createFileRoute("/app")({
   component: Dashboard,
@@ -106,12 +107,15 @@ function Dashboard() {
     [reactivePartners],
   );
 
+  const { syncFromPreferences } = useAppearance();
+
   useEffect(() => {
     if (typeof window !== "undefined" && person) {
       const prefs = getUserPreferences(person);
       applyVividPreferences(document.documentElement, prefs);
+      syncFromPreferences(person.user_id, prefs);
     }
-  }, [person]);
+  }, [person, syncFromPreferences]);
   const navigate = useNavigate();
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
@@ -249,7 +253,7 @@ function Dashboard() {
   );
   if (loading || !person || !appContextValue) {
     return (
-      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 bg-background">
+      <div className="flex h-screen w-screen flex-col items-center justify-center gap-4">
         <UZZINALogo className="h-24 opacity-20" model="logo" />
         {/* <div className="size-12 animate-spin rounded-full border-4 border-primary border-t-transparent" />
          <p className="text-muted-foreground text-xl animate-pulse">

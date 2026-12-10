@@ -107,7 +107,7 @@ export function TodayViewToggle({
           const selected = values[0] as TodayViewMode | undefined;
           if (selected) onViewChange(selected);
         }}
-        size="sm"
+        size="default"
       >
         <Tooltip>
           <TooltipTrigger

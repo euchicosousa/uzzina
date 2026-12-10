@@ -34,6 +34,7 @@ import { Button } from "~/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
@@ -259,181 +260,187 @@ export function BulkActionMenu() {
             "Selecione as ações"
           )}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56" side="top">
-          {/* Fase */}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <KanbanIcon /> Alterar Fase
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {Object.values(PHASES)
-                .sort((a, b) => a.order - b.order)
-                .map((phase) => (
-                  <DropdownMenuItem
-                    key={phase.slug}
-                    onClick={() =>
-                      performBulkAction({
-                        phase: phase.slug,
-                      })
-                    }
-                  >
-                    <UIcons
-                      slug={phase.slug}
-                      style={{
-                        color: phase.color,
-                      }}
-                    />
-                    {phase.title}
-                  </DropdownMenuItem>
-                ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-
-          {/* Categoria */}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <TagIcon /> Alterar Categoria
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
-              {Object.values(CATEGORIES)
-                .sort((a, b) => a.title.localeCompare(b.title))
-                .map((category) => (
-                  <DropdownMenuItem
-                    key={category.slug}
-                    onClick={() =>
-                      runBulk(() =>
-                        handleBulkAction(targets, (action) => ({
-                          category: category.slug,
-                          time: getTimeForCategoryChange({
-                            fromCategory: action.category,
-                            toCategory: category.slug,
-                            currentTime: action.time,
-                          }),
-                        })),
-                      )
-                    }
-                  >
-                    <UIcons
-                      slug={category.slug}
-                      style={{
-                        color: category.color,
-                      }}
-                    />
-                    {category.title}
-                  </DropdownMenuItem>
-                ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-
-          {/* Prioridade */}
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger>
-              <FlagIcon /> Alterar Prioridade
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {Object.values(PRIORITIES).map((priority) => {
-                const className =
-                  priority.slug === "low"
-                    ? "text-sky-700 dark:text-sky-400"
-                    : priority.slug === "high"
-                      ? "text-destructive"
-                      : "text-amber-700 dark:text-amber-400";
-                return (
-                  <DropdownMenuItem
-                    key={priority.slug}
-                    className={className}
-                    onClick={() =>
-                      performBulkAction({
-                        priority: priority.slug,
-                      })
-                    }
-                  >
-                    <FlagIcon />
-                    {priority.title}
-                  </DropdownMenuItem>
-                );
-              })}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-
-          {/* Sprints — abre o dialog de atribuição de sprints */}
-          <DropdownMenuItem onClick={() => setSprintOpen(true)}>
-            <UIcons slug="sprint" /> Alterar Sprints
-          </DropdownMenuItem>
-
-          {/* Data e Hora */}
-          <DropdownMenuItem onClick={() => setDateTimeOpen(true)}>
-            <CalendarIcon /> Alterar Data e Hora
-          </DropdownMenuItem>
-
-          {/* Tópico — só para ações com exatamente os mesmos parceiros */}
-          {sharedPartnerSlugs ? (
+        <DropdownMenuContent align="end" side="top">
+          <DropdownMenuGroup>
+            {/* Fase */}
             <DropdownMenuSub>
               <DropdownMenuSubTrigger>
-                <PaletteIcon /> Alterar Tópico
+                <KanbanIcon /> Alterar Fase
               </DropdownMenuSubTrigger>
-              <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
-                <DropdownMenuItem onClick={() => applyTopic(null)}>
-                  Sem tópico
-                </DropdownMenuItem>
-                {topicGroups.flatMap((group) =>
-                  group.topics.map((topic) => (
+              <DropdownMenuSubContent>
+                {Object.values(PHASES)
+                  .sort((a, b) => a.order - b.order)
+                  .map((phase) => (
                     <DropdownMenuItem
-                      key={topic.id}
-                      onClick={() => applyTopic(topic.id)}
+                      key={phase.slug}
+                      onClick={() =>
+                        performBulkAction({
+                          phase: phase.slug,
+                        })
+                      }
                     >
-                      <span
-                        aria-hidden="true"
-                        className="size-3 shrink-0 rounded-full border border-border"
-                        style={{ backgroundColor: topic.color }}
+                      <UIcons
+                        slug={phase.slug}
+                        style={{
+                          color: phase.color,
+                        }}
                       />
-                      <span className="truncate">
-                        {topicGroups.length > 1
-                          ? `${group.partner.title} · ${topic.title}`
-                          : topic.title}
-                      </span>
+                      {phase.title}
                     </DropdownMenuItem>
-                  )),
-                )}
-                {topicGroups.every((group) => group.topics.length === 0) && (
-                  <DropdownMenuItem disabled>
-                    <span className="text-xs">
-                      Os parceiros não têm tópicos. Crie em Admin → Parceiro.
-                    </span>
-                  </DropdownMenuItem>
-                )}
+                  ))}
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-          ) : (
-            <DropdownMenuItem disabled>
-              <PaletteIcon />
-              <span className="flex min-w-0 flex-col">
-                <span>Alterar Tópico</span>
-                <span className="text-xs font-normal">
-                  Só funciona com ações dos mesmos parceiros
-                </span>
-              </span>
+
+            {/* Categoria */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <TagIcon /> Alterar Categoria
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+                {Object.values(CATEGORIES)
+                  .sort((a, b) => a.title.localeCompare(b.title))
+                  .map((category) => (
+                    <DropdownMenuItem
+                      key={category.slug}
+                      onClick={() =>
+                        runBulk(() =>
+                          handleBulkAction(targets, (action) => ({
+                            category: category.slug,
+                            time: getTimeForCategoryChange({
+                              fromCategory: action.category,
+                              toCategory: category.slug,
+                              currentTime: action.time,
+                            }),
+                          })),
+                        )
+                      }
+                    >
+                      <UIcons
+                        slug={category.slug}
+                        style={{
+                          color: category.color,
+                        }}
+                      />
+                      {category.title}
+                    </DropdownMenuItem>
+                  ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Prioridade */}
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <FlagIcon /> Alterar Prioridade
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                {Object.values(PRIORITIES).map((priority) => {
+                  const className =
+                    priority.slug === "low"
+                      ? "text-sky-700 dark:text-sky-400"
+                      : priority.slug === "high"
+                        ? "text-destructive"
+                        : "text-amber-700 dark:text-amber-400";
+                  return (
+                    <DropdownMenuItem
+                      key={priority.slug}
+                      className={className}
+                      onClick={() =>
+                        performBulkAction({
+                          priority: priority.slug,
+                        })
+                      }
+                    >
+                      <FlagIcon />
+                      {priority.title}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+
+            {/* Sprints — abre o dialog de atribuição de sprints */}
+            <DropdownMenuItem onClick={() => setSprintOpen(true)}>
+              <UIcons slug="sprint" /> Alterar Sprints
             </DropdownMenuItem>
-          )}
 
-          {/* Responsáveis — abre o dialog de seleção de pessoas */}
-          <DropdownMenuItem onClick={() => setResponsiblesOpen(true)}>
-            <UserIcon /> Alterar Responsáveis
-          </DropdownMenuItem>
+            {/* Data e Hora */}
+            <DropdownMenuItem onClick={() => setDateTimeOpen(true)}>
+              <CalendarIcon /> Alterar Data e Hora
+            </DropdownMenuItem>
+
+            {/* Tópico — só para ações com exatamente os mesmos parceiros */}
+            {sharedPartnerSlugs ? (
+              <DropdownMenuSub>
+                <DropdownMenuSubTrigger>
+                  <PaletteIcon /> Alterar Tópico
+                </DropdownMenuSubTrigger>
+                <DropdownMenuSubContent className="max-h-72 overflow-y-auto">
+                  <DropdownMenuItem onClick={() => applyTopic(null)}>
+                    Sem tópico
+                  </DropdownMenuItem>
+                  {topicGroups.flatMap((group) =>
+                    group.topics.map((topic) => (
+                      <DropdownMenuItem
+                        key={topic.id}
+                        onClick={() => applyTopic(topic.id)}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="size-3 shrink-0 rounded-full border border-border"
+                          style={{ backgroundColor: topic.color }}
+                        />
+                        <span className="truncate">
+                          {topicGroups.length > 1
+                            ? `${group.partner.title} · ${topic.title}`
+                            : topic.title}
+                        </span>
+                      </DropdownMenuItem>
+                    )),
+                  )}
+                  {topicGroups.every((group) => group.topics.length === 0) && (
+                    <DropdownMenuItem disabled>
+                      <span className="text-xs">
+                        Os parceiros não têm tópicos. Crie em Admin → Parceiro.
+                      </span>
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuSubContent>
+              </DropdownMenuSub>
+            ) : (
+              <DropdownMenuItem disabled>
+                <PaletteIcon />
+                <span className="flex min-w-0 flex-col">
+                  <span>Alterar Tópico</span>
+                  <span className="text-xs font-normal">
+                    Só funciona com ações dos mesmos parceiros
+                  </span>
+                </span>
+              </DropdownMenuItem>
+            )}
+
+            {/* Responsáveis — abre o dialog de seleção de pessoas */}
+            <DropdownMenuItem onClick={() => setResponsiblesOpen(true)}>
+              <UserIcon /> Alterar Responsáveis
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
 
-          {/* Arquivar — abre o dialog de confirmação */}
-          <DropdownMenuItem onClick={() => setArchiveOpen(true)}>
-            <ArchiveIcon /> Arquivar
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            {/* Arquivar — abre o dialog de confirmação */}
+            <DropdownMenuItem onClick={() => setArchiveOpen(true)}>
+              <ArchiveIcon /> Arquivar
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
 
           <DropdownMenuSeparator />
 
-          {/* Limpar Seleção */}
-          <DropdownMenuItem onClick={clearSelection}>
-            <XIcon /> Limpar Seleção
-          </DropdownMenuItem>
+          <DropdownMenuGroup>
+            {/* Limpar Seleção */}
+            <DropdownMenuItem onClick={clearSelection}>
+              <XIcon /> Limpar Seleção
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
         </DropdownMenuContent>
       </DropdownMenu>
     </>

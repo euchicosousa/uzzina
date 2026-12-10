@@ -43,7 +43,7 @@ export function ActionItemTitleInput({
           aria-label="Editar título da ação"
           data-action-item-title-input=""
           className={cn(
-            "-mx-1.5 -my-0.5 w-full px-1.5 py-0.5 text-[length:inherit] leading-[inherit] text-foreground outline-none",
+            "-mx-1.5 -my-0.5 w-full px-1.5 py-0.5 text-[length:inherit] leading-[inherit] outline-none",
             InputButtonClassName,
           )}
           onBlur={() => {

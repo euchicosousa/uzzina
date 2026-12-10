@@ -139,36 +139,35 @@ export function ActionItem({
       case VARIANT.block:
         return "flex-col gap-2 px-4 py-3";
       case VARIANT.timeline:
-        return "flex min-h-7 items-center rounded-xl px-[min(8px,10%)] py-1";
+        return "flex min-h-7 items-center px-[min(8px,10%)] py-1";
       // case VARIANT.line:
       default:
-        return "rounded-xl px-3 py-1 @xs:p-1";
+        return "px-3 py-1 @xs:p-1";
     }
   }, [variant]);
+  const effectivePhaseColor =
+    variant === VARIANT.timeline
+      ? showPhaseColor === "vivid"
+        ? "vivid"
+        : "soft"
+      : showPhaseColor;
+  // Late keeps its own background; an unknown legacy phase keeps the default.
+  const phaseColor =
+    effectivePhaseColor !== "off" && !(showLate && isLate)
+      ? (phaseColorOverride ?? currentPhase?.color)
+      : undefined;
   const bgClasses = useMemo(() => {
-    let baseStyles = `
-    text-foreground
-    bg-card
-    transition-[color,background-color,border-color,box-shadow,padding]
-    duration-500
-    motion-reduce:transition-none
-    shadow-xs
-    border-t
-    border-t border-white/50 dark:border-white/15
-    z-0
-    ring-1 ring-foreground/10
-    hover:z-10
-    hover:shadow-md
-    hover:bg-secondary
-    `;
+    const isLateShown = showLate && isLate;
+    let baseStyles = cn(
+      "transition-[color,background-color,border-color,box-shadow] duration-300 hover:duration-800 ease-(--ease-out) motion-reduce:transition-none shadow-xs border-t border-white/50 dark:border-white/15 z-0 ring-1 hover:z-10 hover:shadow-lg",
+      !phaseColor &&
+      !isLateShown &&
+      "text-foreground bg-muted ring-foreground/10 hover:bg-secondary",
+    );
 
     // 1. Determine base background/text colors based on priority states
-    const isLateShown = showLate && isLate;
     if (isLateShown) {
-      baseStyles = cn(
-        baseStyles,
-        "late-surface text-destructive hover:bg-destructive/15 ring-1 ring-destructive/40",
-      );
+      baseStyles = cn(baseStyles, "late-surface");
     }
     // Sprint keeps its thicker ring; a late action keeps it red.
     if (showSprint && person && isSprint(action, person)) {
@@ -183,26 +182,15 @@ export function ActionItem({
       baseStyles = cn(baseStyles, "z-100");
     }
     return baseStyles;
-  }, [isEditing, showLate, isLate, action, person, showSprint]);
-  const effectivePhaseColor =
-    variant === VARIANT.timeline
-      ? showPhaseColor === "vivid"
-        ? "vivid"
-        : "soft"
-      : showPhaseColor;
-  // Late keeps its own background; an unknown legacy phase keeps the default.
-  const phaseColor =
-    effectivePhaseColor !== "off" && !(showLate && isLate)
-      ? (phaseColorOverride ?? currentPhase?.color)
-      : undefined;
+  }, [isEditing, showLate, isLate, action, person, showSprint, phaseColor]);
   const content = (
     <div
       className={cn(
-        "group/action @container relative shrink-0 cursor-pointer overflow-hidden rounded-2xl [&_[data-slot=avatar-fallback]]:border [&_[data-slot=avatar-fallback]]:border-border [&_[data-slot=avatar-fallback]]:bg-transparent",
+        "group/action @container relative shrink-0 cursor-pointer overflow-hidden rounded-(--u-radius-md) [&_[data-slot=avatar-fallback]]:border [&_[data-slot=avatar-fallback]]:border-border [&_[data-slot=avatar-fallback]]:bg-transparent",
         variantClasses,
         bgClasses,
         phaseColor &&
-          (effectivePhaseColor === "vivid" ? "phase-vivid" : "phase-surface"),
+        (effectivePhaseColor === "vivid" ? "phase-vivid" : "phase-surface"),
         className,
         isDragging && "cursor-grabbing",
         isSelectionMode && variant !== VARIANT.content && "pl-8",
@@ -267,7 +255,7 @@ export function ActionItem({
           aria-hidden="true"
           inert
           className={cn(
-            "absolute z-20 flex items-center justify-center transition-all",
+            "absolute z-20 flex items-center justify-center transition-[transform,opacity] duration-150 ease-(--ease-out)",
             variant !== VARIANT.content
               ? "top-1/2 left-2.5 -translate-y-1/2"
               : isSelected

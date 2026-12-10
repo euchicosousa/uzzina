@@ -244,7 +244,6 @@ function DashLayout() {
 
           <Button
             aria-label="Sair"
-            className="shrink-0 gap-2 px-2 sm:px-3"
             onClick={handleLogout}
             size="sm"
             variant="ghost"

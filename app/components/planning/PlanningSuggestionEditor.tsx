@@ -88,7 +88,7 @@ export function PlanningSuggestionEditor({
       }}
       open
     >
-      <DialogContent className="sm:max-w-lg" showCloseButton={!isSaving}>
+      <DialogContent showCloseButton={!isSaving} size="lg">
         <DialogHeader>
           <DialogTitle>Editar sugestão</DialogTitle>
         </DialogHeader>

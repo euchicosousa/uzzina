@@ -241,7 +241,7 @@ export function UPhaseCombobox({
           )
         }
       />
-      <PopoverContent className="w-56 overflow-hidden p-0">
+      <PopoverContent size="sm">
         <Command
           onKeyDownCapture={(event) => {
             shiftKeyRef.current = event.shiftKey;
@@ -285,7 +285,6 @@ export function UPhaseCombobox({
                 return (
                   <CommandItem
                     key={phase.slug}
-                    className="flex cursor-pointer items-center gap-2"
                     data-checked={isSelected ? "true" : undefined}
                     value={`${phase.title} ${phase.slug}`}
                     onSelect={() =>

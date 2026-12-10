@@ -55,7 +55,7 @@ export function PartnerDeleteConfirmDialog({
       }}
       open={isOpen}
     >
-      <DialogContent className="sm:max-w-lg" showCloseButton={!isDeleting}>
+      <DialogContent showCloseButton={!isDeleting} size="lg">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>

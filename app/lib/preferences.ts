@@ -5,8 +5,17 @@ import {
 } from "./action-ai-models";
 import { publicAIModels } from "./ai-model-registry";
 import type { PhaseColorMode } from "./CONSTANTS";
+import type { MenuAppearance } from "./shadcn-appearance";
+import {
+  DEFAULT_BASE_ID,
+  DEFAULT_PRIMARY_ID,
+  isThemeBaseId,
+  isThemePrimaryId,
+  type ThemeBaseId,
+  type ThemePrimaryId,
+} from "./uzzina-themes";
 
-const DEFAULT_PALETTE_ID = "default";
+const DEFAULT_PALETTE_ID: ThemePrimaryId = DEFAULT_PRIMARY_ID;
 
 export type TodayViewMode =
   "kanban" | "feed" | "categories" | "partners" | "priority" | "timeline";
@@ -73,8 +82,12 @@ function resolveDefaultModel(
 
 export type UserPreferences = {
   theme: "light" | "dark" | "system";
-  /** Id of the chosen palette (stable when palettes are removed or reordered). */
-  themeColor: string;
+  /** Id of the chosen primary color (stable across palette updates). */
+  themeColor: ThemePrimaryId;
+  /** Id of the chosen neutral base surface. */
+  themeBase: ThemeBaseId;
+  /** Floating menu backdrop style. */
+  menuAppearance: MenuAppearance;
   defaultViewVariant: "line" | "block" | "content";
   defaultTodayView: TodayViewMode;
   showInstagramSidebar: boolean;
@@ -95,6 +108,8 @@ export type UserPreferences = {
 const DEFAULT_PREFERENCES: UserPreferences = {
   theme: "system",
   themeColor: DEFAULT_PALETTE_ID,
+  themeBase: DEFAULT_BASE_ID,
+  menuAppearance: "solid",
   defaultViewVariant: "line",
   defaultTodayView: "partners",
   showInstagramSidebar: true,
@@ -112,6 +127,8 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 export type SerializedPreferences = {
   theme?: string;
   themeColor?: unknown;
+  themeBase?: unknown;
+  menuAppearance?: unknown;
   /** Legacy position in the old 11-palette order; read only, never written. */
   themeColorIndex?: unknown;
   defaultViewVariant?: string;
@@ -157,14 +174,29 @@ export const LEGACY_PALETTE_ORDER = [
 export function resolvePaletteId(
   themeColor: unknown,
   legacyIndex?: unknown,
-): string {
-  if (typeof themeColor === "string" && themeColor.trim().length > 0) {
+): ThemePrimaryId {
+  if (isThemePrimaryId(themeColor)) {
     return themeColor;
   }
   if (typeof legacyIndex === "number" && Number.isInteger(legacyIndex)) {
-    return LEGACY_PALETTE_ORDER[legacyIndex] ?? DEFAULT_PALETTE_ID;
+    const legacy = LEGACY_PALETTE_ORDER[legacyIndex];
+    if (isThemePrimaryId(legacy)) return legacy;
   }
   return DEFAULT_PALETTE_ID;
+}
+
+export function resolveThemeBaseId(
+  themeBase: unknown,
+  resolvedPrimary: ThemePrimaryId,
+): ThemeBaseId {
+  if (isThemeBaseId(themeBase)) {
+    return themeBase;
+  }
+  // Legacy users who had the pink Fúcsia ("magenta") palette keep the Fúcsia base by default.
+  if (resolvedPrimary === "magenta") {
+    return "fuchsia";
+  }
+  return DEFAULT_BASE_ID;
 }
 
 export function getUserPreferences(person?: {
@@ -179,6 +211,11 @@ export function getUserPreferences(person?: {
   const contentModels = parseTaskModels(prefs.contentModels);
   const captionModels = parseTaskModels(prefs.captionModels);
 
+  const resolvedPrimary = resolvePaletteId(
+    prefs.themeColor,
+    prefs.themeColorIndex,
+  );
+
   return {
     theme:
       prefs.theme === "light" ||
@@ -186,7 +223,10 @@ export function getUserPreferences(person?: {
       prefs.theme === "system"
         ? prefs.theme
         : DEFAULT_PREFERENCES.theme,
-    themeColor: resolvePaletteId(prefs.themeColor, prefs.themeColorIndex),
+    themeColor: resolvedPrimary,
+    themeBase: resolveThemeBaseId(prefs.themeBase, resolvedPrimary),
+    menuAppearance:
+      prefs.menuAppearance === "translucent" ? "translucent" : "solid",
     defaultViewVariant:
       prefs.defaultViewVariant === "line" ||
       prefs.defaultViewVariant === "block" ||

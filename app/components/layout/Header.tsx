@@ -79,6 +79,8 @@ import {
 import {
   Popover,
   PopoverContent,
+  PopoverFooter,
+  PopoverHeader,
   PopoverTrigger,
 } from "~/components/ui/popover";
 import { UAvatar } from "../uzzina/UAvatar";
@@ -443,7 +445,7 @@ export function Header({
                     : "Notificações"
                 }
                 className="relative"
-                size="icon-sm"
+                size="icon"
                 variant="ghost"
               />
             }
@@ -455,24 +457,19 @@ export function Header({
               </Badge>
             ) : null}
           </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            className="w-80 overflow-hidden p-0 sm:w-96"
-            side="bottom"
-          >
-            <div className="flex items-center justify-between border-b bg-muted/50 px-4 py-3">
-              <h5 className="text-sm font-semibold">Notificações</h5>
+          <PopoverContent align="end" side="bottom" size="xl">
+            <PopoverHeader className="flex-row items-center justify-between">
+              <span>Notificações</span>
               {unreadCount > 0 && (
                 <Button
-                  className="h-auto p-0 font-normal"
                   onClick={() => markAllAsRead()}
-                  size="xs"
+                  size="default"
                   variant="link"
                 >
                   Marcar todas como lidas
                 </Button>
               )}
-            </div>
+            </PopoverHeader>
             <div className="max-h-75 divide-y divide-border overflow-y-auto">
               {notifications.length === 0 ? (
                 <div className="p-8 text-center text-sm text-muted-foreground">
@@ -516,7 +513,7 @@ export function Header({
                 })
               )}
             </div>
-            <div className="border-t bg-muted/50 p-2 text-center">
+            <PopoverFooter className="text-center">
               <Link
                 className="block w-full py-1 text-sm hover:underline"
                 onClick={guardLinkClick("/app/notifications")}
@@ -524,7 +521,7 @@ export function Header({
               >
                 Ver todas as notificações →
               </Link>
-            </div>
+            </PopoverFooter>
           </PopoverContent>
         </Popover>
 
@@ -579,8 +576,8 @@ export const HeaderMenu = ({
       >
         <UAvatar fallback={person.short} image={person.image} size={SIZE.md} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64 p-0" side="bottom">
-        <DropdownMenuGroup className="p-1">
+      <DropdownMenuContent align="end" side="bottom">
+        <DropdownMenuGroup>
           {hasError && (
             <DropdownMenuItem onClick={retry}>
               Tentar salvar preferências
@@ -599,7 +596,7 @@ export const HeaderMenu = ({
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuGroup className="p-1">
+        <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => onNavigate("/app/leads")}>
             <UsersIcon className="size-4" />
             Leads
@@ -628,7 +625,7 @@ export const HeaderMenu = ({
         {person.admin && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuGroup className="relative -mt-2 bg-muted/50 p-1">
+            <DropdownMenuGroup className="bg-muted/50">
               <DropdownMenuLabel>Admin</DropdownMenuLabel>
               <DropdownMenuItem
                 onClick={() => onNavigate("/app/admin/partners")}

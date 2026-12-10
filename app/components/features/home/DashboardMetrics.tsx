@@ -150,7 +150,7 @@ export function DashboardMetrics({
             render={
               <Button
                 aria-label="Ver métricas"
-                size="icon-sm"
+                size="icon"
                 type="button"
                 variant="ghost"
               />
@@ -158,7 +158,7 @@ export function DashboardMetrics({
           >
             <BarChart3Icon className="size-4" />
           </PopoverTrigger>
-          <PopoverContent className="flex w-60 flex-col gap-2 p-2">
+          <PopoverContent>
             {showToday && (
               <MetricPill
                 actions={stats.today.actions}
@@ -233,7 +233,7 @@ const ProgressBar = ({
         return (
           <div
             key={key}
-            className="h-full transition-all duration-300 ease-in-out first:rounded-l-full last:rounded-r-full"
+            className="h-full transition-[width,background-color] duration-300 ease-(--ease-in-out) first:rounded-l-full last:rounded-r-full"
             style={{
               width: `${pct}%`,
               backgroundColor: phaseInfo.color,

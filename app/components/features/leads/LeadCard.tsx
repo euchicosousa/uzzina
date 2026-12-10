@@ -18,7 +18,7 @@ export function LeadCard({ lead, isSelected, onClick }: LeadCardProps) {
   return (
     <button
       className={cn(
-        "flex w-full cursor-pointer flex-col gap-2 rounded-2xl p-4 text-left font-normal transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "flex w-full cursor-pointer flex-col gap-2 rounded-2xl p-4 text-left font-normal transition-colors duration-150 ease-out outline-none focus-visible:ring-2 focus-visible:ring-ring",
         isSelected ? "bg-primary text-background" : "hover:bg-secondary",
       )}
       data-lead-id={lead.id}

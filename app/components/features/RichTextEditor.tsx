@@ -605,7 +605,7 @@ export function RichTextEditor({
     <EditorContext.Provider value={providedValue}>
       <div
         className={cn(
-          "flex h-full w-full flex-col transition-all duration-200",
+          "flex h-full w-full flex-col transition-colors duration-150 ease-out",
           className,
         )}
         onFocusCapture={(event) => {
@@ -681,7 +681,7 @@ export function RichTextEditor({
         <TiptapToolbar editor={editor} isRounded={isRounded} />
         {editor && (
           <BubbleMenuComponent
-            className="flex items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg"
+            className="enter-bubble flex items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg"
             data-editor-context-toolbar
             editor={editor}
             tabIndex={-1}

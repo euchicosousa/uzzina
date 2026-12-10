@@ -854,12 +854,12 @@ export function TimelineGrid({
         <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex w-32 flex-row items-center gap-2 lg:w-48 xl:w-80">
-              <span className="shrink-0 text-sm font-medium text-foreground tabular-nums">
+              <span className="shrink-0 text-sm font-medium text-foreground tabular-nums w-10">
                 {zoomPercent}%
               </span>
               <Slider
                 aria-label="Zoom da linha do tempo"
-                className="flex-1"
+                className="flex-1 **:data-[slot=slider-track]:h-1"
                 max={200}
                 min={minZoomPercent}
                 onValueChange={(nextValue) => {
@@ -884,7 +884,7 @@ export function TimelineGrid({
                         visibleActions.length === 0 || viewportWidth === 0
                       }
                       onClick={() => fitActions(false)}
-                      size="icon-sm"
+                      size="icon"
                       variant="secondary"
                     />
                   }
@@ -902,7 +902,7 @@ export function TimelineGrid({
                         visibleActions.length === 0 || viewportWidth === 0
                       }
                       onClick={() => fitActions(true)}
-                      size="icon-sm"
+                      size="icon"
                       variant="secondary"
                     />
                   }
@@ -924,7 +924,7 @@ export function TimelineGrid({
                         setNowMinutes(getCurrentMinutesOfDay());
                         setCamera({ scale: TIMELINE_PX_PER_MINUTE });
                       }}
-                      size="icon-sm"
+                      size="icon"
                       variant="secondary"
                     />
                   }
@@ -940,7 +940,7 @@ export function TimelineGrid({
               mode="responsibles"
               onSelect={setSelectedUserIds}
               selectedResponsibles={effectiveSelectedUserIds}
-              size="sm"
+              size="default"
               variant="ghost"
             />
           )}
@@ -1088,7 +1088,7 @@ export function TimelineGrid({
                         {showNowLine && (
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-primary"
+                            className="pointer-events-none absolute inset-y-0 z-20 w-0.5 -translate-x-1/2 bg-primary"
                             style={{ left: `${nowLeftPx}px` }}
                           />
                         )}

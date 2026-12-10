@@ -110,9 +110,7 @@ export function UPartnersCombobox({
         }
       >
         {hasSelection ? (
-          <AvatarGroup
-            title={currentPartners.map((p) => p.short).join(", ")}
-          >
+          <AvatarGroup title={currentPartners.map((p) => p.short).join(", ")}>
             {currentPartners.slice(0, 2).map((partner) => (
               <UAvatar
                 key={partner.id}
@@ -140,7 +138,7 @@ export function UPartnersCombobox({
         )}
       </PopoverTrigger>
 
-      <PopoverContent className="w-72 overflow-hidden p-0">
+      <PopoverContent size="lg">
         <Command
           onKeyDownCapture={(event) => {
             shiftKeyRef.current = event.shiftKey;
@@ -173,7 +171,6 @@ export function UPartnersCombobox({
               {partners.map((partner) => (
                 <CommandItem
                   key={partner.id}
-                  className="flex cursor-pointer items-center gap-2"
                   data-checked={
                     selectedPartners.includes(partner.slug) ? "true" : undefined
                   }

@@ -160,12 +160,7 @@ export function UAIModelSelect({
           )}
         </span>
       </PopoverTrigger>
-      <PopoverContent
-        align="end"
-        aria-label={ariaLabel}
-        className="w-64 overflow-hidden p-0"
-        side="bottom"
-      >
+      <PopoverContent align="end" aria-label={ariaLabel} side="bottom">
         <Command>
           <CommandInput placeholder="Buscar modelo ou provedor…" />
           <CommandList aria-label="Modelos de IA">
@@ -181,7 +176,6 @@ export function UAIModelSelect({
                   {providerModels.map((model) => (
                     <CommandItem
                       key={model.id}
-                      className="h-10"
                       data-checked={model.id === value ? "true" : undefined}
                       disabled={model.isDisabled}
                       value={`${model.name} ${providers[provider]} ${model.id}`}

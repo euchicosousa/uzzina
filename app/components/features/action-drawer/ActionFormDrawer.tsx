@@ -65,6 +65,7 @@ import { ButtonGroup } from "~/components/ui/button-group";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogDescription,
   DialogFooter,
@@ -231,7 +232,7 @@ export function ActionFormDrawer({
       initialAction: RawAction,
       writeFn: async (payload: Record<string, unknown>) =>
         (await handleAction(payload as unknown as SingleActionInput)) as
-          Action | null | undefined,
+        Action | null | undefined,
     });
   }
 
@@ -496,7 +497,7 @@ export function ActionFormDrawer({
         if (coordinatorRef.current?.getState().status !== "conflict") {
           setStrategySelectionError(
             coordinatorRef.current?.getState().errorMessage ||
-              "Não foi possível salvar a seleção.",
+            "Não foi possível salvar a seleção.",
           );
         }
         return false;
@@ -578,7 +579,7 @@ export function ActionFormDrawer({
     strategyGeneration.phase === "generating"
       ? "generating"
       : !durableStrategies.reconciled &&
-          strategyGeneration.phase === "generation-error"
+        strategyGeneration.phase === "generation-error"
         ? "error"
         : durableStrategies.pending
           ? durableStrategies.operation?.state === "generated"
@@ -744,7 +745,7 @@ export function ActionFormDrawer({
   // One authorized read per opening of an existing action. The form stays
   // editable meanwhile; a newer row is only offered for comparison.
   const isCheckingRef = useRef(false);
-  const checkRemoteVersionRef = useRef<() => Promise<void>>(async () => {});
+  const checkRemoteVersionRef = useRef<() => Promise<void>>(async () => { });
   const [isSyncingStrategies, setIsSyncingStrategies] = useState(false);
   const checkRemoteVersion = useCallback(
     async (expectedStrategies?: StrategyItem[]) => {
@@ -812,7 +813,7 @@ export function ActionFormDrawer({
           ) &&
           normalize(descriptionRef.current) === normalize(base.description) &&
           normalize(contentDescriptionRef.current) ===
-            normalize(base.content_description);
+          normalize(base.content_description);
         if (isClean && coordinator.adoptRemoteVersion(remote)) {
           syncFieldsFromBase(remote, {});
           setFocusRestoreRequest((request) => request + 1);
@@ -1005,8 +1006,8 @@ export function ActionFormDrawer({
       const editor =
         last instanceof HTMLElement && last.matches(".tiptap")
           ? content.querySelector<HTMLElement>(
-              '.tiptap[contenteditable="true"]',
-            )
+            '.tiptap[contenteditable="true"]',
+          )
           : null;
       const target =
         editor ??
@@ -1041,9 +1042,9 @@ export function ActionFormDrawer({
           ...prev,
           color:
             !prev.color ||
-            prev.color === "#999999" ||
-            prev.color === "#666666" ||
-            prev.color === "#666"
+              prev.color === "#999999" ||
+              prev.color === "#666666" ||
+              prev.color === "#666"
               ? newColor
               : prev.color,
           responsibles:
@@ -1071,7 +1072,7 @@ export function ActionFormDrawer({
       {/* Layout-neutral wrapper so the whole form can be made inert. */}
       <div className="contents" inert={blocked}>
         {RawAction.archived && (
-          <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-destructive/10 dark:bg-destructive/20 p-2 text-sm font-medium text-destructive">
+          <div className="flex shrink-0 items-center justify-center gap-2 border-b bg-destructive/10 p-2 text-sm font-medium text-destructive dark:bg-destructive/20">
             <ArchiveIcon className="size-4" />
             Esta ação está arquivada.
             <Button
@@ -1097,7 +1098,7 @@ export function ActionFormDrawer({
         {coordinatorState.status === "conflict" && (
           <div
             data-testid="drawer-conflict-banner"
-            className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 dark:bg-amber-500/15 p-3 text-sm font-medium text-amber-700 dark:text-amber-400"
+            className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 p-3 text-sm font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1124,7 +1125,7 @@ export function ActionFormDrawer({
           coordinatorState.status !== "conflict" && (
             <div
               data-testid="drawer-remote-version-banner"
-              className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 dark:bg-amber-500/15 p-3 text-sm font-medium text-amber-700 dark:text-amber-400"
+              className="flex shrink-0 items-center justify-between gap-3 border-b bg-amber-500/10 p-3 text-sm font-medium text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
             >
               <div className="flex min-w-0 items-center gap-2">
                 <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1149,7 +1150,7 @@ export function ActionFormDrawer({
         {coordinatorState.unavailable && (
           <p
             data-testid="drawer-unavailable-banner"
-            className="shrink-0 border-b bg-destructive/10 dark:bg-destructive/20 p-3 text-sm font-medium text-destructive"
+            className="shrink-0 border-b bg-destructive/10 p-3 text-sm font-medium text-destructive dark:bg-destructive/20"
             role="alert"
           >
             Esta ação não está disponível ou você não tem acesso a ela.
@@ -1159,7 +1160,7 @@ export function ActionFormDrawer({
         {coordinatorState.status === "error" && (
           <div
             data-testid="drawer-error-banner"
-            className="flex shrink-0 items-center justify-between gap-3 border-b bg-destructive/10 dark:bg-destructive/20 p-3 text-sm font-medium text-destructive"
+            className="flex shrink-0 items-center justify-between gap-3 border-b bg-destructive/10 p-3 text-sm font-medium text-destructive dark:bg-destructive/20"
           >
             <div className="flex min-w-0 items-center gap-2">
               <AlertTriangleIcon className="size-4 shrink-0" />
@@ -1193,11 +1194,11 @@ export function ActionFormDrawer({
             )
               setView(value);
           }}
-          className="min-h-0 flex-1"
+          className="min-h-0 flex-1 gap-0"
         >
           {/* Tabs */}
           <div
-            className="flex w-full shrink-0"
+            className="flex w-full shrink-0 items-center justify-between gap-2 border-b"
             data-drawer-navigation
             onKeyDownCapture={(event) => {
               // These view tabs keep the drawer's existing full Tab sequence;
@@ -1205,49 +1206,32 @@ export function ActionFormDrawer({
               if (event.key === "Tab") event.stopPropagation();
             }}
           >
-            <TabsList
-              aria-label="Seções da ação"
-              className="h-16 min-w-0 flex-1 rounded-none border-b p-0"
-              variant="line"
-            >
-              <TabsTrigger
-                value="essential"
-                tabIndex={0}
-                className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
-              >
-                <span className="truncate">ESSENCIAL</span>
+            <TabsList aria-label="Seções da ação" className="min-w-0 -mb-px">
+              <TabsTrigger value="essential" tabIndex={0}>
                 <HeartIcon className="size-4 shrink-0" />
+                <span className="truncate">Essencial</span>
               </TabsTrigger>
               {isSocialMediaContent(RawAction.category) && (
-                <TabsTrigger
-                  value="instagram"
-                  tabIndex={0}
-                  className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
-                >
-                  <span className="truncate">INSTAGRAM</span>
+                <TabsTrigger value="instagram" tabIndex={0}>
                   <UIcons className="size-4 shrink-0" slug="instagram" />
+                  <span className="truncate">Instagram</span>
                 </TabsTrigger>
               )}
-              <TabsTrigger
-                value="observations"
-                tabIndex={0}
-                className="h-full rounded-none px-2 py-3 text-xs sm:p-4 sm:text-sm"
-              >
-                <span className="truncate">OBSERVAÇÕES</span>
+              <TabsTrigger value="observations" tabIndex={0}>
                 <MessageSquareIcon className="size-4 shrink-0" />
+                <span className="truncate">Observações</span>
               </TabsTrigger>
             </TabsList>
             <Button
               aria-label="Fechar"
-              className="size-16 flex-none rounded-none border-b px-0"
+              className="shrink-0 mr-2"
               data-action-panel-close
-              data-focus-indicator="background"
               onClick={handleSafeClose}
-              size="icon-lg"
+              size="icon"
               type="button"
               variant="ghost"
             >
-              <XIcon className="size-4" />
+              <XIcon />
             </Button>
           </div>
 
@@ -1398,7 +1382,7 @@ export function ActionFormDrawer({
           if (!open && !isResolvingConflict) setComparison(null);
         }}
       >
-        <DialogContent className="sm:max-w-2xl" showCloseButton={false}>
+        <DialogContent showCloseButton={false} size="2xl">
           <DialogHeader>
             <DialogTitle>Comparar alterações</DialogTitle>
             <DialogDescription>
@@ -1455,8 +1439,8 @@ export function ActionFormDrawer({
           }
         }}
       >
-        <DialogContent className="flex max-h-[85dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-          <DialogHeader className="shrink-0 px-6 pt-6 sm:px-8 sm:pt-8">
+        <DialogContent size="2xl">
+          <DialogHeader>
             <DialogTitle className="text-2xl">
               5 Estratégias Sugeridas
             </DialogTitle>
@@ -1479,7 +1463,7 @@ export function ActionFormDrawer({
             ) : null}
           </DialogHeader>
           <UAIProgressBar isGenerating={isGenerating} />
-          <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-6 sm:px-8 sm:pb-8">
+          <DialogBody className="flex flex-col gap-4">
             {isSavingSelection && (
               <div
                 className="flex items-center gap-2 py-2 text-sm text-muted-foreground"
@@ -1498,7 +1482,7 @@ export function ActionFormDrawer({
               >
                 <div className="flex items-center gap-2">
                   <ULoader size="sm" />
-                  <span>
+                  <span className="shimmer">
                     {strategyStatus === "saving"
                       ? "Salvando estratégias…"
                       : isRecreating
@@ -1507,10 +1491,7 @@ export function ActionFormDrawer({
                   </span>
                 </div>
                 {isRecreating && (
-                  <Badge
-                    variant="outline"
-                    className="text-muted-foreground"
-                  >
+                  <Badge variant="outline" className="text-muted-foreground">
                     Resultado anterior
                   </Badge>
                 )}
@@ -1567,24 +1548,24 @@ export function ActionFormDrawer({
             )}
             {(strategyStatus === "conflict" ||
               coordinatorState.status === "conflict") && (
-              <div className="space-y-3 py-2" role="alert">
-                <p className="text-sm text-destructive">
-                  Conflito ao salvar a seleção: a ação foi alterada em outra
-                  sessão.
-                </p>
-                <Button
-                  disabled={isPending}
-                  type="button"
-                  onClick={() => {
-                    if (coordinatorState.remoteVersion) {
-                      setComparison(coordinatorState.remoteVersion);
-                    }
-                  }}
-                >
-                  Revisar conflito
-                </Button>
-              </div>
-            )}
+                <div className="space-y-3 py-2" role="alert">
+                  <p className="text-sm text-destructive">
+                    Conflito ao salvar a seleção: a ação foi alterada em outra
+                    sessão.
+                  </p>
+                  <Button
+                    disabled={isPending}
+                    type="button"
+                    onClick={() => {
+                      if (coordinatorState.remoteVersion) {
+                        setComparison(coordinatorState.remoteVersion);
+                      }
+                    }}
+                  >
+                    Revisar conflito
+                  </Button>
+                </div>
+              )}
             {strategyStatus === "unsaved" && (
               <div className="space-y-3 py-2">
                 <p role="alert" className="text-sm text-destructive">
@@ -1603,7 +1584,7 @@ export function ActionFormDrawer({
                   {isRetryingStrategy
                     ? "Aplicando…"
                     : coordinatorState.remoteVersion ||
-                        coordinatorState.status === "conflict"
+                      coordinatorState.status === "conflict"
                       ? "Revisar conflito"
                       : durableStrategies.operation?.result
                         ? durableStrategies.needsReview ||
@@ -1727,7 +1708,7 @@ export function ActionFormDrawer({
                 </AccordionItem>
               ))}
             </Accordion>
-          </div>
+          </DialogBody>
         </DialogContent>
       </Dialog>
     </ActionDrawerFocusScope>

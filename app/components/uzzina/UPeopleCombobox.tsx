@@ -253,7 +253,6 @@ export function UPeopleCombobox({
     return (
       <CommandItem
         key={targetPerson.id}
-        className="flex cursor-pointer items-center gap-2"
         data-checked={isSelected ? "true" : undefined}
         value={`${targetPerson.name} ${targetPerson.surname ?? ""} ${targetPerson.id}`}
         onSelect={() => handleSelect(targetPerson.user_id, shiftKeyRef.current)}
@@ -350,11 +349,7 @@ export function UPeopleCombobox({
         )}
       </PopoverTrigger>
 
-      <PopoverContent
-        align={align}
-        className="w-72 overflow-hidden p-0"
-        side={side}
-      >
+      <PopoverContent align={align} side={side} size="lg">
         <Command
           onKeyDownCapture={(event) => {
             shiftKeyRef.current = event.shiftKey;

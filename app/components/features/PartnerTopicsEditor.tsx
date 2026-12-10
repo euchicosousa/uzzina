@@ -11,7 +11,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "~/components/ui/dialog";
-import { Input } from "~/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "~/components/ui/input-group";
 import { UColorPickerDropdown } from "~/components/uzzina/UColorPickerDropdown";
 import { ULoader } from "~/components/uzzina/ULoader";
 import { useAppContext } from "~/contexts/AppContext";
@@ -175,7 +179,7 @@ export function PartnerTopicsEditor({
         }}
         open={pendingDelete !== null}
       >
-        <DialogContent className="sm:max-w-sm" showCloseButton={!isDeleting}>
+        <DialogContent showCloseButton={!isDeleting} size="sm">
           <DialogHeader>
             <DialogTitle>Excluir tópico</DialogTitle>
           </DialogHeader>
@@ -291,10 +295,9 @@ function TopicRow({
         value={color}
         variant="secondary"
       />
-      <div className="relative min-w-0 flex-1">
-        <Input
+      <InputGroup className="flex-1">
+        <InputGroupInput
           aria-label="Nome do tópico"
-          className="w-full pr-9"
           maxLength={MAX_TOPIC_TITLE_LENGTH}
           onBlur={() => {
             const next = title.trim();
@@ -309,11 +312,11 @@ function TopicRow({
           value={title}
         />
         {isSaving && (
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+          <InputGroupAddon align="inline-end">
             <ULoader />
-          </span>
+          </InputGroupAddon>
         )}
-      </div>
+      </InputGroup>
       <Button
         aria-label={`Excluir tópico ${topic.title}`}
         onClick={onDelete}

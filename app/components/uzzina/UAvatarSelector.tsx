@@ -60,7 +60,12 @@ export function UAvatarSelector({
     : isCompact
       ? "default"
       : "lg";
-  const toggleVariant = variant === "outline" ? "outline" : "default";
+  const toggleVariant =
+    variant === "outline"
+      ? "outline"
+      : variant === "secondary"
+        ? "secondary"
+        : "default";
 
   const toggleOption = (id: string) => {
     if (isDisabled) return;
@@ -99,8 +104,6 @@ export function UAvatarSelector({
             key={option.id}
             aria-label={showLabel ? undefined : option.title}
             className={cn(
-              variant === "secondary" &&
-                "bg-secondary hover:bg-secondary/80 aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary/90",
               !showLabel
                 ? "justify-self-center p-1"
                 : isCompact

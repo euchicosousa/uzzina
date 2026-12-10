@@ -306,7 +306,7 @@ export function HelpPage() {
           >
             <SelectTrigger
               aria-label="Ir para a seção"
-              className="w-full data-[size=default]:h-auto data-[size=default]:min-h-10 *:data-[slot=select-value]:line-clamp-none"
+              className="w-full"
             >
               <SelectValue className="min-w-0 wrap-anywhere whitespace-normal" />
             </SelectTrigger>

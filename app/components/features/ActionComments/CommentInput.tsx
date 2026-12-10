@@ -9,15 +9,18 @@ import {
   CommandList,
 } from "~/components/ui/command";
 import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupTextarea,
+} from "~/components/ui/input-group";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { Textarea } from "~/components/ui/textarea";
 import { AvatarGroup } from "~/components/ui/avatar";
 import { UAvatar } from "~/components/uzzina/UAvatar";
 import { SIZE } from "~/lib/CONSTANTS";
-import { cn } from "~/lib/utils";
 import { UserIcon } from "lucide-react";
 import { getFormattedPeopleName } from "~/utils/format";
 
@@ -69,10 +72,10 @@ export function CommentInput({
     selectedMentions.includes(p.user_id),
   );
   return (
-    <div className="relative flex flex-col gap-2 bg-input/30 px-5 py-4">
-      <Textarea
+    <InputGroup>
+      <InputGroupTextarea
         aria-label="Observação"
-        className="min-h-20 w-full rounded-none border-0 p-0 text-sm shadow-none"
+        className="min-h-20"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={handleKeyDown}
         disabled={isSubmitting}
@@ -80,7 +83,10 @@ export function CommentInput({
         value={value}
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <InputGroupAddon
+        align="block-end"
+        className="flex-wrap justify-between gap-3"
+      >
         {/* Seletor de Audiência e Notificação */}
         <div className="flex flex-wrap items-center gap-2">
           {allowAudienceToggle && (
@@ -88,12 +94,6 @@ export function CommentInput({
               size="sm"
               type="button"
               variant={isInternal ? "ghost" : "secondary"}
-              className={cn(
-                "gap-1.5 px-2 text-xs",
-                isInternal
-                  ? "text-muted-foreground hover:text-foreground"
-                  : "bg-amber-500/15 font-medium text-amber-700 hover:bg-amber-500/25 dark:text-amber-300",
-              )}
               onClick={() => setIsInternal(!isInternal)}
             >
               {isInternal ? (
@@ -140,17 +140,11 @@ export function CommentInput({
                 <span>{getFormattedPeopleName(selectedPeople)}</span>
               )}
             </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              className="w-64 overflow-hidden p-0"
-              side="bottom"
-            >
+            <PopoverContent align="start" side="bottom">
               <Command>
                 <CommandInput placeholder="Procurar membro..." />
-                <CommandList className="max-h-50">
-                  <CommandEmpty className="py-3 text-center text-xs">
-                    Nenhum membro encontrado.
-                  </CommandEmpty>
+                <CommandList>
+                  <CommandEmpty>Nenhum membro encontrado.</CommandEmpty>
                   {mentionablePeople.map((person) => {
                     const isSelected = selectedMentions.includes(
                       person.user_id,
@@ -158,7 +152,6 @@ export function CommentInput({
                     return (
                       <CommandItem
                         key={person.user_id}
-                        className="flex cursor-pointer items-center gap-2 px-2 py-1.5 text-xs"
                         data-checked={isSelected ? "true" : undefined}
                         value={`${person.name} ${person.surname ?? ""} ${person.user_id}`}
                         onSelect={() => toggleMention(person.user_id)}
@@ -206,7 +199,7 @@ export function CommentInput({
             <SendIcon className="size-3.5" />
           </Button>
         </div>
-      </div>
-    </div>
+      </InputGroupAddon>
+    </InputGroup>
   );
 }

@@ -94,7 +94,7 @@ export function HomeSprintView({ actions }: { actions: Action[] }) {
           {hasCustomOrder && (
             <Button
               onClick={clearOrder}
-              size="sm"
+              size="default"
               type="button"
               variant="destructive"
             >

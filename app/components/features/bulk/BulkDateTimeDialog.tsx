@@ -90,7 +90,7 @@ export function BulkDateTimeDialog({
 
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
-      <DialogContent className="sm:max-w-sm">
+      <DialogContent size="sm">
         <DialogHeader>
           <DialogTitle>Alterar Data e Hora</DialogTitle>
         </DialogHeader>
@@ -116,8 +116,8 @@ export function BulkDateTimeDialog({
             className={cn(
               "grid transition-[grid-template-rows,opacity] motion-reduce:transition-none",
               changeDate
-                ? "grid-rows-[1fr] opacity-100 duration-motion-base ease-motion-standard"
-                : "pointer-events-none grid-rows-[0fr] opacity-0 duration-motion-fast ease-motion-exit",
+                ? "duration-motion-base ease-motion-standard grid-rows-[1fr] opacity-100"
+                : "duration-motion-fast ease-motion-exit pointer-events-none grid-rows-[0fr] opacity-0",
             )}
           >
             <div className="min-h-0 overflow-hidden">
@@ -153,21 +153,20 @@ export function BulkDateTimeDialog({
             className={cn(
               "grid transition-[grid-template-rows,opacity] motion-reduce:transition-none",
               changeTime
-                ? "grid-rows-[1fr] opacity-100 duration-motion-base ease-motion-standard"
-                : "pointer-events-none grid-rows-[0fr] opacity-0 duration-motion-fast ease-motion-exit",
+                ? "duration-motion-base ease-motion-standard grid-rows-[1fr] opacity-100"
+                : "duration-motion-fast ease-motion-exit pointer-events-none grid-rows-[0fr] opacity-0",
             )}
           >
             <div className="min-h-0 overflow-hidden">
               <div className="flex items-center justify-between gap-3 py-1">
                 <Label
-                  className="text-muted-foreground shrink-0 text-xs font-semibold uppercase"
+                  className="shrink-0 text-xs font-semibold text-muted-foreground uppercase"
                   htmlFor={timeInputId}
                 >
                   Nova hora
                 </Label>
                 <Input
                   aria-label="Nova hora"
-                  className="h-8 w-auto"
                   id={timeInputId}
                   onChange={(e) => {
                     if (e.target.value) {

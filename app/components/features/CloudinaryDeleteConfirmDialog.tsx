@@ -69,7 +69,7 @@ export function CloudinaryDeleteConfirmDialog({
       }}
       open={isOpen}
     >
-      <DialogContent className="sm:max-w-lg" showCloseButton={!isDeleting}>
+      <DialogContent showCloseButton={!isDeleting} size="lg">
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>
@@ -90,7 +90,7 @@ export function CloudinaryDeleteConfirmDialog({
 
           <div className="flex flex-col gap-4">
             {affectedActionsCount > 0 ? (
-              <Alert className="border-amber-500/30/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400">
+              <Alert className="border-amber-500/30/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400">
                 <AlertTriangleIcon />
                 <AlertTitle>
                   Atenção: desvinculação automática em ações

@@ -73,7 +73,7 @@ export function HomeCalendarView({
               if (selected) setPeriod(selected);
             }}
             value={[period]}
-            size="sm"
+            size="default"
           >
             <ToggleGroupItem value="week" aria-label="Semana">
               <span className="hidden md:block">Semana</span>

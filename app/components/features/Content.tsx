@@ -75,8 +75,8 @@ function ContentBody({
     <div className={cn("relative", className)}>
       <div
         className={cn(
-          "aspect-4/5 overflow-hidden ring ring-border transition-opacity duration-500 group-hover/action:opacity-80",
-          !isSquared && "rounded-2xl",
+          "aspect-4/5 overflow-hidden ring ring-border transition-opacity duration-150 ease-out group-hover/action:opacity-80",
+          !isSquared && "rounded-(--u-radius-sm)",
         )}
       >
         {action.content_files?.length ? (

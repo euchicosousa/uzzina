@@ -78,11 +78,10 @@ function Login() {
               E-mail
             </Label>
             <InputGroup>
-              <InputGroupAddon align="inline-start" className="pr-1 pl-4">
+              <InputGroupAddon align="inline-start">
                 <AtSignIcon className="size-5 opacity-40" />
               </InputGroupAddon>
               <InputGroupInput
-                className="h-full px-3"
                 id="login-email"
                 name="email"
                 onChange={(e) => setEmail(e.target.value)}
@@ -107,11 +106,10 @@ function Login() {
               </Link>
             </div>
             <InputGroup>
-              <InputGroupAddon align="inline-start" className="pr-1 pl-4">
+              <InputGroupAddon align="inline-start">
                 <LockIcon className="size-5 opacity-40" />
               </InputGroupAddon>
               <InputGroupInput
-                className="h-full px-3"
                 id="login-password"
                 name="password"
                 onChange={(e) => setPassword(e.target.value)}
@@ -120,7 +118,7 @@ function Login() {
                 type={showPassword ? "text" : "password"}
                 value={password}
               />
-              <InputGroupAddon align="inline-end" className="pr-2 pl-1">
+              <InputGroupAddon align="inline-end">
                 <InputGroupButton
                   aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
                   onClick={() => setShowPassword(!showPassword)}

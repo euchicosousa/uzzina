@@ -56,14 +56,14 @@ export function UPaletteEditor({
   const [items, setItems] = useState<PaletteItem[]>(() =>
     initialColors && initialColors.length > 0
       ? initialColors.map((color) => {
-          const hex = safeColor(color);
-          return {
-            id: crypto.randomUUID(),
-            value: hex,
-            draft: hex,
-            isInvalid: false,
-          };
-        })
+        const hex = safeColor(color);
+        return {
+          id: crypto.randomUUID(),
+          value: hex,
+          draft: hex,
+          isInvalid: false,
+        };
+      })
       : [],
   );
 
@@ -121,11 +121,11 @@ export function UPaletteEditor({
       const next = prevItems.map((item) =>
         item.id === id
           ? {
-              ...item,
-              value: normalized,
-              draft: normalized,
-              isInvalid: false,
-            }
+            ...item,
+            value: normalized,
+            draft: normalized,
+            isInvalid: false,
+          }
           : item,
       );
       triggerChange(next);
@@ -297,7 +297,7 @@ function SortablePaletteItem({
         <Input
           aria-invalid={item.isInvalid ? "true" : undefined}
           aria-label={`Código Hexadecimal da Cor ${index + 1}`}
-          className="h-8 min-w-0 flex-1 font-mono text-xs uppercase"
+          className="min-w-0 flex-1 font-mono uppercase"
           disabled={disabled}
           id={`hex_${id}`}
           maxLength={9}
