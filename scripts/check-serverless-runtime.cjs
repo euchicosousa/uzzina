@@ -63,6 +63,7 @@ const { FileFsRef } = require("@vercel/build-utils");
       "api/partner-instagram-connection.ts",
       "api/instagram-publish.ts",
       "api/import-from-link.ts",
+      "api/mcp.ts",
       "app/lib/action-color.ts",
       "app/lib/cloudinary-audit-contract.ts",
       "app/lib/cloudinary-references.ts",
@@ -105,6 +106,9 @@ const { FileFsRef } = require("@vercel/build-utils");
       "server/cloudinary-audit-handler.ts",
       "server/partner-delete-handler.ts",
       "server/supabase-admin.ts",
+      "server/mcp/auth.ts",
+      "server/mcp/actions.ts",
+      "server/mcp/server.ts",
       "types/database.ts",
     ];
     const files = {};
@@ -161,6 +165,17 @@ const { FileFsRef } = require("@vercel/build-utils");
         };
         await request('OPTIONS', 405);
         ${["api/instagram-publish.ts", "api/import-from-link.ts"].includes(entrypoint) ? "await request('POST', 401);" : ""}
+        ${
+          entrypoint === "api/mcp.ts"
+            ? `
+          await request('POST', 503);
+          const metaRes = {headers: {}, setHeader(k, v) {this.headers[k] = v; return this;}, status(c) {this.code = c; return this;}, json(b) {this.body = b; return this;}};
+          await handler({method: 'GET', headers: {host: 'uzzina.vercel.app'}, query: {oauth: 'metadata'}, body: {}}, metaRes);
+          assert.equal(metaRes.code, 200);
+          assert.equal(metaRes.body.authorization_endpoint, 'https://uzzina.vercel.app/mcp-authorize');
+        `
+            : ""
+        }
         ${
           entrypoint === "api/ai.ts"
             ? `

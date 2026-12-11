@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as McpAuthorizeRouteImport } from './routes/mcp-authorize'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as DesignSystemRouteImport } from './routes/design-system'
@@ -41,6 +42,11 @@ import { Route as AppAdminPartnerSlugDeleteRouteImport } from './routes/app/admi
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpAuthorizeRoute = McpAuthorizeRouteImport.update({
+  id: '/mcp-authorize',
+  path: '/mcp-authorize',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp-authorize': typeof McpAuthorizeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp-authorize': typeof McpAuthorizeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/design-system': typeof DesignSystemRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mcp-authorize': typeof McpAuthorizeRoute
   '/reset-password': typeof ResetPasswordRoute
   '/app/help': typeof AppHelpRoute
   '/app/instagram': typeof AppInstagramRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/mcp-authorize'
     | '/reset-password'
     | '/app/help'
     | '/app/instagram'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/mcp-authorize'
     | '/reset-password'
     | '/app/help'
     | '/app/instagram'
@@ -336,6 +347,7 @@ export interface FileRouteTypes {
     | '/design-system'
     | '/forgot-password'
     | '/login'
+    | '/mcp-authorize'
     | '/reset-password'
     | '/app/help'
     | '/app/instagram'
@@ -367,6 +379,7 @@ export interface RootRouteChildren {
   DesignSystemRoute: typeof DesignSystemRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  McpAuthorizeRoute: typeof McpAuthorizeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
@@ -377,6 +390,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp-authorize': {
+      id: '/mcp-authorize'
+      path: '/mcp-authorize'
+      fullPath: '/mcp-authorize'
+      preLoaderRoute: typeof McpAuthorizeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -636,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   DesignSystemRoute: DesignSystemRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  McpAuthorizeRoute: McpAuthorizeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport

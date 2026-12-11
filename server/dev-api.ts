@@ -45,6 +45,19 @@ const HANDLERS: Record<string, HandlerRoute> = {
   "/api/partner-instagram-connection": {
     path: "./api/partner-instagram-connection.ts",
   },
+  "/api/mcp": { path: "./api/mcp.ts" },
+  "/.well-known/oauth-protected-resource": {
+    path: "./api/mcp.ts",
+    query: { oauth: "protected-resource" },
+  },
+  "/.well-known/oauth-protected-resource/api/mcp": {
+    path: "./api/mcp.ts",
+    query: { oauth: "protected-resource" },
+  },
+  "/.well-known/oauth-authorization-server": {
+    path: "./api/mcp.ts",
+    query: { oauth: "metadata" },
+  },
 };
 
 /** Local adapter for the same serverless handlers deployed to Vercel. */
@@ -75,7 +88,12 @@ export function createDevApiMiddleware(
           chunks.push(buffer);
         }
         const raw = Buffer.concat(chunks).toString("utf8");
-        body = raw ? JSON.parse(raw) : {};
+        const contentType = String(req.headers["content-type"] || "");
+        if (contentType.includes("application/x-www-form-urlencoded")) {
+          body = raw;
+        } else {
+          body = raw ? JSON.parse(raw) : {};
+        }
       } catch {
         res.writeHead(400, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ error: "JSON inválido." }));
@@ -91,11 +109,7 @@ export function createDevApiMiddleware(
           : [...(Array.isArray(previous) ? previous : [previous]), value];
     });
     Object.assign(query, route.query);
-    const response = {
-      setHeader: (key: string, value: string | string[] | number) => {
-        res.setHeader(key, value);
-        return response;
-      },
+    const response = Object.assign(res, {
       status: (code: number) => {
         res.statusCode = code;
         return response;
@@ -105,7 +119,7 @@ export function createDevApiMiddleware(
         res.end(JSON.stringify(data));
         return response;
       },
-    };
+    });
     try {
       const handler = await loadHandler(route.path);
       await handler(
