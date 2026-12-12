@@ -100,9 +100,11 @@ export type UserPreferences = {
   defaultStrategyModel?: ActionAIModelId;
   defaultContentModel?: ActionAIModelId;
   defaultCaptionModel?: ActionAIModelId;
+  defaultPlanningModel?: ActionAIModelId;
   strategyModels: ActionAIModelId[];
   contentModels: ActionAIModelId[];
   captionModels: ActionAIModelId[];
+  planningModels: ActionAIModelId[];
 };
 
 const DEFAULT_PREFERENCES: UserPreferences = {
@@ -119,9 +121,11 @@ const DEFAULT_PREFERENCES: UserPreferences = {
   strategyModels: [...DEFAULT_TASK_AI_MODELS],
   contentModels: [...DEFAULT_TASK_AI_MODELS],
   captionModels: [...DEFAULT_TASK_AI_MODELS],
+  planningModels: [...DEFAULT_TASK_AI_MODELS],
   defaultStrategyModel: lunaModelId,
   defaultContentModel: lunaModelId,
   defaultCaptionModel: lunaModelId,
+  defaultPlanningModel: lunaModelId,
 };
 
 export type SerializedPreferences = {
@@ -140,9 +144,11 @@ export type SerializedPreferences = {
   defaultStrategyModel?: unknown;
   defaultContentModel?: unknown;
   defaultCaptionModel?: unknown;
+  defaultPlanningModel?: unknown;
   strategyModels?: unknown;
   contentModels?: unknown;
   captionModels?: unknown;
+  planningModels?: unknown;
 };
 
 /**
@@ -210,6 +216,7 @@ export function getUserPreferences(person?: {
   const strategyModels = parseTaskModels(prefs.strategyModels);
   const contentModels = parseTaskModels(prefs.contentModels);
   const captionModels = parseTaskModels(prefs.captionModels);
+  const planningModels = parseTaskModels(prefs.planningModels);
 
   const resolvedPrimary = resolvePaletteId(
     prefs.themeColor,
@@ -252,6 +259,7 @@ export function getUserPreferences(person?: {
     strategyModels,
     contentModels,
     captionModels,
+    planningModels,
     defaultStrategyModel: resolveDefaultModel(
       prefs.defaultStrategyModel,
       strategyModels,
@@ -263,6 +271,10 @@ export function getUserPreferences(person?: {
     defaultCaptionModel: resolveDefaultModel(
       prefs.defaultCaptionModel,
       captionModels,
+    ),
+    defaultPlanningModel: resolveDefaultModel(
+      prefs.defaultPlanningModel,
+      planningModels,
     ),
   };
 }

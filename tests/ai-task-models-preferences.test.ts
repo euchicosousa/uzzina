@@ -38,32 +38,41 @@ describe("IA-M06: preferências de modelos de IA por tarefa", () => {
     expect(prefs.strategyModels).toEqual([...DEFAULT_TASK_AI_MODELS]);
     expect(prefs.contentModels).toEqual([...DEFAULT_TASK_AI_MODELS]);
     expect(prefs.captionModels).toEqual([...DEFAULT_TASK_AI_MODELS]);
+    expect(prefs.planningModels).toEqual([...DEFAULT_TASK_AI_MODELS]);
     expect(prefs.defaultStrategyModel).toBe(lunaModelId);
     expect(prefs.defaultContentModel).toBe(lunaModelId);
     expect(prefs.defaultCaptionModel).toBe(lunaModelId);
+    expect(prefs.defaultPlanningModel).toBe(lunaModelId);
   });
 
   test("getUserPreferences preserva tarefas com modelos selecionados", () => {
     const prefs = getUserPreferences({
       preferences: {
         strategyModels: ["gpt-6.1-terra", "claude-opus-5-5"],
-        contentModels: ["gpt-6.1-sol"],
+        contentModels: ["gpt-6.2-sol"],
         captionModels: ["claude-haiku-5-5", "claude-sonnet-5-5"],
+        planningModels: ["gpt-6.3-astra", "claude-sonnet-5-5"],
         defaultStrategyModel: "claude-opus-5-5",
-        defaultContentModel: "gpt-6.1-sol",
+        defaultContentModel: "gpt-6.2-sol",
         defaultCaptionModel: "claude-sonnet-5-5",
+        defaultPlanningModel: "gpt-6.3-astra",
       },
     });
 
     expect(prefs.strategyModels).toEqual(["gpt-6.1-terra", "claude-opus-5-5"]);
-    expect(prefs.contentModels).toEqual(["gpt-6.1-sol"]);
+    expect(prefs.contentModels).toEqual(["gpt-6.2-sol"]);
     expect(prefs.captionModels).toEqual([
       "claude-haiku-5-5",
       "claude-sonnet-5-5",
     ]);
+    expect(prefs.planningModels).toEqual([
+      "gpt-6.3-astra",
+      "claude-sonnet-5-5",
+    ]);
     expect(prefs.defaultStrategyModel).toBe("claude-opus-5-5");
-    expect(prefs.defaultContentModel).toBe("gpt-6.1-sol");
+    expect(prefs.defaultContentModel).toBe("gpt-6.2-sol");
     expect(prefs.defaultCaptionModel).toBe("claude-sonnet-5-5");
+    expect(prefs.defaultPlanningModel).toBe("gpt-6.3-astra");
   });
 
   test("getUserPreferences ajusta o padrão para Luna se o modelo salvo não estiver entre os permitidos", () => {

@@ -2,7 +2,7 @@ import { defineConfig, loadEnv, type Plugin } from "vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { createDevApiMiddleware } from "./server/dev-api";
+import { createDevApiMiddleware } from "./server/dev-api.ts";
 
 function localApiPlugin(): Plugin {
   return {

@@ -139,13 +139,13 @@ function PlanningPage() {
   useFillScrollViewport(pageRef);
   const navigate = useNavigate({ from: "/app/planejamento" });
   const leaveOpenActions = useLeaveOpenActions();
-  const { person, partners } = useAppContext();
+  const { person, partners, queueAIPreference } = useAppContext();
   const [selectedPlanningModel, setSelectedPlanningModel] =
     useState<ActionAIModelId | null>(null);
   const preferences = getUserPreferences(person);
-  const planningModels = getAvailableAIModels(preferences.contentModels);
+  const planningModels = getAvailableAIModels(preferences.planningModels);
   const preferredPlanningModel =
-    selectedPlanningModel ?? preferences.defaultContentModel;
+    selectedPlanningModel ?? preferences.defaultPlanningModel;
   const planningModel =
     planningModels.find((model) => model.id === preferredPlanningModel)?.id ??
     planningModels[0]?.id ??
@@ -878,7 +878,10 @@ function PlanningPage() {
                 models={planningModels}
                 value={planningModel}
                 onChange={(id) => {
-                  if (isActionAIModelId(id)) setSelectedPlanningModel(id);
+                  if (isActionAIModelId(id)) {
+                    setSelectedPlanningModel(id);
+                    queueAIPreference?.({ defaultPlanningModel: id });
+                  }
                 }}
                 isDisabled={isGenerationBusy || isSavingSuggestions}
               />

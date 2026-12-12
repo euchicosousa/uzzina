@@ -9,64 +9,39 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as McpAuthorizeRouteImport } from './routes/mcp-authorize'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as DesignSystemRouteImport } from './routes/design-system'
-import { Route as DashRouteImport } from './routes/dash'
-import { Route as AppRouteImport } from './routes/app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DashIndexRouteImport } from './routes/dash/index'
+import { Route as AppRouteImport } from './routes/app'
+import { Route as DashRouteImport } from './routes/dash'
+import { Route as DesignSystemRouteImport } from './routes/design-system'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as McpAuthorizeRouteImport } from './routes/mcp-authorize'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppIndexRouteImport } from './routes/app/index'
-import { Route as DashLoginRouteImport } from './routes/dash/login'
-import { Route as AppTodayRouteImport } from './routes/app/today'
-import { Route as AppProfileRouteImport } from './routes/app/profile'
-import { Route as AppPlanejamentoRouteImport } from './routes/app/planejamento'
-import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
-import { Route as AppLeadsRouteImport } from './routes/app/leads'
-import { Route as AppInstagramRouteImport } from './routes/app/instagram'
 import { Route as AppHelpRouteImport } from './routes/app/help'
-import { Route as DashActionIdRouteImport } from './routes/dash/action/$id'
-import { Route as AppPartnerSlugRouteImport } from './routes/app/partner/$slug'
-import { Route as AppAdminUsersRouteImport } from './routes/app/admin/users'
-import { Route as AppAdminPartnersRouteImport } from './routes/app/admin/partners'
-import { Route as AppAdminCloudinaryRouteImport } from './routes/app/admin/cloudinary'
-import { Route as AppAdminClientsRouteImport } from './routes/app/admin/clients'
+import { Route as AppInstagramRouteImport } from './routes/app/instagram'
+import { Route as AppLeadsRouteImport } from './routes/app/leads'
+import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
+import { Route as AppPlanejamentoRouteImport } from './routes/app/planejamento'
+import { Route as AppProfileRouteImport } from './routes/app/profile'
+import { Route as AppTodayRouteImport } from './routes/app/today'
+import { Route as DashIndexRouteImport } from './routes/dash/index'
+import { Route as DashLoginRouteImport } from './routes/dash/login'
 import { Route as AppAdminCelebrationsRouteImport } from './routes/app/admin/celebrations'
-import { Route as AppAdminUserUserIdRouteImport } from './routes/app/admin/user/$userId'
-import { Route as AppAdminPartnerSlugRouteImport } from './routes/app/admin/partner/$slug'
+import { Route as AppAdminClientsRouteImport } from './routes/app/admin/clients'
+import { Route as AppAdminCloudinaryRouteImport } from './routes/app/admin/cloudinary'
+import { Route as AppAdminPartnersRouteImport } from './routes/app/admin/partners'
+import { Route as AppAdminUsersRouteImport } from './routes/app/admin/users'
+import { Route as AppPartnerSlugRouteImport } from './routes/app/partner/$slug'
+import { Route as DashActionIdRouteImport } from './routes/dash/action/$id'
 import { Route as AppAdminClientUserIdRouteImport } from './routes/app/admin/client/$userId'
+import { Route as AppAdminPartnerSlugRouteImport } from './routes/app/admin/partner/$slug'
+import { Route as AppAdminUserUserIdRouteImport } from './routes/app/admin/user/$userId'
 import { Route as AppAdminPartnerSlugDeleteRouteImport } from './routes/app/admin/partner/$slug_.delete'
 
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const McpAuthorizeRoute = McpAuthorizeRouteImport.update({
-  id: '/mcp-authorize',
-  path: '/mcp-authorize',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DesignSystemRoute = DesignSystemRouteImport.update({
-  id: '/design-system',
-  path: '/design-system',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashRoute = DashRouteImport.update({
-  id: '/dash',
-  path: '/dash',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppRoute = AppRouteImport.update({
@@ -74,54 +49,39 @@ const AppRoute = AppRouteImport.update({
   path: '/app',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DashRoute = DashRouteImport.update({
+  id: '/dash',
+  path: '/dash',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DashIndexRoute = DashIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DashRoute,
+const DesignSystemRoute = DesignSystemRouteImport.update({
+  id: '/design-system',
+  path: '/design-system',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpAuthorizeRoute = McpAuthorizeRouteImport.update({
+  id: '/mcp-authorize',
+  path: '/mcp-authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const DashLoginRoute = DashLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => DashRoute,
-} as any)
-const AppTodayRoute = AppTodayRouteImport.update({
-  id: '/today',
-  path: '/today',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProfileRoute = AppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPlanejamentoRoute = AppPlanejamentoRouteImport.update({
-  id: '/planejamento',
-  path: '/planejamento',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppNotificationsRoute = AppNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppLeadsRoute = AppLeadsRouteImport.update({
-  id: '/leads',
-  path: '/leads',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppInstagramRoute = AppInstagramRouteImport.update({
-  id: '/instagram',
-  path: '/instagram',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHelpRoute = AppHelpRouteImport.update({
@@ -129,29 +89,49 @@ const AppHelpRoute = AppHelpRouteImport.update({
   path: '/help',
   getParentRoute: () => AppRoute,
 } as any)
-const DashActionIdRoute = DashActionIdRouteImport.update({
-  id: '/action/$id',
-  path: '/action/$id',
+const AppInstagramRoute = AppInstagramRouteImport.update({
+  id: '/instagram',
+  path: '/instagram',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppLeadsRoute = AppLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPlanejamentoRoute = AppPlanejamentoRouteImport.update({
+  id: '/planejamento',
+  path: '/planejamento',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProfileRoute = AppProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTodayRoute = AppTodayRouteImport.update({
+  id: '/today',
+  path: '/today',
+  getParentRoute: () => AppRoute,
+} as any)
+const DashIndexRoute = DashIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => DashRoute,
 } as any)
-const AppPartnerSlugRoute = AppPartnerSlugRouteImport.update({
-  id: '/partner/$slug',
-  path: '/partner/$slug',
-  getParentRoute: () => AppRoute,
+const DashLoginRoute = DashLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => DashRoute,
 } as any)
-const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
-  id: '/admin/users',
-  path: '/admin/users',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminPartnersRoute = AppAdminPartnersRouteImport.update({
-  id: '/admin/partners',
-  path: '/admin/partners',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppAdminCloudinaryRoute = AppAdminCloudinaryRouteImport.update({
-  id: '/admin/cloudinary',
-  path: '/admin/cloudinary',
+const AppAdminCelebrationsRoute = AppAdminCelebrationsRouteImport.update({
+  id: '/admin/celebrations',
+  path: '/admin/celebrations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminClientsRoute = AppAdminClientsRouteImport.update({
@@ -159,14 +139,34 @@ const AppAdminClientsRoute = AppAdminClientsRouteImport.update({
   path: '/admin/clients',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminCelebrationsRoute = AppAdminCelebrationsRouteImport.update({
-  id: '/admin/celebrations',
-  path: '/admin/celebrations',
+const AppAdminCloudinaryRoute = AppAdminCloudinaryRouteImport.update({
+  id: '/admin/cloudinary',
+  path: '/admin/cloudinary',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminUserUserIdRoute = AppAdminUserUserIdRouteImport.update({
-  id: '/admin/user/$userId',
-  path: '/admin/user/$userId',
+const AppAdminPartnersRoute = AppAdminPartnersRouteImport.update({
+  id: '/admin/partners',
+  path: '/admin/partners',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAdminUsersRoute = AppAdminUsersRouteImport.update({
+  id: '/admin/users',
+  path: '/admin/users',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPartnerSlugRoute = AppPartnerSlugRouteImport.update({
+  id: '/partner/$slug',
+  path: '/partner/$slug',
+  getParentRoute: () => AppRoute,
+} as any)
+const DashActionIdRoute = DashActionIdRouteImport.update({
+  id: '/action/$id',
+  path: '/action/$id',
+  getParentRoute: () => DashRoute,
+} as any)
+const AppAdminClientUserIdRoute = AppAdminClientUserIdRouteImport.update({
+  id: '/admin/client/$userId',
+  path: '/admin/client/$userId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminPartnerSlugRoute = AppAdminPartnerSlugRouteImport.update({
@@ -174,9 +174,9 @@ const AppAdminPartnerSlugRoute = AppAdminPartnerSlugRouteImport.update({
   path: '/admin/partner/$slug',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAdminClientUserIdRoute = AppAdminClientUserIdRouteImport.update({
-  id: '/admin/client/$userId',
-  path: '/admin/client/$userId',
+const AppAdminUserUserIdRoute = AppAdminUserUserIdRouteImport.update({
+  id: '/admin/user/$userId',
+  path: '/admin/user/$userId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAdminPartnerSlugDeleteRoute =
@@ -385,46 +385,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mcp-authorize': {
-      id: '/mcp-authorize'
-      path: '/mcp-authorize'
-      fullPath: '/mcp-authorize'
-      preLoaderRoute: typeof McpAuthorizeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/design-system': {
-      id: '/design-system'
-      path: '/design-system'
-      fullPath: '/design-system'
-      preLoaderRoute: typeof DesignSystemRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dash': {
-      id: '/dash'
-      path: '/dash'
-      fullPath: '/dash'
-      preLoaderRoute: typeof DashRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/app': {
@@ -434,74 +399,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/dash': {
+      id: '/dash'
+      path: '/dash'
+      fullPath: '/dash'
+      preLoaderRoute: typeof DashRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/dash/': {
-      id: '/dash/'
-      path: '/'
-      fullPath: '/dash/'
-      preLoaderRoute: typeof DashIndexRouteImport
-      parentRoute: typeof DashRoute
+    '/design-system': {
+      id: '/design-system'
+      path: '/design-system'
+      fullPath: '/design-system'
+      preLoaderRoute: typeof DesignSystemRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp-authorize': {
+      id: '/mcp-authorize'
+      path: '/mcp-authorize'
+      fullPath: '/mcp-authorize'
+      preLoaderRoute: typeof McpAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/app/': {
       id: '/app/'
       path: '/'
       fullPath: '/app/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/dash/login': {
-      id: '/dash/login'
-      path: '/login'
-      fullPath: '/dash/login'
-      preLoaderRoute: typeof DashLoginRouteImport
-      parentRoute: typeof DashRoute
-    }
-    '/app/today': {
-      id: '/app/today'
-      path: '/today'
-      fullPath: '/app/today'
-      preLoaderRoute: typeof AppTodayRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/profile': {
-      id: '/app/profile'
-      path: '/profile'
-      fullPath: '/app/profile'
-      preLoaderRoute: typeof AppProfileRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/planejamento': {
-      id: '/app/planejamento'
-      path: '/planejamento'
-      fullPath: '/app/planejamento'
-      preLoaderRoute: typeof AppPlanejamentoRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/notifications': {
-      id: '/app/notifications'
-      path: '/notifications'
-      fullPath: '/app/notifications'
-      preLoaderRoute: typeof AppNotificationsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/leads': {
-      id: '/app/leads'
-      path: '/leads'
-      fullPath: '/app/leads'
-      preLoaderRoute: typeof AppLeadsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/instagram': {
-      id: '/app/instagram'
-      path: '/instagram'
-      fullPath: '/app/instagram'
-      preLoaderRoute: typeof AppInstagramRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/help': {
@@ -511,39 +455,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHelpRouteImport
       parentRoute: typeof AppRoute
     }
-    '/dash/action/$id': {
-      id: '/dash/action/$id'
-      path: '/action/$id'
-      fullPath: '/dash/action/$id'
-      preLoaderRoute: typeof DashActionIdRouteImport
+    '/app/instagram': {
+      id: '/app/instagram'
+      path: '/instagram'
+      fullPath: '/app/instagram'
+      preLoaderRoute: typeof AppInstagramRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/leads': {
+      id: '/app/leads'
+      path: '/leads'
+      fullPath: '/app/leads'
+      preLoaderRoute: typeof AppLeadsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/planejamento': {
+      id: '/app/planejamento'
+      path: '/planejamento'
+      fullPath: '/app/planejamento'
+      preLoaderRoute: typeof AppPlanejamentoRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/profile': {
+      id: '/app/profile'
+      path: '/profile'
+      fullPath: '/app/profile'
+      preLoaderRoute: typeof AppProfileRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/today': {
+      id: '/app/today'
+      path: '/today'
+      fullPath: '/app/today'
+      preLoaderRoute: typeof AppTodayRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/dash/': {
+      id: '/dash/'
+      path: '/'
+      fullPath: '/dash/'
+      preLoaderRoute: typeof DashIndexRouteImport
       parentRoute: typeof DashRoute
     }
-    '/app/partner/$slug': {
-      id: '/app/partner/$slug'
-      path: '/partner/$slug'
-      fullPath: '/app/partner/$slug'
-      preLoaderRoute: typeof AppPartnerSlugRouteImport
-      parentRoute: typeof AppRoute
+    '/dash/login': {
+      id: '/dash/login'
+      path: '/login'
+      fullPath: '/dash/login'
+      preLoaderRoute: typeof DashLoginRouteImport
+      parentRoute: typeof DashRoute
     }
-    '/app/admin/users': {
-      id: '/app/admin/users'
-      path: '/admin/users'
-      fullPath: '/app/admin/users'
-      preLoaderRoute: typeof AppAdminUsersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/partners': {
-      id: '/app/admin/partners'
-      path: '/admin/partners'
-      fullPath: '/app/admin/partners'
-      preLoaderRoute: typeof AppAdminPartnersRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/app/admin/cloudinary': {
-      id: '/app/admin/cloudinary'
-      path: '/admin/cloudinary'
-      fullPath: '/app/admin/cloudinary'
-      preLoaderRoute: typeof AppAdminCloudinaryRouteImport
+    '/app/admin/celebrations': {
+      id: '/app/admin/celebrations'
+      path: '/admin/celebrations'
+      fullPath: '/app/admin/celebrations'
+      preLoaderRoute: typeof AppAdminCelebrationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/clients': {
@@ -553,18 +525,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminClientsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/celebrations': {
-      id: '/app/admin/celebrations'
-      path: '/admin/celebrations'
-      fullPath: '/app/admin/celebrations'
-      preLoaderRoute: typeof AppAdminCelebrationsRouteImport
+    '/app/admin/cloudinary': {
+      id: '/app/admin/cloudinary'
+      path: '/admin/cloudinary'
+      fullPath: '/app/admin/cloudinary'
+      preLoaderRoute: typeof AppAdminCloudinaryRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/user/$userId': {
-      id: '/app/admin/user/$userId'
-      path: '/admin/user/$userId'
-      fullPath: '/app/admin/user/$userId'
-      preLoaderRoute: typeof AppAdminUserUserIdRouteImport
+    '/app/admin/partners': {
+      id: '/app/admin/partners'
+      path: '/admin/partners'
+      fullPath: '/app/admin/partners'
+      preLoaderRoute: typeof AppAdminPartnersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/admin/users': {
+      id: '/app/admin/users'
+      path: '/admin/users'
+      fullPath: '/app/admin/users'
+      preLoaderRoute: typeof AppAdminUsersRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/partner/$slug': {
+      id: '/app/partner/$slug'
+      path: '/partner/$slug'
+      fullPath: '/app/partner/$slug'
+      preLoaderRoute: typeof AppPartnerSlugRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/dash/action/$id': {
+      id: '/dash/action/$id'
+      path: '/action/$id'
+      fullPath: '/dash/action/$id'
+      preLoaderRoute: typeof DashActionIdRouteImport
+      parentRoute: typeof DashRoute
+    }
+    '/app/admin/client/$userId': {
+      id: '/app/admin/client/$userId'
+      path: '/admin/client/$userId'
+      fullPath: '/app/admin/client/$userId'
+      preLoaderRoute: typeof AppAdminClientUserIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/partner/$slug': {
@@ -574,11 +574,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAdminPartnerSlugRouteImport
       parentRoute: typeof AppRoute
     }
-    '/app/admin/client/$userId': {
-      id: '/app/admin/client/$userId'
-      path: '/admin/client/$userId'
-      fullPath: '/app/admin/client/$userId'
-      preLoaderRoute: typeof AppAdminClientUserIdRouteImport
+    '/app/admin/user/$userId': {
+      id: '/app/admin/user/$userId'
+      path: '/admin/user/$userId'
+      fullPath: '/app/admin/user/$userId'
+      preLoaderRoute: typeof AppAdminUserUserIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/app/admin/partner/$slug_/delete': {

@@ -20,8 +20,8 @@ export const publicAIModels = [
     isDefault: true,
   },
   { id: "gpt-6.1-terra", name: "GPT-6.1 Terra", provider: "openai", level: 2 },
-  { id: "gpt-6.1-sol", name: "GPT-6.1 Sol", provider: "openai", level: 3 },
-  { id: "gpt-6-astra", name: "GPT-6 Astra", provider: "openai", level: 5 },
+  { id: "gpt-6.2-sol", name: "GPT-6.2 Sol", provider: "openai", level: 3 },
+  { id: "gpt-6.3-astra", name: "GPT-6.3 Astra", provider: "openai", level: 5 },
   {
     id: "claude-haiku-5-5",
     name: "Claude Haiku 5.5",

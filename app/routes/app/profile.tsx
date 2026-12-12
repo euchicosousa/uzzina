@@ -320,11 +320,15 @@ function ProfilePage() {
     useState<ActionAIModelId>();
   const [contentModelDraft, setContentModelDraft] = useState<ActionAIModelId>();
   const [captionModelDraft, setCaptionModelDraft] = useState<ActionAIModelId>();
+  const [planningModelDraft, setPlanningModelDraft] =
+    useState<ActionAIModelId>();
   const [strategyModelsDraft, setStrategyModelsDraft] =
     useState<ActionAIModelId[]>();
   const [contentModelsDraft, setContentModelsDraft] =
     useState<ActionAIModelId[]>();
   const [captionModelsDraft, setCaptionModelsDraft] =
+    useState<ActionAIModelId[]>();
+  const [planningModelsDraft, setPlanningModelsDraft] =
     useState<ActionAIModelId[]>();
   const [imageUrl, setImageUrl] = useState<string | null>(person.image || null);
   const [nameDraft, setNameDraft] = useState(person.name || "");
@@ -406,6 +410,9 @@ function ProfilePage() {
     (captionModelDraft !== undefined &&
       captionModelDraft !==
         (initialRef.current.defaultCaptionModel ?? lunaModelId)) ||
+    (planningModelDraft !== undefined &&
+      planningModelDraft !==
+        (initialRef.current.defaultPlanningModel ?? lunaModelId)) ||
     (strategyModelsDraft !== undefined &&
       JSON.stringify(strategyModelsDraft) !==
         JSON.stringify(initialRef.current.strategyModels)) ||
@@ -414,7 +421,10 @@ function ProfilePage() {
         JSON.stringify(initialRef.current.contentModels)) ||
     (captionModelsDraft !== undefined &&
       JSON.stringify(captionModelsDraft) !==
-        JSON.stringify(initialRef.current.captionModels));
+        JSON.stringify(initialRef.current.captionModels)) ||
+    (planningModelsDraft !== undefined &&
+      JSON.stringify(planningModelsDraft) !==
+        JSON.stringify(initialRef.current.planningModels));
 
   const dirtyMap: Record<ProfileTab, boolean> = {
     personal: isPersonalDirty,
@@ -537,6 +547,11 @@ function ProfilePage() {
           JSON.stringify(initial.captionModels)
           ? { captionModels: captionModelsDraft }
           : {}),
+        ...(planningModelsDraft !== undefined &&
+        JSON.stringify(planningModelsDraft) !==
+          JSON.stringify(initial.planningModels)
+          ? { planningModels: planningModelsDraft }
+          : {}),
         ...(strategyModelDraft !== undefined &&
         strategyModelDraft !== (initial.defaultStrategyModel ?? lunaModelId)
           ? { defaultStrategyModel: strategyModelDraft }
@@ -548,6 +563,10 @@ function ProfilePage() {
         ...(captionModelDraft !== undefined &&
         captionModelDraft !== (initial.defaultCaptionModel ?? lunaModelId)
           ? { defaultCaptionModel: captionModelDraft }
+          : {}),
+        ...(planningModelDraft !== undefined &&
+        planningModelDraft !== (initial.defaultPlanningModel ?? lunaModelId)
+          ? { defaultPlanningModel: planningModelDraft }
           : {}),
       };
       const supabase = createSupabaseBrowserClient();
@@ -621,9 +640,11 @@ function ProfilePage() {
       setStrategyModelDraft(undefined);
       setContentModelDraft(undefined);
       setCaptionModelDraft(undefined);
+      setPlanningModelDraft(undefined);
       setStrategyModelsDraft(undefined);
       setContentModelsDraft(undefined);
       setCaptionModelsDraft(undefined);
+      setPlanningModelsDraft(undefined);
 
       toast.success("Perfil e preferências salvos com sucesso!");
     } catch (err) {
@@ -636,7 +657,7 @@ function ProfilePage() {
   };
 
   const handleToggleTaskModel = (
-    taskId: "strategy" | "content" | "caption",
+    taskId: "strategy" | "content" | "caption" | "planning",
     modelId: ActionAIModelId,
     checked: boolean,
   ) => {
@@ -645,7 +666,9 @@ function ProfilePage() {
         ? (strategyModelsDraft ?? preferences.strategyModels)
         : taskId === "content"
           ? (contentModelsDraft ?? preferences.contentModels)
-          : (captionModelsDraft ?? preferences.captionModels);
+          : taskId === "caption"
+            ? (captionModelsDraft ?? preferences.captionModels)
+            : (planningModelsDraft ?? preferences.planningModels);
 
     let nextList: ActionAIModelId[];
     if (checked) {
@@ -668,9 +691,13 @@ function ProfilePage() {
           ? (contentModelDraft ??
             preferences.defaultContentModel ??
             lunaModelId)
-          : (captionModelDraft ??
-            preferences.defaultCaptionModel ??
-            lunaModelId);
+          : taskId === "caption"
+            ? (captionModelDraft ??
+              preferences.defaultCaptionModel ??
+              lunaModelId)
+            : (planningModelDraft ??
+              preferences.defaultPlanningModel ??
+              lunaModelId);
 
     let nextDefault = currentDefault;
     if (!nextList.includes(currentDefault)) {
@@ -689,16 +716,21 @@ function ProfilePage() {
       if (nextDefault !== currentDefault) {
         setContentModelDraft(nextDefault);
       }
-    } else {
+    } else if (taskId === "caption") {
       setCaptionModelsDraft(nextList);
       if (nextDefault !== currentDefault) {
         setCaptionModelDraft(nextDefault);
+      }
+    } else {
+      setPlanningModelsDraft(nextList);
+      if (nextDefault !== currentDefault) {
+        setPlanningModelDraft(nextDefault);
       }
     }
   };
 
   const handleResetTaskDefault = (
-    taskId: "strategy" | "content" | "caption",
+    taskId: "strategy" | "content" | "caption" | "planning",
   ) => {
     if (taskId === "strategy") {
       setStrategyModelDraft(lunaModelId);
@@ -712,25 +744,33 @@ function ProfilePage() {
       if (!current.includes(lunaModelId)) {
         setContentModelsDraft([...current, lunaModelId]);
       }
-    } else {
+    } else if (taskId === "caption") {
       setCaptionModelDraft(lunaModelId);
       const current = captionModelsDraft ?? preferences.captionModels;
       if (!current.includes(lunaModelId)) {
         setCaptionModelsDraft([...current, lunaModelId]);
       }
+    } else {
+      setPlanningModelDraft(lunaModelId);
+      const current = planningModelsDraft ?? preferences.planningModels;
+      if (!current.includes(lunaModelId)) {
+        setPlanningModelsDraft([...current, lunaModelId]);
+      }
     }
   };
 
   const handleSelectTaskDefault = (
-    taskId: "strategy" | "content" | "caption",
+    taskId: "strategy" | "content" | "caption" | "planning",
     id: ActionAIModelId,
   ) => {
     if (taskId === "strategy") {
       setStrategyModelDraft(id);
     } else if (taskId === "content") {
       setContentModelDraft(id);
-    } else {
+    } else if (taskId === "caption") {
       setCaptionModelDraft(id);
+    } else {
+      setPlanningModelDraft(id);
     }
   };
 
@@ -1309,6 +1349,16 @@ function ProfilePage() {
                         preferences.defaultCaptionModel ??
                         lunaModelId,
                     },
+                    {
+                      id: "planning" as const,
+                      label: "Planejamento",
+                      name: "planejamento",
+                      models: planningModelsDraft ?? preferences.planningModels,
+                      value:
+                        planningModelDraft ??
+                        preferences.defaultPlanningModel ??
+                        lunaModelId,
+                    },
                   ] as const
                 ).map((task) => {
                   const availableOptions = getAvailableAIModels(task.models);
@@ -1413,41 +1463,6 @@ function ProfilePage() {
                     </div>
                   );
                 })}
-                <div className="grid gap-2 lg:grid-cols-[8rem_minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-3">
-                  <span className="text-sm font-medium text-muted-foreground">
-                    Planejamento
-                  </span>
-                  <Select multiple value={[]} disabled>
-                    <SelectTrigger
-                      aria-label="Modelos disponíveis para planejamento (em breve)"
-                      size="sm"
-                      className="w-full min-w-0 bg-secondary"
-                    >
-                      <SelectValue>{() => "Em breve"}</SelectValue>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {actionAIModels.map((model) => (
-                        <SelectItem key={model.id} value={model.id}>
-                          <span className="flex items-center gap-2">
-                            <AIModelIcon model={model} compact />
-                            <span>{model.name}</span>
-                          </span>
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <UAIModelSelect
-                    ariaLabel="Modelo padrão para planejamento (em breve)"
-                    models={actionAIModels}
-                    value={lunaModelId}
-                    onChange={() => {}}
-                    showText
-                    size="sm"
-                    variant="secondary"
-                    className="min-w-0 justify-start"
-                    isDisabled
-                  />
-                </div>
               </div>
             </ProfileSetting>
 

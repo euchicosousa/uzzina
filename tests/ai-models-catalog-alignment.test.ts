@@ -14,10 +14,18 @@ import {
   lunaModelId as serverLunaId,
 } from "../server/ai-model-catalog.js";
 
-const sql = readFileSync(
+const baseSql = readFileSync(
   resolve(
     __dirname,
     "../supabase/migrations/20261107160000_single_ai_model_registry.sql",
+  ),
+  "utf8",
+);
+
+const updateSql = readFileSync(
+  resolve(
+    __dirname,
+    "../supabase/migrations/20261212001000_update_ai_models_and_planning_pref.sql",
   ),
   "utf8",
 );
@@ -30,28 +38,42 @@ type SeedRow = {
   inputRate: number;
   outputRate: number;
   isDefault: boolean;
+  enabled: boolean;
 };
 
 function parseSeedRows(): SeedRow[] {
-  const insert = sql.match(
-    /INSERT INTO public\.ai_models[^)]*\)\s*VALUES([\s\S]*?)ON CONFLICT/,
-  );
-  if (!insert?.[1]) throw new Error("INSERT INTO public.ai_models not found");
-  const rows: SeedRow[] = [];
+  const byId = new Map<string, SeedRow>();
   const rowPattern =
-    /\(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(\d+),\s*(\d+),\s*(true|false),\s*(?:true|false)\s*\)/g;
-  for (const m of insert[1].matchAll(rowPattern)) {
-    rows.push({
-      id: m[1]!,
-      name: m[2]!,
-      provider: m[3]!,
-      level: Number(m[4]),
-      inputRate: Number(m[5]),
-      outputRate: Number(m[6]),
-      isDefault: m[7] === "true",
-    });
+    /\(\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*(\d+),\s*(\d+),\s*(\d+),\s*(true|false),\s*(true|false)\s*\)/g;
+  for (const sql of [baseSql, updateSql]) {
+    const insert = sql.match(
+      /INSERT INTO public\.ai_models[^)]*\)\s*VALUES([\s\S]*?)ON CONFLICT/,
+    );
+    if (insert?.[1]) {
+      for (const m of insert[1].matchAll(rowPattern)) {
+        byId.set(m[1]!, {
+          id: m[1]!,
+          name: m[2]!,
+          provider: m[3]!,
+          level: Number(m[4]),
+          inputRate: Number(m[5]),
+          outputRate: Number(m[6]),
+          isDefault: m[7] === "true",
+          enabled: m[8] === "true",
+        });
+      }
+    }
+    const disable = sql.match(
+      /UPDATE public\.ai_models[\s\S]*?enabled\s*=\s*false[\s\S]*?WHERE id IN\s*\(([^)]+)\)/i,
+    );
+    if (disable?.[1]) {
+      for (const m of disable[1].matchAll(/'([^']+)'/g)) {
+        const existing = byId.get(m[1]!);
+        if (existing) existing.enabled = false;
+      }
+    }
   }
-  return rows;
+  return Array.from(byId.values()).filter((r) => r.enabled);
 }
 
 describe("IA-M07: registro único de modelos de IA", () => {
@@ -130,10 +152,10 @@ describe("IA-M07: registro único de modelos de IA", () => {
   });
 
   test("update_my_preferences mantém a autorização de produção", () => {
-    const start = sql.indexOf(
+    const start = updateSql.indexOf(
       "CREATE OR REPLACE FUNCTION public.update_my_preferences",
     );
-    const body = sql.slice(start);
+    const body = updateSql.slice(start);
     expect(body).toContain("visible = true");
     expect(body).toContain("Active member required");
     expect(body).toContain("Unknown preference key");
@@ -142,18 +164,23 @@ describe("IA-M07: registro único de modelos de IA", () => {
       "public.ai_models WHERE id = (v_value #>> '{}') AND enabled",
     );
     expect(body).toContain(
-      "WHEN 'strategyModels', 'contentModels', 'captionModels' THEN",
+      "WHEN 'defaultStrategyModel', 'defaultContentModel', 'defaultCaptionModel', 'defaultPlanningModel' THEN",
+    );
+    expect(body).toContain(
+      "WHEN 'strategyModels', 'contentModels', 'captionModels', 'planningModels' THEN",
     );
     expect(body).toContain("Invalid AI task models preference");
     expect(body).toContain("Invalid AI model in task models preference");
   });
 
   test("ai_models fica fechada ao navegador (só service_role lê)", () => {
-    expect(sql).toMatch(/ENABLE ROW LEVEL SECURITY/);
-    expect(sql).toMatch(
+    expect(baseSql).toMatch(/ENABLE ROW LEVEL SECURITY/);
+    expect(baseSql).toMatch(
       /REVOKE ALL ON public\.ai_models FROM PUBLIC, anon, authenticated/,
     );
-    expect(sql).toMatch(/GRANT SELECT ON public\.ai_models TO service_role;/);
-    expect(sql).not.toMatch(/GRANT[^;]*ai_models[^;]*(anon|authenticated)/);
+    expect(baseSql).toMatch(
+      /GRANT SELECT ON public\.ai_models TO service_role;/,
+    );
+    expect(baseSql).not.toMatch(/GRANT[^;]*ai_models[^;]*(anon|authenticated)/);
   });
 });

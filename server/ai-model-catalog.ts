@@ -107,15 +107,15 @@ const terraModel = {
 } as const satisfies AIModel;
 
 const solModel = {
-  ...findPublicAIModel("gpt-6.1-sol"),
+  ...findPublicAIModel("gpt-6.2-sol"),
   capabilities: ["chat-completions", "text", "json", "reasoning"],
   intents: editorialIntents,
   reservationRates: { input: 5000, output: 15000 },
   tariffs: [
     {
-      version: "openai-gpt-6.1-sol-standard-short-2026-11-06",
-      effectiveFrom: "2026-11-06",
-      source: "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      version: "openai-gpt-6.2-sol-standard-short-2026-12-12",
+      effectiveFrom: "2026-12-12",
+      source: "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       maxInputTokens: 272000,
       input: 2000,
       cacheRead: 100,
@@ -123,9 +123,9 @@ const solModel = {
       output: 10000,
     },
     {
-      version: "openai-gpt-6.1-sol-standard-long-2026-11-06",
-      effectiveFrom: "2026-11-06",
-      source: "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+      version: "openai-gpt-6.2-sol-standard-long-2026-12-12",
+      effectiveFrom: "2026-12-12",
+      source: "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       maxInputTokens: 1050000,
       input: 4000,
       cacheRead: 200,
@@ -136,30 +136,30 @@ const solModel = {
 } as const satisfies AIModel;
 
 const astraModel = {
-  ...findPublicAIModel("gpt-6-astra"),
+  ...findPublicAIModel("gpt-6.3-astra"),
   capabilities: ["chat-completions", "text", "json", "reasoning"],
   intents: editorialIntents,
-  reservationRates: { input: 25000, output: 75000 },
+  reservationRates: { input: 20000, output: 60000 },
   tariffs: [
     {
-      version: "openai-gpt-6-astra-standard-short-2026-11-06",
-      effectiveFrom: "2026-11-06",
-      source: "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      version: "openai-gpt-6.3-astra-standard-short-2026-12-12",
+      effectiveFrom: "2026-12-12",
+      source: "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       maxInputTokens: 272000,
-      input: 10000,
-      cacheRead: 1000,
-      cacheWrite: 12500,
-      output: 50000,
+      input: 8000,
+      cacheRead: 400,
+      cacheWrite: 10000,
+      output: 40000,
     },
     {
-      version: "openai-gpt-6-astra-standard-long-2026-11-06",
-      effectiveFrom: "2026-11-06",
-      source: "https://developers.openai.com/api/docs/models/gpt-6-astra",
+      version: "openai-gpt-6.3-astra-standard-long-2026-12-12",
+      effectiveFrom: "2026-12-12",
+      source: "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       maxInputTokens: 1050000,
-      input: 20000,
-      cacheRead: 2000,
-      cacheWrite: 25000,
-      output: 75000,
+      input: 16000,
+      cacheRead: 800,
+      cacheWrite: 20000,
+      output: 60000,
     },
   ],
 } as const satisfies AIModel;
