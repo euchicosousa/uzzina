@@ -853,13 +853,13 @@ export function TimelineGrid({
       >
         <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex w-32 flex-row items-center gap-2 lg:w-48 xl:w-80">
-              <span className="shrink-0 text-sm font-medium text-foreground tabular-nums w-10">
+            <div className="flex w-32 flex-row items-center gap-2 pr-2 lg:w-48 xl:w-80">
+              <span className="w-10 shrink-0 text-sm font-medium text-foreground tabular-nums">
                 {zoomPercent}%
               </span>
               <Slider
                 aria-label="Zoom da linha do tempo"
-                className="flex-1 **:data-[slot=slider-track]:h-1"
+                className="flex-1"
                 max={200}
                 min={minZoomPercent}
                 onValueChange={(nextValue) => {
