@@ -1,4 +1,4 @@
--- Prepared locally only. This migration is not applied to Supabase production.
+-- Applied to Supabase production on 2026-12-22 as version 20261222174857.
 -- Registered MCP clients and individually revocable connections. Apply it BEFORE
 -- deploying the code that uses it: without these tables the MCP server refuses
 -- new authorizations and token renewals.
