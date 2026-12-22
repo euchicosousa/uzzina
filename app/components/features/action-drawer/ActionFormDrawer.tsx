@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import { UAIModelSelect } from "~/components/uzzina/UAIModelSelect";
 import {
   getAvailableAIModels,
@@ -661,9 +662,12 @@ export function ActionFormDrawer({
           durableStrategies.needsReview;
         if (
           changed &&
-          !window.confirm(
-            "Aplicar estas cinco estratégias preservadas à versão atual? Elas foram geradas antes das alterações e substituirão as estratégias atuais.",
-          )
+          !(await confirmDialog({
+            title: "Aplicar as estratégias preservadas?",
+            description:
+              "As cinco estratégias foram geradas antes das alterações e substituirão as estratégias atuais.",
+            confirmLabel: "Aplicar",
+          }))
         )
           return;
         await durableStrategies.retry(changed);
@@ -948,7 +952,17 @@ export function ActionFormDrawer({
         current.work_files?.length ||
         current.content_files?.length,
       );
-      return !hasDraft || window.confirm("Descartar este rascunho incompleto?");
+      return (
+        !hasDraft ||
+        (await confirmDialog({
+          title: "Descartar este rascunho?",
+          description:
+            "O título está incompleto, então ela ainda não foi salva.",
+          confirmLabel: "Descartar",
+          cancelLabel: "Continuar editando",
+          destructive: true,
+        }))
+      );
     }
     const canLeave = await coordinator.safeClose({
       snapshot: !current.id ? current : undefined,
@@ -961,9 +975,13 @@ export function ActionFormDrawer({
     // Nothing can be saved to an action this user can no longer read; leaving
     // requires an explicit discard, and the edits stay visible until then.
     if (unavailable)
-      return window.confirm(
-        "Esta ação não está disponível ou você não tem acesso a ela. Descartar as alterações não salvas e fechar?",
-      );
+      return confirmDialog({
+        title: "Descartar as alterações e fechar?",
+        description:
+          "Esta ação não está disponível ou você não tem acesso a ela. As alterações não foram salvas.",
+        confirmLabel: "Descartar e fechar",
+        destructive: true,
+      });
     if (remoteVersion && mountedRef.current) setComparison(remoteVersion);
     return false;
   }, [aiProcessingRef, canLeaveUpload, flushTextDrafts]);

@@ -1,3 +1,4 @@
+import { confirmDialogStore } from "../app/lib/confirm-dialog";
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { Suspense, useEffect } from "react";
 import {
@@ -351,25 +352,13 @@ async function releaseRead(index: number, outcome?: ReadOutcome) {
   await act(async () => read.settle(outcome));
   await settle();
 }
-let confirmAnswers: boolean[] = [];
-let confirmMessages: string[] = [];
-const originalConfirm = Object.getOwnPropertyDescriptor(window, "confirm");
-function answerConfirm(...answers: boolean[]) {
-  confirmAnswers = answers;
-  confirmMessages = [];
-  Object.defineProperty(window, "confirm", {
-    configurable: true,
-    value: (message: string) => {
-      confirmMessages.push(message);
-      return confirmAnswers.shift() ?? false;
-    },
-  });
+async function answerConfirm(confirmed: boolean) {
+  await waitFor(() => expect(confirmDialogStore.getSnapshot()).not.toBeNull());
+  const request = confirmDialogStore.getSnapshot();
+  await act(async () => request?.settle(confirmed));
+  return request;
 }
-afterEach(() => {
-  if (originalConfirm)
-    Object.defineProperty(window, "confirm", originalConfirm);
-  else Reflect.deleteProperty(window, "confirm");
-});
+afterEach(() => confirmDialogStore.getSnapshot()?.settle(false));
 /** The real Tiptap instance behind an editor element. */
 function tiptap(node: Element) {
   const editor = (
@@ -1090,15 +1079,14 @@ describe("reopening an existing action", () => {
     fireEvent.click(screen.getByRole("button", { name: "Atualizar" }));
     await settle();
     expect(writes).toEqual([]);
-    answerConfirm(false);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    const request = await answerConfirm(false);
     await settle();
-    expect(confirmMessages).toHaveLength(1);
-    expect(confirmMessages[0]).toContain("Descartar as alterações não salvas");
+    expect(request?.title).toBe("Descartar as alterações e fechar?");
     expect(title().value).toBe("Edit nobody can save");
     expect(view.panels().primaryAction).not.toBeNull();
-    answerConfirm(true);
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
+    await answerConfirm(true);
     await settle();
     expect(view.panels().primaryAction).toBeNull();
     expect(writes).toEqual([]);
@@ -1114,9 +1102,10 @@ describe("reopening an existing action", () => {
     fireEvent.click(screen.getByRole("button", { name: "Comparar e salvar" }));
     await screen.findByTestId("drawer-unavailable-banner");
     expect(dialog()).toBeNull();
-    answerConfirm(true);
+    const closing = view.panels().closeAllActions();
+    await answerConfirm(true);
     await act(async () => {
-      expect(await view.panels().closeAllActions()).toBe(true);
+      expect(await closing).toBe(true);
     });
     expect(view.panels().primaryAction).toBeNull();
     expect(writes).toHaveLength(1);

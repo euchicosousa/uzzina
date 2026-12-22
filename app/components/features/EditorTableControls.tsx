@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import type { Editor } from "@tiptap/react";
 import { useEditorState } from "@tiptap/react";
 import { TableMap } from "@tiptap/pm/tables";
@@ -110,10 +111,17 @@ export function EditorTableControls({
       add: () => chain().addColumnAfter().run(),
     },
   ];
-  const deleteTable = () => {
-    if (!window.confirm("Deseja realmente excluir a tabela inteira?")) return;
-    editor.chain().focus().deleteTable().run();
+  const deleteTable = async () => {
     onDelete?.();
+    const confirmed = await confirmDialog({
+      title: "Excluir a tabela?",
+      description: "A tabela inteira sai do texto, com tudo o que há nela.",
+      confirmLabel: "Excluir tabela",
+      destructive: true,
+      returnFocusTo: () => editor.view.dom,
+    });
+    if (confirmed && !editor.isDestroyed)
+      editor.chain().focus().deleteTable().run();
   };
 
   return (
@@ -250,13 +258,13 @@ export function EditorTableButton({ editor }: { editor: Editor }) {
   const [open, setOpen] = useState(false);
   // Fixed while open, so the content does not swap during the exit animation.
   const [isEditing, setIsEditing] = useState(false);
-  const returnToTextRef = useRef(false);
+  const focusAfterRef = useRef<"trigger" | "text" | "dialog">("trigger");
   const isEditable = useEditorState({
     editor,
     selector: ({ editor: e }) => e.isEditable,
   });
-  const closeToText = () => {
-    returnToTextRef.current = true;
+  const closeTo = (target: "text" | "dialog") => {
+    focusAfterRef.current = target;
     setOpen(false);
   };
 
@@ -264,7 +272,7 @@ export function EditorTableButton({ editor }: { editor: Editor }) {
     <Popover
       open={open}
       onOpenChange={(next) => {
-        returnToTextRef.current = false;
+        focusAfterRef.current = "trigger";
         if (next) setIsEditing(editor.isActive("table"));
         setOpen(next);
       }}
@@ -286,20 +294,22 @@ export function EditorTableButton({ editor }: { editor: Editor }) {
       <PopoverContent
         aria-label={isEditing ? "Editar tabela" : "Inserir tabela"}
         size={isEditing ? "sm" : "auto"}
-        finalFocus={() =>
-          returnToTextRef.current ? editor.view.dom : undefined
-        }
+        finalFocus={() => {
+          if (focusAfterRef.current === "text") return editor.view.dom;
+          // The delete question takes the focus itself.
+          return focusAfterRef.current === "dialog" ? false : undefined;
+        }}
       >
         {isEditing ? (
           <EditorTableControls
             editor={editor}
             layout="popover"
-            onDelete={closeToText}
+            onDelete={() => closeTo("dialog")}
           />
         ) : (
           <TableSizePicker
             onPick={(columns, rows) => {
-              closeToText();
+              closeTo("text");
               editor
                 .chain()
                 .focus()

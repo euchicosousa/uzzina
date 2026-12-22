@@ -22,7 +22,6 @@ import {
   Heading3,
   Highlighter,
   Italic,
-  Link as LinkIcon,
   List,
   ListOrdered,
   Minus,
@@ -41,6 +40,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
+import { EditorLinkButton } from "~/components/features/EditorLinkButton";
 import {
   EditorTableButton,
   EditorTableControls,
@@ -285,27 +285,6 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
       selector: (e) => e.isActive("blockquote"),
     },
     {
-      icon: LinkIcon,
-      label: "Link",
-      action: () => {
-        const previousUrl = editor.getAttributes("link").href;
-        const url = window.prompt("Digite o endereço do Link:", previousUrl);
-        if (url === null) return;
-        if (url === "") {
-          editor.chain().focus().unsetLink().run();
-          return;
-        }
-        editor
-          .chain()
-          .focus()
-          .setLink({
-            href: url,
-          })
-          .run();
-      },
-      selector: (e) => e.isActive("link"),
-    },
-    {
       icon: Minus,
       isToggle: false,
       label: "Linha Divisória",
@@ -331,6 +310,7 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
       {buttons.map((btn) => (
         <Fragment key={btn.label}>
           <ToolbarButton {...btn} editor={editor} />
+          {btn.label === "Citação" && <EditorLinkButton editor={editor} />}
           {btn.label === "Linha Divisória" && (
             <EditorTableButton editor={editor} />
           )}

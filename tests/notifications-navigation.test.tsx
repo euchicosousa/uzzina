@@ -292,9 +292,10 @@ const { Route: AppRoute } = await import("../app/routes/app");
 const { AppearanceProvider } =
   await import("../app/contexts/AppearanceContext");
 const { Toaster } = await import("../app/components/ui/sonner");
+const { ConfirmDialogHost } =
+  await import("../app/components/uzzina/ConfirmDialogHost");
 
 const realFetch = globalThis.fetch;
-const realConfirm = window.confirm;
 beforeEach(() => {
   db.actions = new Map();
   db.notifications = [];
@@ -324,7 +325,6 @@ afterEach(() => {
   cleanup();
   authListeners.clear();
   globalThis.fetch = realFetch;
-  window.confirm = realConfirm;
 });
 
 function renderApp(initialEntries = ["/app"], initialIndex?: number) {
@@ -332,6 +332,7 @@ function renderApp(initialEntries = ["/app"], initialIndex?: number) {
     component: () => (
       <AppearanceProvider>
         <Outlet />
+        <ConfirmDialogHost />
         <Toaster />
       </AppearanceProvider>
     ),
@@ -674,11 +675,6 @@ it("AI processing blocks leaving and keeps the action and route", async () => {
 });
 
 it("a cancelled discard confirmation keeps the route and the draft", async () => {
-  let asked = 0;
-  window.confirm = () => {
-    asked++;
-    return false;
-  };
   const router = renderApp();
   await screen.findByText("Home page");
   fireEvent.keyDown(document, { code: "KeyA", altKey: true, ctrlKey: true });
@@ -687,9 +683,30 @@ it("a cancelled discard confirmation keeps the route and the draft", async () =>
     target: { value: "X" },
   });
   await seeAllNotifications();
-  await waitFor(() => expect(asked).toBe(1));
+  const question = await screen.findByRole("alertdialog", {
+    name: "Descartar este rascunho?",
+  });
+  // Escape answers the question only; the drawer behind must stay open.
+  fireEvent.keyDown(question, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   expect(router.state.location.pathname).toBe("/app");
   expect(titles().map((title) => title.value)).toEqual(["X"]);
+});
+
+it("confirming the discard leaves the draft and changes the page", async () => {
+  const router = renderApp();
+  await screen.findByText("Home page");
+  fireEvent.keyDown(document, { code: "KeyA", altKey: true, ctrlKey: true });
+  await waitFor(() => expect(titles()).toHaveLength(1));
+  fireEvent.change(titles()[0] as HTMLTextAreaElement, {
+    target: { value: "X" },
+  });
+  await seeAllNotifications();
+  fireEvent.click(await screen.findByRole("button", { name: "Descartar" }));
+  await waitFor(() =>
+    expect(router.state.location.pathname).toBe("/app/notifications"),
+  );
+  expect(titles()).toHaveLength(0);
 });
 
 it("profile menu pages and the logo navigate in-app only after the actions close", async () => {

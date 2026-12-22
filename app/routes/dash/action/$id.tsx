@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import { getQuerySessionGeneration } from "~/lib/query-client";
 import { ULoader } from "~/components/uzzina/ULoader";
 import {
@@ -498,9 +499,13 @@ function DashActionDetail({ actionId }: { actionId: string }) {
                   currentUserId={clientId}
                   emptyMessage="Nenhuma observação ainda."
                   isUser={false}
-                  onDelete={(commentId) => {
+                  onDelete={async (commentId) => {
                     if (
-                      confirm("Tem certeza que deseja excluir esta observação?")
+                      await confirmDialog({
+                        title: "Excluir esta observação?",
+                        confirmLabel: "Excluir",
+                        destructive: true,
+                      })
                     ) {
                       deleteCommentMutation.mutate(commentId);
                     }

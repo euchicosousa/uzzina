@@ -9,6 +9,7 @@ import {
   within,
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ConfirmDialogHost } from "../app/components/uzzina/ConfirmDialogHost";
 import { RichTextEditor } from "../app/components/features/RichTextEditor";
 
 Object.assign(globalThis, { KeyboardEvent: window.KeyboardEvent });
@@ -210,6 +211,53 @@ it("with the cursor in a table, the button edits its rows and columns", async ()
   expect(editor.querySelectorAll("tr").length).toBe(3);
   expect(editor.querySelectorAll("td").length).toBe(3);
   expect(editor.textContent).not.toContain("One");
+});
+
+it("deleting a table asks in the app dialog and cancel keeps it", async () => {
+  const mounted = render(
+    <>
+      <RichTextEditor content="<table><tbody><tr><td><p>One</p></td></tr></tbody></table>" />
+      <ConfirmDialogHost />
+    </>,
+  );
+  await screen.findByRole("toolbar", { name: "Formatação do texto" });
+  const editor = mounted.container.querySelector<HTMLElement>(".tiptap");
+  const text = editor?.querySelector("td p")?.firstChild;
+  if (!editor || !text) throw new Error("Missing table editor");
+  act(() => {
+    editor.focus();
+    window.getSelection()?.collapse(text, 1);
+    fireEvent(document, new window.Event("selectionchange"));
+  });
+  const bar = await screen.findByRole("toolbar", {
+    name: "Formatação da tabela",
+  });
+  const remove = within(bar).getByRole("button", { name: "Excluir Tabela" });
+  fireEvent.click(remove);
+  fireEvent.click(await screen.findByRole("button", { name: "Cancelar" }));
+  await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+  expect(editor.querySelector("table")).not.toBeNull();
+  fireEvent.click(remove);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Excluir tabela" }),
+  );
+  await waitFor(() => expect(editor.querySelector("table")).toBeNull());
+});
+
+it("the link popover applies the address to the selected text", async () => {
+  const { editor, toolbar, user } = await mountEditor();
+  act(() => editor.focus());
+  await user.keyboard("{Control>}a{/Control}");
+  fireEvent.click(within(toolbar).getByRole("button", { name: "Link" }));
+  const input = await screen.findByLabelText("Endereço do link");
+  fireEvent.change(input, { target: { value: "https://example.com" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await waitFor(() =>
+    expect(editor.querySelector("a")?.getAttribute("href")).toBe(
+      "https://example.com",
+    ),
+  );
+  expect(editor.textContent).toBe("Hello");
 });
 
 it("arrows choose the table size and Enter inserts it", async () => {

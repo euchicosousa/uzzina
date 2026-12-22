@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import { getQuerySessionGeneration } from "~/lib/query-client";
 import { useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -197,8 +198,14 @@ export function ObservationsTab({
           emptyMessage="Nenhuma observação encontrada para esta ação."
           isUser={true}
           mentionablePeople={mentionablePeople}
-          onDelete={(commentId) => {
-            if (confirm("Tem certeza que deseja excluir esta observação?")) {
+          onDelete={async (commentId) => {
+            if (
+              await confirmDialog({
+                title: "Excluir esta observação?",
+                confirmLabel: "Excluir",
+                destructive: true,
+              })
+            ) {
               deleteCommentMutation.mutate(commentId);
             }
           }}

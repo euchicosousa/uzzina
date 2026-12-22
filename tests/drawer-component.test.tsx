@@ -1,3 +1,4 @@
+import { confirmDialogStore } from "../app/lib/confirm-dialog";
 import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
@@ -1410,42 +1411,30 @@ it("a blocked replacement from search leaves the current action and search avail
 });
 
 it("an incomplete primary draft survives opening an existing secondary without a discard prompt", async () => {
-  const confirm = window.confirm;
-  let confirmations = 0;
-  window.confirm = () => {
-    confirmations++;
-    return false;
-  };
-  try {
-    const mounted = mount(
-      draft({
-        id: undefined,
-        title: "x",
-        created_at: undefined,
-        updated_at: undefined,
-      }),
+  const mounted = mount(
+    draft({
+      id: undefined,
+      title: "x",
+      created_at: undefined,
+      updated_at: undefined,
+    }),
+  );
+  await screen.findByRole("textbox", { name: "Título da ação" });
+  await act(async () => {
+    expect(await mounted.panels().setSecondaryAction(secondAction())).toBe(
+      true,
     );
-    await screen.findByRole("textbox", { name: "Título da ação" });
-    await act(async () => {
-      expect(await mounted.panels().setSecondaryAction(secondAction())).toBe(
-        true,
-      );
-    });
-    const tabs = screen.getByRole("tablist", { name: "Ações abertas" });
-    await userEvent
-      .setup()
-      .click(within(tabs).getByRole("tab", { name: /^x/ }));
-    expect(
-      screen.getByRole<HTMLTextAreaElement>("textbox", {
-        name: "Título da ação",
-      }).value,
-    ).toBe("x");
-    expect(confirmations).toBe(0);
-    expect(writes).toEqual([]);
-    expect(mounted.panels().primaryAction?.currentAction.id).toBeUndefined();
-  } finally {
-    window.confirm = confirm;
-  }
+  });
+  const tabs = screen.getByRole("tablist", { name: "Ações abertas" });
+  await userEvent.setup().click(within(tabs).getByRole("tab", { name: /^x/ }));
+  expect(
+    screen.getByRole<HTMLTextAreaElement>("textbox", {
+      name: "Título da ação",
+    }).value,
+  ).toBe("x");
+  expect(confirmDialogStore.getSnapshot()).toBeNull();
+  expect(writes).toEqual([]);
+  expect(mounted.panels().primaryAction?.currentAction.id).toBeUndefined();
 });
 
 it("two mounted forms produce distinct DOM identifiers", async () => {
@@ -3444,32 +3433,31 @@ it("keeps prior canonical strategies when durable generation fails and deliberat
 });
 it("requires explicit source review before applying a conflicting durable result", async () => {
   const durable = durableFixture(durableOperation("conflict"));
-  const originalConfirm = window.confirm;
-  window.confirm = () => true;
-  try {
-    mount(draft({ category: "post" }));
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "Ver progresso das estratégias",
-      }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    await within(dialog).findByRole("alert");
-    fireEvent.click(
-      within(dialog).getByRole("button", {
-        name: "Revisar e aplicar resultado preservado",
-      }),
-    );
-    await waitFor(() => expect(durable.requests).toHaveLength(1));
-    expect(durable.requests[0]).toMatchObject({
-      command: "retry",
-      confirmChangedSource: true,
-    });
-    expect(writes).toHaveLength(0);
-    expect(aiCalls).toBe(0);
-  } finally {
-    window.confirm = originalConfirm;
-  }
+  mount(draft({ category: "post" }));
+  fireEvent.click(
+    await screen.findByRole("button", {
+      name: "Ver progresso das estratégias",
+    }),
+  );
+  const dialog = await screen.findByRole("dialog");
+  await within(dialog).findByRole("alert");
+  fireEvent.click(
+    within(dialog).getByRole("button", {
+      name: "Revisar e aplicar resultado preservado",
+    }),
+  );
+  await waitFor(() =>
+    expect(confirmDialogStore.getSnapshot()?.confirmLabel).toBe("Aplicar"),
+  );
+  expect(durable.requests).toHaveLength(0);
+  await act(async () => confirmDialogStore.getSnapshot()?.settle(true));
+  await waitFor(() => expect(durable.requests).toHaveLength(1));
+  expect(durable.requests[0]).toMatchObject({
+    command: "retry",
+    confirmChangedSource: true,
+  });
+  expect(writes).toHaveLength(0);
+  expect(aiCalls).toBe(0);
 });
 it("creates no orphan durable work for an incomplete draft and saves it before explicit retry", async () => {
   const durable = durableFixture(null);

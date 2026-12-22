@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { FormSection } from "~/components/layout/FormSection";
 import { getQuerySessionGeneration } from "~/lib/query-client";
@@ -304,8 +305,14 @@ function AdminClientPage() {
             <div className="flex gap-2">
               <Button
                 disabled={isSubmitting}
-                onClick={() => {
-                  if (confirm("Tem certeza que deseja ocultar este cliente?")) {
+                onClick={async () => {
+                  if (
+                    await confirmDialog({
+                      title: "Arquivar este cliente?",
+                      confirmLabel: "Arquivar",
+                      destructive: true,
+                    })
+                  ) {
                     archiveMutation.mutate();
                   }
                 }}

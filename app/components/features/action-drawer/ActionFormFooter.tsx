@@ -1,3 +1,4 @@
+import { confirmDialog } from "~/lib/confirm-dialog";
 import type { Action, Partner } from "~/types";
 import {
   ArchiveIcon,
@@ -35,7 +36,7 @@ interface ActionFormFooterProps {
   /** Phone-width panel: one scrolling strip plus an icon-only save button. */
   compact?: boolean;
   RawAction: Action;
-  setRawAction: (action: Action) => void;
+  setRawAction: (action: Action | ((prev: Action) => Action)) => void;
   updateAction: (data?: Record<string, unknown>) => Promise<unknown>;
   currentPartners: Partner[];
   isPending: boolean;
@@ -83,15 +84,19 @@ export function ActionFormFooter({
         onClick={async () => {
           const archived = !RawAction.archived;
           if (
-            confirm(
-              `Tem certeza que deseja ${archived ? "arquivar" : "desarquivar"} esta ação?`,
-            )
+            await confirmDialog({
+              title: archived
+                ? "Arquivar esta ação?"
+                : "Desarquivar esta ação?",
+              confirmLabel: archived ? "Arquivar" : "Desarquivar",
+            })
           ) {
-            setRawAction({
-              ...RawAction,
+            // A save may have finished while the question was open.
+            setRawAction((current) => ({
+              ...current,
               archived,
               ...(archived && { sprints: null }),
-            });
+            }));
             await updateAction({ archived });
             handleClose();
           }

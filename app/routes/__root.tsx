@@ -1,5 +1,6 @@
 import { Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import type { QueryClient } from "@tanstack/react-query";
+import { ConfirmDialogHost } from "~/components/uzzina/ConfirmDialogHost";
 import { Toaster } from "~/components/ui/sonner";
 
 export interface RouterContext {
@@ -14,6 +15,7 @@ function RootComponent() {
   return (
     <>
       <Outlet />
+      <ConfirmDialogHost />
       <Toaster richColors />
     </>
   );
