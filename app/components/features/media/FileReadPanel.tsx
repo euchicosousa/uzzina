@@ -293,7 +293,9 @@ function SizeNote({
   return (
     <p
       className={
-        over ? "text-xs text-amber-700 dark:text-amber-400" : "text-xs text-muted-foreground"
+        over
+          ? "text-xs text-amber-700 dark:text-amber-400"
+          : "text-xs text-muted-foreground"
       }
     >
       {length.toLocaleString("pt-BR")} caracteres ao inserir

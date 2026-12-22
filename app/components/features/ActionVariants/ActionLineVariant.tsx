@@ -60,7 +60,7 @@ export function ActionLineVariant({
           "items-center gap-1",
           isEditing ? "hidden @md:flex" : "flex",
           dateTimeDisplay
-            ? "transition-[transform,opacity] duration-150 ease-(--ease-out) motion-reduce:transition-none group-hover/action:-translate-x-3 group-hover/action:opacity-0"
+            ? "transition-[transform,opacity] duration-150 ease-(--ease-out) group-hover/action:-translate-x-3 group-hover/action:opacity-0 motion-reduce:transition-none"
             : "",
         )}
       >
@@ -86,7 +86,7 @@ export function ActionLineVariant({
         )}
       </div>
       {dateTimeDisplay && !isEditing && (
-        <div className="pointer-events-none absolute right-0 flex justify-end overflow-hidden opacity-0 transition-[transform,opacity] duration-150 ease-(--ease-out) motion-reduce:transition-none group-hover/action:-translate-x-3 group-hover/action:opacity-100 @md:w-22">
+        <div className="pointer-events-none absolute right-0 flex justify-end overflow-hidden opacity-0 transition-[transform,opacity] duration-150 ease-(--ease-out) group-hover/action:-translate-x-3 group-hover/action:opacity-100 motion-reduce:transition-none @md:w-22">
           <ActionItemDateTimeDisplay
             action={action}
             dateTimeDisplay={dateTimeDisplay}

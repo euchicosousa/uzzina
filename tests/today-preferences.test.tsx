@@ -1,3 +1,4 @@
+import "./dom-polyfills";
 import { afterEach, expect, it } from "bun:test";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -11,15 +12,6 @@ import { calendarPerson } from "./fixtures/calendar-height";
 import type { Person } from "~/types";
 import type { Json } from "../types/database";
 
-if (!("ResizeObserver" in globalThis)) {
-  Object.assign(globalThis, {
-    ResizeObserver: class {
-      observe() {}
-      disconnect() {}
-      unobserve() {}
-    },
-  });
-}
 if (!window.matchMedia) {
   window.matchMedia = (media) => ({
     media,
@@ -83,8 +75,8 @@ for (const mode of modes) {
     for (const name of ["Home fixture", "Today fixture"]) {
       expect(
         within(screen.getByRole("region", { name }))
-          .getByRole("radio", { name: labels[mode] })
-          .getAttribute("aria-checked"),
+          .getByRole("button", { name: labels[mode] })
+          .getAttribute("aria-pressed"),
       ).toBe("true");
     }
     expect(getUserPreferences(person).defaultTodayView).toBe(mode);
@@ -99,8 +91,8 @@ for (const value of [undefined, null, "wrong", 42, [], {}, true]) {
     render(fixture({ ...calendarPerson, preferences: prefs }));
     expect(
       screen
-        .getAllByRole("radio", { name: labels.partners })
-        .every((e) => e.getAttribute("aria-checked") === "true"),
+        .getAllByRole("button", { name: labels.partners })
+        .every((e) => e.getAttribute("aria-pressed") === "true"),
     ).toBe(true);
   });
 }
@@ -129,13 +121,13 @@ it("keeps manual modes local across date/data/preferences updates and uses the n
   const user = userEvent.setup();
   await user.click(
     within(screen.getByRole("region", { name: "Home fixture" })).getByRole(
-      "radio",
+      "button",
       { name: labels.categories },
     ),
   );
   await user.click(
     within(screen.getByRole("region", { name: "Today fixture" })).getByRole(
-      "radio",
+      "button",
       { name: labels.feed },
     ),
   );
@@ -147,20 +139,20 @@ it("keeps manual modes local across date/data/preferences updates and uses the n
   view.rerender(fixture(person, new Date(2026, 9, 29, 12)));
   expect(
     within(screen.getByRole("region", { name: "Home fixture" }))
-      .getByRole("radio", { name: labels.categories })
-      .getAttribute("aria-checked"),
+      .getByRole("button", { name: labels.categories })
+      .getAttribute("aria-pressed"),
   ).toBe("true");
   expect(
     within(screen.getByRole("region", { name: "Today fixture" }))
-      .getByRole("radio", { name: labels.feed })
-      .getAttribute("aria-checked"),
+      .getByRole("button", { name: labels.feed })
+      .getAttribute("aria-pressed"),
   ).toBe("true");
   view.unmount();
   render(fixture(person));
   expect(
     screen
-      .getAllByRole("radio", { name: labels.partners })
-      .every((e) => e.getAttribute("aria-checked") === "true"),
+      .getAllByRole("button", { name: labels.partners })
+      .every((e) => e.getAttribute("aria-pressed") === "true"),
   ).toBe(true);
 });
 it("a new account initializes from its own default instead of the previous manual mode", async () => {
@@ -173,7 +165,7 @@ it("a new account initializes from its own default instead of the previous manua
     .setup()
     .click(
       within(screen.getByRole("region", { name: "Home fixture" })).getByRole(
-        "radio",
+        "button",
         { name: labels.feed },
       ),
     );
@@ -186,7 +178,7 @@ it("a new account initializes from its own default instead of the previous manua
   );
   expect(
     screen
-      .getAllByRole("radio", { name: labels.categories })
-      .every((e) => e.getAttribute("aria-checked") === "true"),
+      .getAllByRole("button", { name: labels.categories })
+      .every((e) => e.getAttribute("aria-pressed") === "true"),
   ).toBe(true);
 });

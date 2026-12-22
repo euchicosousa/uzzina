@@ -12,7 +12,14 @@ import {
 } from "date-fns";
 import { ptBR } from "date-fns/locale/pt-BR";
 import { ExternalLinkIcon, RefreshCwIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { Badge } from "~/components/ui/badge";
@@ -98,6 +105,41 @@ function formatLabel(formatValue: string) {
 function eventsOnDay(events: InstagramCalendarEvent[], day: Date) {
   return events.filter((event) => isSameDay(new Date(event.occurredAt), day));
 }
+
+// Feeds the module-level day button without redefining it on each render.
+const CalendarEventsContext = createContext<InstagramCalendarEvent[]>([]);
+
+function InstagramDayButton({
+  day,
+  modifiers,
+  children,
+  ...props
+}: ComponentProps<typeof CalendarDayButton>) {
+  const dayEvents = eventsOnDay(useContext(CalendarEventsContext), day.date);
+  return (
+    <CalendarDayButton
+      {...props}
+      aria-label={`${format(day.date, "dd 'de' MMMM", { locale: ptBR })}, ${dayEvents.length} publicações`}
+      day={day}
+      locale={ptBR}
+      modifiers={modifiers}
+    >
+      {children}
+      {dayEvents.length > 0 && (
+        <span
+          aria-hidden="true"
+          className={
+            modifiers.selected
+              ? "absolute bottom-1 size-1 rounded-full bg-primary-foreground"
+              : "absolute bottom-1 size-1 rounded-full bg-primary"
+          }
+        />
+      )}
+    </CalendarDayButton>
+  );
+}
+
+const calendarComponents = { DayButton: InstagramDayButton };
 
 function InstagramCalendarPage() {
   const { person, partners, setPrimaryAction } = useAppContext();
@@ -205,47 +247,24 @@ function InstagramCalendarPage() {
         )}
 
         <section aria-label="Selecionar dia" className="flex flex-col gap-3">
-          <Calendar
-            className="w-full bg-transparent p-0"
-            components={{
-              DayButton: ({ day, modifiers, children, ...props }) => {
-                const dayEvents = eventsOnDay(events, day.date);
-                return (
-                  <CalendarDayButton
-                    {...props}
-                    aria-label={`${format(day.date, "dd 'de' MMMM", { locale: ptBR })}, ${dayEvents.length} publicações`}
-                    day={day}
-                    locale={ptBR}
-                    modifiers={modifiers}
-                  >
-                    {children}
-                    {dayEvents.length > 0 && (
-                      <span
-                        aria-hidden="true"
-                        className={
-                          modifiers.selected
-                            ? "absolute bottom-1 size-1 rounded-full bg-primary-foreground"
-                            : "absolute bottom-1 size-1 rounded-full bg-primary"
-                        }
-                      />
-                    )}
-                  </CalendarDayButton>
-                );
-              },
-            }}
-            locale={ptBR}
-            mode="single"
-            month={month}
-            onMonthChange={changeMonth}
-            onSelect={(day) => {
-              if (!day) return;
-              setSelectedDay(startOfDay(day));
-              setMonth(startOfMonth(day));
-            }}
-            required
-            selected={selectedDay}
-            weekStartsOn={1}
-          />
+          <CalendarEventsContext.Provider value={events}>
+            <Calendar
+              className="w-full bg-transparent p-0"
+              components={calendarComponents}
+              locale={ptBR}
+              mode="single"
+              month={month}
+              onMonthChange={changeMonth}
+              onSelect={(day) => {
+                if (!day) return;
+                setSelectedDay(startOfDay(day));
+                setMonth(startOfMonth(day));
+              }}
+              required
+              selected={selectedDay}
+              weekStartsOn={1}
+            />
+          </CalendarEventsContext.Provider>
           <Button
             className="self-end"
             onClick={selectToday}

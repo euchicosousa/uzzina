@@ -157,7 +157,9 @@ function ContentResponsibles({
   });
   const responsiblePeople = getPeople(responsibles, people);
   return (
-    <AvatarGroup title={responsiblePeople.map((p: Person) => p.name).join(", ")}>
+    <AvatarGroup
+      title={responsiblePeople.map((p: Person) => p.name).join(", ")}
+    >
       {responsiblePeople.map((responsible: Person) => (
         <UAvatar
           key={responsible.user_id}

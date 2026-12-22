@@ -55,7 +55,10 @@ function InputGroupAddon({
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
+        const target = e.target as HTMLElement;
+        // React also bubbles clicks from popovers opened inside the addon,
+        // although they live in a portal; those must keep their own focus.
+        if (!e.currentTarget.contains(target) || target.closest("button")) {
           return;
         }
         e.currentTarget.parentElement?.querySelector("input")?.focus();

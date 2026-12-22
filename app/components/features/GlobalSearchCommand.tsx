@@ -466,9 +466,12 @@ function GlobalSearchContent({
           const focusedItem = target.closest(
             "[data-action-search-result], [data-action-create-command], [data-search-command]",
           );
-          const activeId = target.getAttribute("aria-activedescendant");
-          const activeItem = activeId
-            ? document.getElementById(activeId)
+          // cmdk leaves aria-activedescendant empty for the result it selects by
+          // itself, so read the highlighted item, the same one Enter opens.
+          const activeItem = target.matches("[cmdk-input]")
+            ? event.currentTarget.querySelector(
+                '[cmdk-item][aria-selected="true"]',
+              )
             : null;
           const result =
             focusedItem || (navigatingResultsRef.current ? activeItem : null);

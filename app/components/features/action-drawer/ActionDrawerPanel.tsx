@@ -114,6 +114,7 @@ export function ActionDrawerPanel({
             hidden={entries.length < 2 || sideBySide}
           >
             <TabsList
+              activateOnFocus
               aria-label="Ações abertas"
               className="flex h-auto min-w-0 flex-1 border-b-0"
             >
@@ -190,6 +191,7 @@ function ActionPanelSurface({
     <TabsContent
       value={entry.key}
       keepMounted
+      tabIndex={-1}
       {...(sideBySide ? { hidden: false, inert: false } : {})}
       aria-label={entry.currentAction.title || "Nova ação"}
       ref={ref}

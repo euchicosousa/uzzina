@@ -1,6 +1,6 @@
 # IA-M08 — Ler arquivos de trabalho com IA (transcrição e interpretação)
 
-Aberto em 12/11/2026 e fechado no mesmo dia com todas as decisões do proprietário (desenho final, v4 da simulação). **Pronto para execução; só implementar com ordem explícita do proprietário.** Nada de código, banco ou configuração foi alterado até agora.
+Aberto em 12/11/2026 e fechado no mesmo dia com todas as decisões do proprietário (desenho final, v4 da simulação). **Status (22/12/2026): implementado no código, aguarda aceite do proprietário.** A varredura de 22/12 confirmou a leitura por IA na janela Arquivos da gaveta, em `main` (`app/components/features/media/FileReadPanel.tsx` e `server/file-read.ts`). O texto da seção Aceite abaixo diz que a fase 1 foi aceita, mas a varredura não encontrou esse registro: confirmar com o proprietário antes de encerrar.
 
 [Simulação da tela (HTML estático)](../prototype/file-transcription.html) · [Pesquisa de modelos, custos e OpenRouter](../../../docs/audits/2026-11-12-ia-m08-file-reading-model-research.md)
 

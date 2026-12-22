@@ -56,7 +56,7 @@ export function ActionTitleInput({
             variant={localTitle.length > 100 ? "destructive" : "secondary"}
             className={
               localTitle.length <= 100
-                ? "bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                ? "bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
                 : undefined
             }
           >

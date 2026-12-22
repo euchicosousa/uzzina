@@ -54,7 +54,7 @@ export function ActionContainer({
       className={cn(
         "relative",
         scrollable
-          ? "scroll-fade scroll-fade-6 h-full overflow-y-auto px-2 pt-1 pb-6"
+          ? "h-full scroll-fade overflow-y-auto px-2 pt-1 pb-6 scroll-fade-6"
           : "p-1 pb-6",
       )}
     >

@@ -81,9 +81,16 @@ export function resolveActionColor(
   return safeColor(pickActionColor(action, topicColors));
 }
 
-/** True when the color is unset or normalizes to the default action color. */
+/** Default gray used before DEFAULT_ACTION_COLOR became #999999. */
+const LEGACY_DEFAULT_ACTION_COLOR = "#666666";
+
+/** True when the color is unset or normalizes to the current or legacy default gray. */
 export function isDefaultActionColor(raw: string | null | undefined): boolean {
-  return !raw || safeColor(raw) === DEFAULT_ACTION_COLOR;
+  if (!raw) return true;
+  const color = safeColor(raw);
+  return (
+    color === DEFAULT_ACTION_COLOR || color === LEGACY_DEFAULT_ACTION_COLOR
+  );
 }
 
 /**

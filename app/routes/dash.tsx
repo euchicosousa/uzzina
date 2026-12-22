@@ -152,7 +152,7 @@ function DashLayout() {
   if (hasError && !clientData) {
     return (
       <div className="flex h-screen w-screen flex-col items-center justify-center gap-4 p-8 text-center">
-        <div className="rounded-full bg-destructive/10 dark:bg-destructive/20 p-3 text-destructive">
+        <div className="rounded-full bg-destructive/10 p-3 text-destructive dark:bg-destructive/20">
           <AlertCircleIcon className="size-8" />
         </div>
         <h2 className="text-lg font-semibold">Falha ao carregar o portal</h2>

@@ -76,9 +76,7 @@ function AdminUsersPage() {
       ) : (
         isSuccess &&
         people.length === 0 && (
-          <p className="text-muted-foreground">
-            Nenhum usuário cadastrado.
-          </p>
+          <p className="text-muted-foreground">Nenhum usuário cadastrado.</p>
         )
       )}
 

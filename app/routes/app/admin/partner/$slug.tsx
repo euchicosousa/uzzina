@@ -856,10 +856,7 @@ function AdminPartnerEditPage() {
               ))}
           </div>
 
-          <Button
-            disabled={isSubmitting}
-            type="submit"
-          >
+          <Button disabled={isSubmitting} type="submit">
             {isSubmitting ? (
               "Salvando..."
             ) : (

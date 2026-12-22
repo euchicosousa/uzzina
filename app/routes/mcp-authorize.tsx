@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2Icon, LockIcon, ShieldCheckIcon } from "lucide-react";
+import {
+  CheckCircle2Icon,
+  LockIcon,
+  ShieldAlertIcon,
+  ShieldCheckIcon,
+} from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import {
@@ -11,6 +17,10 @@ import {
   CardHeader,
   CardTitle,
 } from "~/components/ui/card";
+import {
+  describeMcpDestination,
+  getMcpDestinationHost,
+} from "~/lib/mcp-redirect";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
 
 export const Route = createFileRoute("/mcp-authorize")({
@@ -66,8 +76,13 @@ function McpAuthorizePage() {
     params.clientId && params.redirectUri && params.codeChallenge,
   );
 
+  const destination = describeMcpDestination(params.redirectUri);
+  const refusedHost = destination
+    ? null
+    : getMcpDestinationHost(params.redirectUri);
+
   const handleApprove = async () => {
-    if (!sessionToken || !isParamsValid || submitting) return;
+    if (!sessionToken || !isParamsValid || !destination || submitting) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -104,7 +119,7 @@ function McpAuthorizePage() {
   };
 
   const handleDeny = () => {
-    if (!params.redirectUri) return;
+    if (!destination) return;
     try {
       const target = new URL(params.redirectUri);
       target.searchParams.set("error", "access_denied");
@@ -127,8 +142,8 @@ function McpAuthorizePage() {
             <Badge variant="secondary">Admin</Badge>
           </div>
           <CardDescription className="text-base">
-            Um assistente de IA (Claude ou ChatGPT) está pedindo permissão para
-            operar ações na sua conta da UZZINA.
+            Este pedido dá permissão para ver e alterar ações usando a sua conta
+            da UZZINA.
           </CardDescription>
         </CardHeader>
 
@@ -138,6 +153,28 @@ function McpAuthorizePage() {
               Parâmetros OAuth ausentes ou inválidos. Inicie a conexão a partir
               das configurações de conectores do Claude ou ChatGPT.
             </p>
+          ) : !destination ? (
+            <Alert variant="destructive">
+              <ShieldAlertIcon />
+              <AlertTitle className="text-base">
+                Destino não reconhecido
+              </AlertTitle>
+              <AlertDescription className="text-base">
+                <p>
+                  Este link enviaria o acesso para{" "}
+                  <strong className="break-all">
+                    {refusedHost ?? "um endereço inválido"}
+                  </strong>
+                  , que não é o Claude, o ChatGPT nem um programa neste
+                  computador. Por segurança, a autorização foi bloqueada.
+                </p>
+                <p>
+                  Se você não iniciou esta conexão, feche esta página. Se
+                  iniciou, comece de novo pelas configurações de conectores do
+                  Claude ou do ChatGPT.
+                </p>
+              </AlertDescription>
+            </Alert>
           ) : loadingSession ? (
             <p className="text-base text-muted-foreground">
               Verificando sua sessão…
@@ -155,6 +192,15 @@ function McpAuthorizePage() {
             </div>
           ) : (
             <>
+              <div className="flex flex-col gap-1.5 text-base">
+                <p>
+                  O acesso será enviado para <strong>{destination}</strong>.
+                </p>
+                <p className="text-muted-foreground">
+                  Autorize somente se foi você quem iniciou esta conexão agora.
+                </p>
+              </div>
+
               <div className="flex flex-col gap-1.5 rounded-(--radius-base) bg-muted/50 p-3 text-sm">
                 <div>
                   <span className="text-muted-foreground">Conta: </span>
@@ -193,7 +239,7 @@ function McpAuthorizePage() {
           )}
         </CardContent>
 
-        {isParamsValid && sessionToken && (
+        {isParamsValid && destination && sessionToken && (
           <CardFooter className="justify-end gap-2">
             <Button
               disabled={submitting}

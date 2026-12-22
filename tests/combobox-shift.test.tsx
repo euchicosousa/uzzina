@@ -1,4 +1,5 @@
 import "./dom-setup";
+import "./dom-polyfills";
 import { afterEach, expect, it } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -12,14 +13,6 @@ import { UCategoriesCombobox } from "../app/components/uzzina/UCategoriesCombobo
 import { QUERY_KEYS } from "../app/lib/query-keys";
 import type { Partner, Person } from "../app/types";
 
-if (!("CSS" in globalThis)) {
-  Object.assign(globalThis, { CSS: { escape: (value: string) => value } });
-}
-Object.assign(globalThis, {
-  KeyboardEvent: window.KeyboardEvent,
-  MouseEvent: window.MouseEvent,
-  PointerEvent: window.MouseEvent,
-});
 afterEach(cleanup);
 const people: Person[] = ["Ana", "Bia", "Caio", "Dora"].map((name) => ({
   id: name,
@@ -187,12 +180,12 @@ for (const testCase of cases) {
         const user = mount(testCase.kind, testCase.initial);
         await user.click(screen.getByRole("button"));
         if (keyboard) {
-          await user.type(screen.getByRole("searchbox"), label);
-          await user.keyboard("{ArrowDown}{Shift>}{Enter}{/Shift}");
+          await user.type(screen.getByRole("combobox"), label);
+          await user.keyboard("{Shift>}{Enter}{/Shift}");
         } else {
           await user.keyboard("{Shift>}");
           await user.click(
-            screen.getByRole("menuitem", { name: new RegExp(`${label}$`) }),
+            screen.getByRole("option", { name: new RegExp(`${label}$`) }),
           );
           await user.keyboard("{/Shift}");
         }
@@ -207,8 +200,8 @@ for (const testCase of cases) {
     it(`${testCase.kind}: ordinary Enter ${selected ? "removes" : "adds"} one option`, async () => {
       const user = mount(testCase.kind, testCase.initial);
       await user.click(screen.getByRole("button"));
-      await user.type(screen.getByRole("searchbox"), label);
-      await user.keyboard("{ArrowDown}{Enter}");
+      await user.type(screen.getByRole("combobox"), label);
+      await user.keyboard("{Enter}");
       expect(screen.getByTestId("selection").textContent).toBe(
         (selected
           ? testCase.initial.filter((item) => item !== target)
@@ -226,8 +219,8 @@ for (const [kind, label, expected] of [
   it(`${kind}: Shift+Enter preserves special option ${label}`, async () => {
     const user = mount(kind, ["idea", "ads"]);
     await user.click(screen.getByRole("button"));
-    await user.type(screen.getByRole("searchbox"), label);
-    await user.keyboard("{ArrowDown}{Shift>}{Enter}{/Shift}");
+    await user.type(screen.getByRole("combobox"), label);
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
     expect(screen.getByTestId("selection").textContent).toBe(expected);
   });
 }

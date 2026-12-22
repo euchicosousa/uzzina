@@ -13,7 +13,7 @@
 	},
 	"linter": {
 		"enabled": true,
-		"includes": ["**", "!**/app/routeTree.gen.ts"],
+		"includes": ["**", "!**/app/routeTree.gen.ts", "!**/.scratch/**"],
 		"rules": {
 			"preset": "recommended",
 			"a11y": {

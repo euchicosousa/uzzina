@@ -203,11 +203,7 @@ function AppHome() {
 
       {sprintActions.length > 0 && <HomeSprintView actions={sprintActions} />}
 
-      <HomeTodayView
-        linkTitle
-        actions={filteredActions}
-        isLoading={false}
-      />
+      <HomeTodayView linkTitle actions={filteredActions} isLoading={false} />
       {/* <div className="-mx-8 h-2 border-b"></div> */}
       <HomeCalendarView
         actions={filteredActions}

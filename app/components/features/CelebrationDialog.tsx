@@ -259,9 +259,9 @@ export function CelebrationDialog({
       }}
     >
       <DialogContent
-        className="max-h-[90dvh]"
         showCloseButton={false}
         size="3xl"
+        visibleViewportPlacement="center"
       >
         <div className="flex min-h-0 flex-1 flex-col">
           <DialogHeader>

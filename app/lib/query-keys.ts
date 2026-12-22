@@ -111,6 +111,8 @@ export const QUERY_KEYS = {
     public: (actionId: string, userId: string) =>
       ["comments", "team", userId, "public", actionId] as const,
   },
+  mcpConnections: (userId: string) =>
+    ["mcp-connections", "team", userId] as const,
   aiUsage: (userId: string) => ["ai-usage", "team", userId] as const,
   partnerTopics: (userId: string) =>
     ["partner-topics", "team", userId] as const,

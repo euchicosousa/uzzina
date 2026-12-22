@@ -20,9 +20,11 @@ export function usePreferencePersistence(person: Person | null) {
   initialPerson.current = person;
   const [hasError, setHasError] = useState(false);
   useEffect(() => {
+    // Only an identity change may rebuild the controller; other fields of
+    // `person` are read through the ref so queued writes are not discarded.
+    const userId = person?.user_id;
     const owner = initialPerson.current;
-    if (!owner) return;
-    const userId = owner.user_id;
+    if (!userId || !owner) return;
     const generation = getQuerySessionGeneration(queryClient);
     setHasError(false);
     const persistence = createPreferencePersistence({

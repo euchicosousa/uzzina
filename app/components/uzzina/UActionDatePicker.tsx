@@ -11,7 +11,6 @@ import {
   PopoverFooter,
   PopoverTrigger,
 } from "~/components/ui/popover";
-import { Separator } from "~/components/ui/separator";
 import { DATE_TIME_DISPLAY } from "~/lib/CONSTANTS";
 import { cn } from "~/lib/utils";
 import { getFormattedDateTime } from "~/utils/date";

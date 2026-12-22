@@ -320,7 +320,7 @@ function AdminPartnerDeletePage() {
         <Alert
           className={
             notArchived
-              ? "border-amber-500/30/40 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              ? "border-amber-500/30/40 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
               : undefined
           }
           variant={notArchived ? "default" : "destructive"}
@@ -411,7 +411,7 @@ function AdminPartnerDeletePage() {
               Excluir {preview.partner.title}
             </h1>
             <Badge
-              className="border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+              className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
               variant="secondary"
             >
               Arquivado
@@ -547,7 +547,7 @@ function AdminPartnerDeletePage() {
           <Badge
             className={
               preview.sharedActions.length > 0
-                ? "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
+                ? "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
                 : undefined
             }
             variant="secondary"
@@ -584,7 +584,7 @@ function AdminPartnerDeletePage() {
                 </div>
                 {action.clearsPartnerTopic && (
                   <Badge
-                    className="border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                    className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
                     variant="secondary"
                   >
                     Tópico será limpo
@@ -664,7 +664,7 @@ function AdminPartnerDeletePage() {
                         {client.name || "Sem nome"}
                       </span>
                       <Badge
-                        className="border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
+                        className="border-sky-500/30 bg-sky-500/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
                         variant="secondary"
                       >
                         Desvincular

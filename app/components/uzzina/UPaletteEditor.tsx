@@ -56,14 +56,14 @@ export function UPaletteEditor({
   const [items, setItems] = useState<PaletteItem[]>(() =>
     initialColors && initialColors.length > 0
       ? initialColors.map((color) => {
-        const hex = safeColor(color);
-        return {
-          id: crypto.randomUUID(),
-          value: hex,
-          draft: hex,
-          isInvalid: false,
-        };
-      })
+          const hex = safeColor(color);
+          return {
+            id: crypto.randomUUID(),
+            value: hex,
+            draft: hex,
+            isInvalid: false,
+          };
+        })
       : [],
   );
 
@@ -121,11 +121,11 @@ export function UPaletteEditor({
       const next = prevItems.map((item) =>
         item.id === id
           ? {
-            ...item,
-            value: normalized,
-            draft: normalized,
-            isInvalid: false,
-          }
+              ...item,
+              value: normalized,
+              draft: normalized,
+              isInvalid: false,
+            }
           : item,
       );
       triggerChange(next);

@@ -10,6 +10,7 @@ import {
   type ActionAIModelId,
 } from "~/lib/action-ai-models";
 import { UAIAllowanceMeter } from "~/components/uzzina/UAIAllowanceMeter";
+import { McpConnections } from "~/components/features/McpConnections";
 import { AppBarSpacer } from "~/components/layout/AppBarSpacer";
 import { createFileRoute } from "@tanstack/react-router";
 import {
@@ -77,7 +78,9 @@ import { z } from "zod";
 import { cn } from "~/lib/utils";
 
 const profileSearchSchema = z.object({
-  tab: z.enum(["personal", "appearance", "behavior", "ai"]).optional(),
+  tab: z
+    .enum(["personal", "appearance", "behavior", "ai", "connections"])
+    .optional(),
 });
 
 export const Route = createFileRoute("/app/profile")({
@@ -91,6 +94,7 @@ const PROFILE_TABS = [
   { id: "appearance", label: "Aparência" },
   { id: "behavior", label: "Funcionamento" },
   { id: "ai", label: "Uso de IA" },
+  { id: "connections", label: "Conexões" },
 ] as const;
 type ProfileTab = (typeof PROFILE_TABS)[number]["id"];
 const isProfileTab = (value: unknown): value is ProfileTab =>
@@ -235,6 +239,7 @@ function PartnerPageMockup({ showSidebar }: { showSidebar: boolean }) {
           <div className="grid h-4 w-full grid-cols-7 border-b">
             {Array.from({ length: 7 }).map((_, i) => (
               <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static placeholders, never reordered.
                 key={i}
                 className="flex items-center justify-center border-r last:border-r-0"
               >
@@ -246,7 +251,11 @@ function PartnerPageMockup({ showSidebar }: { showSidebar: boolean }) {
           {/* Calendar Grid Cells */}
           <div className="grid flex-1 grid-cols-7 grid-rows-4">
             {Array.from({ length: 28 }).map((_, i) => (
-              <div key={i} className="border-r border-b p-1 last:border-r-0">
+              <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static placeholders, never reordered.
+                key={i}
+                className="border-r border-b p-1 last:border-r-0"
+              >
                 {(i === 2 || i === 8 || i === 11 || i === 19 || i === 24) && (
                   <div className="h-1.5 w-full rounded-xs border" />
                 )}
@@ -274,6 +283,7 @@ function PartnerPageMockup({ showSidebar }: { showSidebar: boolean }) {
           <div className="grid min-h-0 flex-1 grid-cols-3 gap-1 p-1.5">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length static placeholders, never reordered.
                 key={i}
                 className="aspect-square rounded-xs border border-primary/50"
               />
@@ -431,6 +441,7 @@ function ProfilePage() {
     appearance: isAppearanceDirty,
     behavior: isBehaviorDirty,
     ai: isAIDirty,
+    connections: false,
   };
   const hasUnsavedChanges = Object.values(dirtyMap).some(Boolean);
 
@@ -774,10 +785,18 @@ function ProfilePage() {
     }
   };
 
+  // Only admins can authorize Claude or ChatGPT, so only they have connections.
+  const visibleTabs = PROFILE_TABS.filter(
+    (tab) => tab.id !== "connections" || person.admin,
+  );
+  const visibleSection = visibleTabs.some((tab) => tab.id === section)
+    ? section
+    : "personal";
+
   return (
     <Tabs
       ref={pageRef}
-      value={section}
+      value={visibleSection}
       onValueChange={(value) => {
         if (isProfileTab(value)) setSection(value);
       }}
@@ -815,7 +834,7 @@ function ProfilePage() {
         aria-label="Seção da conta"
         className="no-scrollbar h-12 w-full shrink-0 justify-start overflow-x-auto"
       >
-        {PROFILE_TABS.map((tab) => {
+        {visibleTabs.map((tab) => {
           const isDirty = dirtyMap[tab.id];
           return (
             <TabsTrigger
@@ -1469,6 +1488,17 @@ function ProfilePage() {
             <AppBarSpacer />
           </div>
         </TabsContent>
+
+        {person.admin && (
+          <TabsContent
+            value="connections"
+            data-tab-id="connections"
+            className={PROFILE_PANEL_CLASS_NAME}
+          >
+            <McpConnections supabase={supabase} userId={person.user_id} />
+            <AppBarSpacer />
+          </TabsContent>
+        )}
       </form>
     </Tabs>
   );

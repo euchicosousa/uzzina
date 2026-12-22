@@ -6,7 +6,9 @@ Leia antes de mexer na busca global (filtros, resultados, comandos), em `Command
 
 ## Busca global
 
-No `Command`, o campo de busca mantém o cursor de texto, sem fundo extra ou contorno de foco. A opção atual recebe destaque de fundo por `data-selected`, inclusive ao navegar com as setas enquanto o foco permanece no campo. Os itens ficam sem contorno.
+No `Command`, o campo de busca mantém o cursor de texto, sem fundo extra ou contorno de foco. A opção atual recebe destaque de fundo por `data-selected`, inclusive ao navegar com as setas enquanto o foco permanece no campo. Os itens ficam sem contorno. `CommandInput` mantém `aria-activedescendant` no item destacado, inclusive quando o cmdk o destaca sozinho durante a digitação; Espaço só ativa o item destacado depois de navegar com as setas.
+
+A busca e o `CelebrationDialog` usam `visibleViewportPlacement` do `DialogContent` (`top` e `center`): acompanham `useVisibleViewport`, ficam acima do teclado do iPhone com margem de 16px e rolam o conteúdo que não couber. Os demais diálogos não mudam. Cliques no popover de parceiros aberto pelo sufixo do campo não devolvem o foco à busca (`InputGroupAddon` ignora alvos fora do próprio elemento).
 
 - Busca global: filtros ficam no sufixo do campo (`CommandInput` com `endAddon`), na ordem parceiros (`UPartnersCombobox allowAll` só avatar, `ghost` + `icon-sm`, nome acessível "Filtrar por parceiros: …") e arquivadas (`Toggle` `ghost` `icon-sm` com `ArchiveIcon`, `aria-label` "Incluir arquivadas"), com inset harmônico de6px; sem rodapé de filtros nem rótulo visual adicional. Filtro de parceiros pertence somente à abertura da busca. Inicia com o parceiro da rota `/app/partner/$slug`, se disponível; nas outras páginas, vazio representa todos os parceiros operacionais disponíveis. Fechar/reabrir reinicia consulta e seleção. `PartnersCombobox.allowAll` habilita Todos os parceiros e seleção múltipla com popover aberto; Shift mantém seleção exclusiva. Consumidores sem allowAll preservam comportamento anterior. `searchActionsByTitle` em `app/models/actions.ts` intersecta selectedPartnerSlugs com partnerSlugs disponíveis e usa overlaps (qualquer selecionado), sem contains adicional da rota; escopo efetivo vazio não consulta. Incluir arquivadas inicia desligado em cada abertura: searchActionsByTitle aplica archived=false por padrão e omite essa restrição somente com includeArchived=true, sempre dentro dos parceiros disponíveis/selecionados. Filtro e popover deste uso usam o foco padrão do design system. Respostas de consulta anterior/abertura anterior são descartadas. Esse filtro não altera rota, calendário nem atribuição de parceiros a rascunhos.
 
@@ -18,9 +20,7 @@ No `Command`, o modificador `{ shiftKey }` é capturado nos eventos de ponteiro/
 
 - O comando Planejamento só aparece para administradores ativos. Preserva o parceiro autorizado do contexto e respeita as guardas de saída.
 
-Comandos da busca: conta, light/dark/system, início/Hoje/notificações/leads/ajuda e Sair ficam abaixo dos resultados. Administração somente para person.admin, usando cadastros/listas existentes e a página Cores dos temas (`/app/admin/themes`). Navegação por comando e Sair validam closeAllActions; bloqueio mantém busca/ações. Persistência de tema pertence ao wrapper montado e usa usePreferencePersistence com retry, sem alterar paleta.
-
-Os comandos “Usar paleta” exibem a amostra da cor primária de cada paleta à esquerda do nome, no modo claro ou escuro ativo.
+Comandos da busca: conta, light/dark/system, início/Hoje/notificações/leads/ajuda e Sair ficam abaixo dos resultados. Administração somente para person.admin, usando cadastros/listas existentes além de Design System (`/design-system`) e Arquivos no Cloudinary (`/app/admin/cloudinary`). Navegação por comando e Sair validam closeAllActions; bloqueio mantém busca/ações. Persistência de tema pertence ao wrapper montado e usa usePreferencePersistence com retry, sem alterar paleta.
 
 ## Criar data comemorativa pela busca
 

@@ -309,7 +309,7 @@ function PartnerFilterPopover({
                         className={cn(
                           "ml-auto",
                           lateActionCount < 3 &&
-                          "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400",
+                            "border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-400",
                         )}
                         variant={
                           lateActionCount >= 3 ? "destructive" : "outline"

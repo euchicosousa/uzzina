@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import type { VariantProps } from "class-variance-authority";
 import { Button, type buttonVariants } from "~/components/ui/button";
 import { cn } from "~/lib/utils";
+import { readCloudinaryPalette } from "./cloudinary-palette";
 
 // Tipagem mínima do Cloudinary Upload Widget global
 declare global {
@@ -69,6 +70,21 @@ interface CloudinaryUploadProps {
   size?: NonNullable<VariantProps<typeof buttonVariants>["size"]>;
   isRounded?: boolean;
 }
+function createWidgetId() {
+  return `cloudinary-widget-${Math.random().toString(36).substr(2, 9)}`;
+}
+
+function removeWidgetElement(id: string) {
+  const iframe = document.getElementById(id);
+  if (!iframe) return;
+  const wrapper = iframe.closest(".cloudinary-overlay");
+  if (wrapper) {
+    wrapper.remove();
+  } else {
+    iframe.remove();
+  }
+}
+
 export function CloudinaryUpload({
   cloudName,
   uploadPreset,
@@ -91,9 +107,13 @@ export function CloudinaryUpload({
     destroy: () => void;
   } | null>(null);
 
-  const widgetId = useRef(
-    `cloudinary-widget-${Math.random().toString(36).substr(2, 9)}`,
-  );
+  const widgetId = useRef(createWidgetId());
+  const widgetPaletteRef = useRef("");
+  // Widgets replaced after a theme change. They are only destroyed on unmount,
+  // so an upload still running in one of them is not interrupted.
+  const retiredWidgetsRef = useRef<
+    { id: string; widget: { destroy: () => void } }[]
+  >([]);
 
   // Mantém sempre a referência mais recente do onUpload para evitar closures stale.
   // O widget é criado uma única vez — sem este ref o callback ficaria preso
@@ -130,16 +150,18 @@ export function CloudinaryUpload({
         widgetRef.current = null;
       }
 
-      // Cleanup de fallback apenas para o iframe/overlay DESSA instância (evita quebrar widgets de outros componentes)
-      const iframe = document.getElementById(widgetId.current);
-      if (iframe) {
-        const wrapper = iframe.closest(".cloudinary-overlay");
-        if (wrapper) {
-          wrapper.remove();
-        } else {
-          iframe.remove();
+      for (const retired of retiredWidgetsRef.current) {
+        try {
+          retired.widget.destroy();
+        } catch {
+          // Ignores
         }
+        removeWidgetElement(retired.id);
       }
+      retiredWidgetsRef.current = [];
+
+      // Cleanup de fallback apenas para o iframe/overlay DESSA instância (evita quebrar widgets de outros componentes)
+      removeWidgetElement(widgetId.current);
     };
   }, []);
   function openWidget() {
@@ -152,6 +174,18 @@ export function CloudinaryUpload({
       return;
     }
 
+    // As cores são fixadas na criação do widget: se o tema mudou, cria outro.
+    const palette = readCloudinaryPalette();
+    const paletteKey = JSON.stringify(palette);
+    if (widgetRef.current && widgetPaletteRef.current !== paletteKey) {
+      retiredWidgetsRef.current.push({
+        id: widgetId.current,
+        widget: widgetRef.current,
+      });
+      widgetRef.current = null;
+      widgetId.current = createWidgetId();
+    }
+
     // Reutiliza o widget já existente.
     // IMPORTANTE: Não destruir o widget no evento `close` — em uploads múltiplos
     // o evento `close` pode chegar ANTES de todos os eventos `success`, o que
@@ -160,6 +194,7 @@ export function CloudinaryUpload({
       widgetRef.current.open();
       return;
     }
+    widgetPaletteRef.current = paletteKey;
     widgetRef.current = window.cloudinary.createUploadWidget(
       {
         id: widgetId.current,
@@ -174,42 +209,7 @@ export function CloudinaryUpload({
         multiple,
         maxFileSize: 50_000_000,
         sources: ["local", "url", "camera"],
-        styles: {
-          palette: (() => {
-            const isDark = document.documentElement.classList.contains("dark");
-            return isDark
-              ? {
-                  window: "#09090b",
-                  sourceBg: "#18181b",
-                  windowBorder: "#27272a",
-                  tabIcon: "#fafafa",
-                  inactiveTabIcon: "#a1a1aa",
-                  menuIcons: "#a1a1aa",
-                  link: "#fafafa",
-                  action: "#fafafa",
-                  inProgress: "#fafafa",
-                  complete: "#22c55e",
-                  error: "#ef4444",
-                  textDark: "#fafafa",
-                  textLight: "#09090b",
-                }
-              : {
-                  window: "#ffffff",
-                  sourceBg: "#f4f4f5",
-                  windowBorder: "#e4e4e7",
-                  tabIcon: "#18181b",
-                  inactiveTabIcon: "#71717a",
-                  menuIcons: "#71717a",
-                  link: "#18181b",
-                  action: "#18181b",
-                  inProgress: "#18181b",
-                  complete: "#22c55e",
-                  error: "#ef4444",
-                  textDark: "#09090b",
-                  textLight: "#ffffff",
-                };
-          })(),
-        },
+        styles: { palette },
       },
       (error, result) => {
         if (!error && result.event === "success") {

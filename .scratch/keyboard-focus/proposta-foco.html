@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>UZZINA · Proposta de foco de teclado</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        corner-shape: squircle;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.5 Geist,
+          ui-sans-serif,
+          system-ui,
+          sans-serif;
+        background: #fff;
+        color: #111;
+      }
+      header,
+      main {
+        padding: 24px clamp(16px, 3vw, 48px);
+      }
+      header {
+        padding-bottom: 0;
+      }
+      h1 {
+        font-size: 28px;
+        line-height: 1.2;
+        margin: 0 0 8px;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 32px 0 8px;
+      }
+      p {
+        max-width: 72ch;
+        margin: 0 0 12px;
+      }
+      .bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        padding: 12px clamp(16px, 3vw, 48px);
+        background: #fff;
+        border-bottom: 1px solid #ddd;
+      }
+      .bar label {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .bar select {
+        font: inherit;
+        height: 40px;
+        padding: 0 12px;
+        border: 1px solid #999;
+        border-radius: 12px;
+        background: #fff;
+        color: #111;
+      }
+      .bar :focus-visible {
+        outline: 2px solid #111;
+        outline-offset: 2px;
+      }
+      .mode {
+        padding: 16px;
+        margin-bottom: 16px;
+        border-radius: 24px;
+        background: var(--background);
+        color: var(--foreground);
+        border: 1px solid var(--border);
+      }
+      .mode h3 {
+        margin: 0 0 12px;
+        font-size: 16px;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+        gap: 24px;
+      }
+      .col h4 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .col .num {
+        margin: 0 0 12px;
+        font-size: 14px;
+        min-height: 42px;
+      }
+      .rows {
+        display: grid;
+        gap: 14px;
+        justify-items: start;
+      }
+      .row {
+        width: 100%;
+      }
+      .row small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted-foreground);
+        margin-bottom: 6px;
+      }
+      .line {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button,
+      a,
+      input,
+      .sel {
+        font: inherit;
+        font-size: 14px;
+        color: inherit;
+      }
+      .b {
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 24px;
+        border: 1px solid transparent;
+        font-weight: 500;
+        cursor: pointer;
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .b.sec {
+        background: var(--secondary);
+        color: var(--foreground);
+      }
+      .b.del {
+        background: color-mix(in srgb, var(--destructive) 15%, transparent);
+        color: var(--destructive);
+      }
+      .f {
+        height: 40px;
+        width: 100%;
+        padding: 0 16px;
+        border-radius: 24px;
+        border: 1px solid var(--input);
+        background: color-mix(in srgb, var(--input) 30%, transparent);
+        text-align: left;
+      }
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+      }
+      .t {
+        height: 48px;
+        padding: 0 20px;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        font-weight: 500;
+        color: var(--muted-foreground);
+      }
+      .t.on {
+        color: var(--foreground);
+        box-shadow: inset 0 -2px var(--foreground);
+      }
+      .menu {
+        padding: 8px;
+        border-radius: 32px;
+        background: var(--popover);
+        border: 1px solid var(--border);
+      }
+      .m {
+        display: block;
+        width: 100%;
+        border: 0;
+        border-radius: 16px;
+        background: none;
+        text-align: left;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      .m:hover {
+        background: var(--accent);
+      }
+      .card {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        padding: 12px;
+        background: var(--muted);
+        cursor: pointer;
+      }
+      .d {
+        width: 40px;
+        height: 40px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: none;
+        cursor: pointer;
+      }
+      .d.on {
+        background: var(--primary);
+        color: var(--primary-foreground);
+      }
+      .img {
+        width: 100%;
+        height: 80px;
+        padding: 12px;
+        border-radius: 24px;
+        display: flex;
+        justify-content: space-between;
+        background: linear-gradient(90deg, #f7f3ea, #7aa3b8 50%, #10161d);
+      }
+      .ic {
+        width: 32px;
+        height: 32px;
+        border: 1px solid transparent;
+        border-radius: 16px;
+        background: none;
+        color: #fff;
+        font-size: 20px;
+        line-height: 1;
+        filter: drop-shadow(0 1px 2px rgb(0 0 0/0.65));
+        cursor: pointer;
+      }
+      a.l {
+        text-decoration: none;
+        font-weight: 500;
+        border-radius: 8px;
+      }
+      .col :is(button, a, input):focus-visible {
+        outline: none;
+      }
+      /* F = focused by keyboard, or every sample when "mostrar em todos" is on */
+      .hoje :is(.b, .f, .d, .ic):is(:focus-visible, .x) {
+        border-color: var(--ring);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+      }
+      .hoje .b.del:is(:focus-visible, .x) {
+        border-color: color-mix(in srgb, var(--destructive) 40%, transparent);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--destructive) var(--del), transparent);
+      }
+      .hoje .t:is(:focus-visible, .x) {
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent);
+      }
+      .hoje .m:is(:focus-visible, .x) {
+        background: var(--accent);
+      }
+      .hoje .card:is(:focus-visible, .x) {
+        outline: auto color-mix(in srgb, var(--ring) 50%, transparent);
+      }
+      .a :is(.b, .f, .d, .ic, .t, .m, .card, .l):is(:focus-visible, .x) {
+        box-shadow: 0 0 0 3px var(--ring);
+      }
+      .a :is(.t, .m):is(:focus-visible, .x) {
+        box-shadow: inset 0 0 0 3px var(--ring);
+      }
+      .r :is(.b, .d, .card, .l):is(:focus-visible, .x) {
+        outline: 2px solid var(--foreground);
+        outline-offset: 2px;
+      }
+      .r .f:is(:focus-visible, .x) {
+        outline: 2px solid var(--foreground);
+        outline-offset: -1px;
+      }
+      .r :is(.t, .m):is(:focus-visible, .x) {
+        outline: 2px solid var(--foreground);
+        outline-offset: -2px;
+      }
+      .r .m:is(:focus-visible, .x) {
+        background: var(--accent);
+      }
+      .r .ic:is(:focus-visible, .x) {
+        outline: 2px solid #fff;
+        outline-offset: 0;
+        box-shadow: 0 0 0 4px #000;
+      }
+      .c :is(.b, .d, .card, .l, .f, .ic):is(:focus-visible, .x) {
+        box-shadow:
+          0 0 0 2px var(--ring),
+          0 0 0 3px var(--foreground);
+      }
+      .c :is(.t, .m):is(:focus-visible, .x) {
+        box-shadow:
+          inset 0 0 0 1px var(--foreground),
+          inset 0 0 0 3px var(--ring);
+      }
+      .pops {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 24px;
+      }
+      .pop {
+        margin-top: 8px;
+        padding: 16px;
+        border: 1px solid #ccc;
+        border-radius: 32px;
+        display: grid;
+        gap: 8px;
+        max-width: 340px;
+      }
+      .pop[hidden] {
+        display: none;
+      }
+      .pops :is(button, input) {
+        height: 40px;
+        border-radius: 24px;
+        border: 1px solid #999;
+        padding: 0 16px;
+        background: #fff;
+        color: #111;
+      }
+      .pops button:disabled {
+        opacity: 0.5;
+      }
+      .pops :focus-visible {
+        outline: 2px solid #111;
+        outline-offset: 2px;
+      }
+      .err {
+        color: #b3261e;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Como mostrar onde o teclado está</h1>
+      <p>
+        Clique uma vez em qualquer texto de uma coluna e aperte <b>Tab</b> para
+        avançar e <b>Shift+Tab</b> para voltar. Só o elemento em que o teclado
+        está deve ganhar marcação. Troque a base e a cor para ver o seu tema.
+      </p>
+    </header>
+    <div class="bar">
+      <label
+        >Base
+        <select id="base"></select
+      ></label>
+      <label
+        >Cor principal
+        <select id="primary"></select
+      ></label>
+      <label
+        ><input type="checkbox" id="all" /> Mostrar a marcação em todos ao mesmo
+        tempo</label
+      >
+    </div>
+    <main>
+      <div id="modes"></div>
+      <p>
+        As cores são cópia dos temas do app em 22/12/2026. As formas são uma
+        réplica simplificada, e a página não prova o comportamento do app. O
+        número é o contraste da marcação contra o fundo da página. A meta é 3:1.
+      </p>
+      <h2>Tab dentro da janelinha “Importar arquivos por link”</h2>
+      <p>
+        Abra cada uma, escreva um link errado, como “teste”, e aperte Tab. O Esc
+        fecha.
+      </p>
+      <div class="pops">
+        <div data-pop="sai">
+          <b>Hoje</b>
+          <p>O Tab fecha a janelinha e o erro some com ela.</p>
+        </div>
+        <div data-pop="fica">
+          <b>Proposta</b>
+          <p>O Tab circula dentro dela e o erro continua à vista.</p>
+        </div>
+      </div>
+      <p style="margin-top: 12px">
+        <button
+          type="button"
+          class="b sec"
+          style="background: #eee; color: #111"
+        >
+          Próximo botão da página
+        </button>
+      </p>
+    </main>
+    <script>
+      const BASES = [
+        {
+          id: "neutral",
+          label: "Neutral",
+          light: {
+            background: "oklch(1 0 0)",
+            card: "oklch(1 0 0)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.97 0 0)",
+            muted: "oklch(0.97 0 0)",
+            accent: "oklch(0.97 0 0)",
+            border: "oklch(0.922 0 0)",
+            input: "oklch(0.922 0 0)",
+            foreground: "oklch(0.145 0 0)",
+            "muted-foreground": "oklch(0.556 0 0)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.145 0 0)",
+            card: "oklch(0.205 0 0)",
+            popover: "oklch(0.205 0 0)",
+            secondary: "oklch(0.269 0 0)",
+            muted: "oklch(0.269 0 0)",
+            accent: "oklch(0.269 0 0)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.985 0 0)",
+            "muted-foreground": "oklch(0.708 0 0)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "stone",
+          label: "Stone",
+          light: {
+            background: "oklch(0.956 0.009 58)",
+            card: "oklch(0.978 0.005 58)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0117 58)",
+            muted: "oklch(0.916 0.0117 58)",
+            accent: "oklch(0.916 0.0117 58)",
+            border: "oklch(0.868 0.0135 58)",
+            input: "oklch(0.868 0.0135 58)",
+            foreground: "oklch(0.147 0.004 49.25)",
+            "muted-foreground": "oklch(0.47 0.0126 58)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.147 0.004 49.25)",
+            card: "oklch(0.216 0.006 56.043)",
+            popover: "oklch(0.216 0.006 56.043)",
+            secondary: "oklch(0.268 0.007 34.298)",
+            muted: "oklch(0.268 0.007 34.298)",
+            accent: "oklch(0.268 0.007 34.298)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.985 0.001 106.423)",
+            "muted-foreground": "oklch(0.709 0.01 56.259)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "zinc",
+          label: "Zinc",
+          light: {
+            background: "oklch(0.956 0.008 286)",
+            card: "oklch(0.978 0.0044 286)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0104 286)",
+            muted: "oklch(0.916 0.0104 286)",
+            accent: "oklch(0.916 0.0104 286)",
+            border: "oklch(0.868 0.012 286)",
+            input: "oklch(0.868 0.012 286)",
+            foreground: "oklch(0.141 0.005 285.823)",
+            "muted-foreground": "oklch(0.47 0.0112 286)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.141 0.005 285.823)",
+            card: "oklch(0.21 0.006 285.885)",
+            popover: "oklch(0.21 0.006 285.885)",
+            secondary: "oklch(0.274 0.006 286.033)",
+            muted: "oklch(0.274 0.006 286.033)",
+            accent: "oklch(0.274 0.006 286.033)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.985 0 0)",
+            "muted-foreground": "oklch(0.705 0.015 286.067)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "mauve",
+          label: "Mauve",
+          light: {
+            background: "oklch(0.956 0.013 325)",
+            card: "oklch(0.978 0.0072 325)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0169 325)",
+            muted: "oklch(0.916 0.0169 325)",
+            accent: "oklch(0.916 0.0169 325)",
+            border: "oklch(0.868 0.0195 325)",
+            input: "oklch(0.868 0.0195 325)",
+            foreground: "oklch(0.145 0.008 326)",
+            "muted-foreground": "oklch(0.47 0.0182 325)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.145 0.008 326)",
+            card: "oklch(0.212 0.019 322.12)",
+            popover: "oklch(0.212 0.019 322.12)",
+            secondary: "oklch(0.263 0.024 320.12)",
+            muted: "oklch(0.263 0.024 320.12)",
+            accent: "oklch(0.263 0.024 320.12)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.985 0 0)",
+            "muted-foreground": "oklch(0.711 0.019 323.02)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "olive",
+          label: "Olive",
+          light: {
+            background: "oklch(0.956 0.015 107)",
+            card: "oklch(0.978 0.0083 107)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0195 107)",
+            muted: "oklch(0.916 0.0195 107)",
+            accent: "oklch(0.916 0.0195 107)",
+            border: "oklch(0.868 0.0225 107)",
+            input: "oklch(0.868 0.0225 107)",
+            foreground: "oklch(0.153 0.006 107.1)",
+            "muted-foreground": "oklch(0.47 0.021 107)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.153 0.006 107.1)",
+            card: "oklch(0.228 0.013 107.4)",
+            popover: "oklch(0.228 0.013 107.4)",
+            secondary: "oklch(0.286 0.016 107.4)",
+            muted: "oklch(0.286 0.016 107.4)",
+            accent: "oklch(0.286 0.016 107.4)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.988 0.003 106.5)",
+            "muted-foreground": "oklch(0.737 0.021 106.9)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "mist",
+          label: "Mist",
+          light: {
+            background: "oklch(0.956 0.008 214)",
+            card: "oklch(0.978 0.0044 214)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0104 214)",
+            muted: "oklch(0.916 0.0104 214)",
+            accent: "oklch(0.916 0.0104 214)",
+            border: "oklch(0.868 0.012 214)",
+            input: "oklch(0.868 0.012 214)",
+            foreground: "oklch(0.148 0.004 228.8)",
+            "muted-foreground": "oklch(0.47 0.0112 214)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.148 0.004 228.8)",
+            card: "oklch(0.218 0.008 223.9)",
+            popover: "oklch(0.218 0.008 223.9)",
+            secondary: "oklch(0.275 0.011 216.9)",
+            muted: "oklch(0.275 0.011 216.9)",
+            accent: "oklch(0.275 0.011 216.9)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.987 0.002 197.1)",
+            "muted-foreground": "oklch(0.723 0.014 214.4)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "taupe",
+          label: "Taupe",
+          light: {
+            background: "oklch(0.956 0.012 38)",
+            card: "oklch(0.978 0.0066 38)",
+            popover: "oklch(1 0 0)",
+            secondary: "oklch(0.916 0.0156 38)",
+            muted: "oklch(0.916 0.0156 38)",
+            accent: "oklch(0.916 0.0156 38)",
+            border: "oklch(0.868 0.018 38)",
+            input: "oklch(0.868 0.018 38)",
+            foreground: "oklch(0.147 0.004 49.3)",
+            "muted-foreground": "oklch(0.47 0.0168 38)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.147 0.004 49.3)",
+            card: "oklch(0.214 0.009 43.1)",
+            popover: "oklch(0.214 0.009 43.1)",
+            secondary: "oklch(0.268 0.011 36.5)",
+            muted: "oklch(0.268 0.011 36.5)",
+            accent: "oklch(0.268 0.011 36.5)",
+            border: "oklch(1 0 0 / 10%)",
+            input: "oklch(1 0 0 / 15%)",
+            foreground: "oklch(0.986 0.002 67.8)",
+            "muted-foreground": "oklch(0.714 0.014 41.2)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+        {
+          id: "fuchsia",
+          label: "Fúcsia",
+          light: {
+            background: "oklch(0.98 0.02 320)",
+            card: "oklch(0.94 0.025 320)",
+            popover: "oklch(1 0.025 320)",
+            secondary: "oklch(0.9 0.04 320)",
+            muted: "oklch(0.92 0.03 320)",
+            accent: "oklch(0.92 0.03 320)",
+            border: "oklch(0.88 0.03 320)",
+            input: "oklch(0.9 0.03 320)",
+            foreground: "oklch(0.2 0.05 320)",
+            "muted-foreground": "oklch(0.5 0.02 320)",
+            destructive: "oklch(0.577 0.245 27.325)",
+          },
+          dark: {
+            background: "oklch(0.3 0.1 340)",
+            card: "oklch(0.35 0.1 340)",
+            popover: "oklch(0.27 0.1 340)",
+            secondary: "oklch(0.42 0.1 340)",
+            muted: "oklch(0.42 0.1 340)",
+            accent: "oklch(0.42 0.1 340)",
+            border: "oklch(0.45 0.1 340)",
+            input: "oklch(0.24 0.1 340)",
+            foreground: "oklch(1 0 340)",
+            "muted-foreground": "oklch(0.82 0.06 340)",
+            destructive: "oklch(0.704 0.191 22.216)",
+          },
+        },
+      ];
+      const PRIMARIES = [
+        {
+          id: "default",
+          label: "Ônix",
+          light: {
+            primary: "oklch(0 0 0)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0 0 0)",
+          },
+          dark: {
+            primary: "oklch(1 0 0)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(1 0 0)",
+          },
+        },
+        {
+          id: "carbon",
+          label: "Carbono",
+          light: {
+            primary: "oklch(0.3 0.02 240)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.3 0.02 240)",
+          },
+          dark: {
+            primary: "oklch(0.99 0.01 240)",
+            "primary-foreground": "oklch(0.3 0.02 240)",
+            ring: "oklch(0.99 0.01 240)",
+          },
+        },
+        {
+          id: "red",
+          label: "Rubi",
+          light: {
+            primary: "oklch(0.62 0.25 20)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.62 0.25 20)",
+          },
+          dark: {
+            primary: "oklch(0.68 0.25 20)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.68 0.25 20)",
+          },
+        },
+        {
+          id: "orange",
+          label: "Coral",
+          light: {
+            primary: "oklch(0.65 0.18 25)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.65 0.18 25)",
+          },
+          dark: {
+            primary: "oklch(0.65 0.18 25)",
+            "primary-foreground": "oklch(0.9 0.02 130)",
+            ring: "oklch(0.65 0.18 25)",
+          },
+        },
+        {
+          id: "yellow",
+          label: "Damasco",
+          light: {
+            primary: "oklch(0.8 0.18 80)",
+            "primary-foreground": "oklch(0.2 0.18 80)",
+            ring: "oklch(0.8 0.18 80)",
+          },
+          dark: {
+            primary: "oklch(0.8 0.4 100)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(0.8 0.4 100)",
+          },
+        },
+        {
+          id: "energy",
+          label: "Elétrico",
+          light: {
+            primary: "oklch(0.94 0.15 120)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(0.94 0.15 120)",
+          },
+          dark: {
+            primary: "oklch(0.9 0.18 120)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(0.9 0.18 120)",
+          },
+        },
+        {
+          id: "cyan",
+          label: "Turquesa",
+          light: {
+            primary: "oklch(0.7 0.12 200)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.7 0.12 200)",
+          },
+          dark: {
+            primary: "oklch(0.6 0.15 200)",
+            "primary-foreground": "oklch(0.9 0.02 200)",
+            ring: "oklch(0.6 0.15 200)",
+          },
+        },
+        {
+          id: "blue",
+          label: "Cobalto",
+          light: {
+            primary: "oklch(0.45 0.31 264)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.45 0.31 264)",
+          },
+          dark: {
+            primary: "oklch(0.58 0.31 264)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.58 0.31 264)",
+          },
+        },
+        {
+          id: "purple",
+          label: "Violeta",
+          light: {
+            primary: "oklch(0.54 0.18 290)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.54 0.18 290)",
+          },
+          dark: {
+            primary: "oklch(0.68 0.28 290)",
+            "primary-foreground": "oklch(1 0 0)",
+            ring: "oklch(0.68 0.28 290)",
+          },
+        },
+        {
+          id: "magenta",
+          label: "Fúcsia",
+          light: {
+            primary: "oklch(0.8 0.3 350)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(0.8 0.3 350)",
+          },
+          dark: {
+            primary: "oklch(0.8 0.4 350)",
+            "primary-foreground": "oklch(0 0 0)",
+            ring: "oklch(0.8 0.4 350)",
+          },
+        },
+      ];
+      const OPTIONS = [
+        ["hoje", "Hoje"],
+        ["a", "Opção A · Anel cheio na cor do tema"],
+        ["r", "Opção B · Contorno na cor do texto (recomendada)"],
+        ["c", "Opção C · Cor do tema com fio na cor do texto"],
+      ];
+      const $ = (id) => document.getElementById(id);
+      for (const [id, list, start] of [
+        ["base", BASES, "neutral"],
+        ["primary", PRIMARIES, "default"],
+      ]) {
+        for (const t of list) $(id).add(new Option(t.label, t.id));
+        $(id).value = start;
+      }
+      const SAMPLE =
+        '<div class="rows">' +
+        '<div class="row"><small>Botões</small><div class="line"><button class="b">Salvar</button><button class="b sec">Cancelar</button><button class="b del">Excluir</button></div></div>' +
+        '<div class="row"><small>Campo</small><input class="f" aria-label="Campo de exemplo" value="Título da ação"></div>' +
+        '<div class="row"><small>Seletor</small><button class="f">Escolha o parceiro ▾</button></div>' +
+        '<div class="row"><small>Abas</small><div class="tabs"><button class="t on">Essencial</button><button class="t">Instagram</button></div></div>' +
+        '<div class="row"><small>Itens de menu</small><div class="menu"><button class="m">Minha Conta</button><button class="m">Sair</button></div></div>' +
+        '<div class="row"><small>Cartão de ação</small><button class="card">Gravar Reel de lançamento</button></div>' +
+        '<div class="row"><small>Link do parceiro na coluna</small><a class="l" href="#" onclick="return false">Parceiro Exemplo</a></div>' +
+        '<div class="row"><small>Dias do calendário (22 selecionado)</small><div class="line"><button class="d">21</button><button class="d on">22</button><button class="d">23</button></div></div>' +
+        '<div class="row"><small>Ícones sobre imagem clara e escura</small><div class="img"><button class="ic" aria-label="Anterior">‹</button><button class="ic" aria-label="Próximo">›</button></div></div></div>';
+      const gam = (x) => {
+        x = Math.min(1, Math.max(0, x));
+        return x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+      };
+      const lin = (x) =>
+        x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      function rgb(s) {
+        const [L, C, h] = s.match(/[\d.]+/g).map(Number),
+          a = C * Math.cos((h * Math.PI) / 180),
+          b = C * Math.sin((h * Math.PI) / 180),
+          l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
+          m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
+          q = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+        return [
+          4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q,
+          -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q,
+          -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q,
+        ].map(gam);
+      }
+      const lum = (v) =>
+        0.2126 * lin(v[0]) + 0.7152 * lin(v[1]) + 0.0722 * lin(v[2]);
+      const ratio = (a, b) => {
+        const x = lum(a),
+          y = lum(b);
+        return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+      };
+      const say = (n) =>
+        n.toFixed(1).replace(".", ",") +
+        ":1 " +
+        (n >= 3 ? "(passa)" : "(abaixo de 3:1)");
+      function draw() {
+        const base = BASES.find((b) => b.id === $("base").value),
+          pri = PRIMARIES.find((p) => p.id === $("primary").value);
+        $("modes").innerHTML = "";
+        for (const [mode, name] of [
+          ["light", "Modo claro"],
+          ["dark", "Modo escuro"],
+        ]) {
+          const vars = { ...base[mode], ...pri[mode] },
+            bg = rgb(vars.background),
+            ring = rgb(vars.ring),
+            fg = rgb(vars.foreground);
+          const half = ring.map((v, i) => v * 0.5 + bg[i] * 0.5);
+          const text = {
+            hoje: "Anel: " + say(ratio(half, bg)),
+            a: "Anel: " + say(ratio(ring, bg)),
+            r: "Contorno: " + say(ratio(fg, bg)),
+            c:
+              "Cor: " + say(ratio(ring, bg)) + "<br>Fio: " + say(ratio(fg, bg)),
+          };
+          const box = document.createElement("section");
+          box.className = "mode";
+          for (const [k, v] of Object.entries(vars))
+            box.style.setProperty("--" + k, v);
+          box.style.setProperty("--del", mode === "light" ? "20%" : "40%");
+          box.style.colorScheme = mode;
+          box.innerHTML =
+            "<h3>" +
+            name +
+            "</h3><div class=cols>" +
+            OPTIONS.map(
+              ([k, t]) =>
+                '<div class="col ' +
+                k +
+                '"><h4>' +
+                t +
+                '</h4><p class="num">' +
+                text[k] +
+                "</p>" +
+                SAMPLE +
+                "</div>",
+            ).join("") +
+            "</div>";
+          $("modes").append(box);
+        }
+        mark();
+      }
+      function mark() {
+        for (const el of document.querySelectorAll(".col :is(button,a,input)"))
+          el.classList.toggle("x", $("all").checked);
+      }
+      $("base").onchange = $("primary").onchange = draw;
+      $("all").onchange = mark;
+      draw();
+      for (const host of document.querySelectorAll("[data-pop]")) {
+        const stay = host.dataset.pop === "fica";
+        host.insertAdjacentHTML(
+          "beforeend",
+          '<button type="button" aria-expanded="false">Importar arquivos por link</button><div class="pop" role="dialog" aria-label="Importar arquivos por link" hidden><label>Link público<br><input type="url" placeholder="https://www.instagram.com/..."></label><p class="err" role="alert"></p><button type="button" disabled>Importar</button>' +
+            (stay ? '<button type="button" data-close>Fechar</button>' : "") +
+            "</div>",
+        );
+        const open = host.querySelector("button"),
+          pop = host.querySelector(".pop"),
+          input = pop.querySelector("input"),
+          err = pop.querySelector(".err");
+        const set = (v) => {
+          pop.hidden = !v;
+          open.setAttribute("aria-expanded", v);
+          if (v) {
+            err.textContent = "";
+            input.focus();
+          }
+        };
+        const check = () => {
+          err.textContent = input.value
+            ? "Cole um link público de post (/p/) ou Reel (/reel/) do Instagram."
+            : "";
+        };
+        open.onclick = () => set(pop.hidden);
+        input.oninput = () => {
+          err.textContent = "";
+        };
+        pop.querySelector("[data-close]")?.addEventListener("click", () => {
+          set(false);
+          open.focus();
+        });
+        pop.onkeydown = (e) => {
+          if (e.key === "Escape") {
+            set(false);
+            open.focus();
+            return;
+          }
+          if (e.key !== "Tab") return;
+          check();
+          if (!stay) {
+            if (e.shiftKey) {
+              e.preventDefault();
+              open.focus();
+            }
+            set(false);
+            return;
+          }
+          const stops = [
+              ...pop.querySelectorAll("input,button:not(:disabled)"),
+            ],
+            i = stops.indexOf(document.activeElement);
+          e.preventDefault();
+          stops[
+            (i + (e.shiftKey ? -1 : 1) + stops.length) % stops.length
+          ].focus();
+        };
+      }
+    </script>
+  </body>
+</html>

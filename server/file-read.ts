@@ -227,7 +227,12 @@ type Part = Exclude<UserContent, string>[number];
 
 async function filePart(file: WorkFile, cloudName: string): Promise<Part> {
   if (isSpeechFile(file)) throw new Error("Speech is read by transcribeSpeech");
-  if (file.kind === "image") return { type: "image", image: new URL(file.url) };
+  if (file.kind === "image")
+    return {
+      type: "file",
+      mediaType: "image",
+      data: { type: "url", url: new URL(file.url) },
+    };
   return {
     type: "file",
     data: await downloadPdf(file, cloudName),

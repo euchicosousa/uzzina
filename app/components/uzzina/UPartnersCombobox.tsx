@@ -114,7 +114,6 @@ export function UPartnersCombobox({
             {currentPartners.slice(0, 2).map((partner) => (
               <UAvatar
                 key={partner.id}
-                id={partner.id}
                 fallback={partner?.short}
                 image={partner.image}
                 backgroundColor={partner?.colors[0]}

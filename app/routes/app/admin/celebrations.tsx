@@ -406,7 +406,7 @@ export function CelebrationsList({
                       </span>
                       {celebration.is_holiday && (
                         <Badge
-                          className="border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                          className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:bg-amber-500/15 dark:text-amber-400"
                           variant="secondary"
                         >
                           Feriado

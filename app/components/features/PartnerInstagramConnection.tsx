@@ -219,9 +219,7 @@ export function PartnerInstagramConnection({
 
   if (isLoading && !partnerId) {
     return (
-      <p className="text-base text-muted-foreground">
-        Carregando o parceiro…
-      </p>
+      <p className="text-base text-muted-foreground">Carregando o parceiro…</p>
     );
   }
   if (!partnerId) {

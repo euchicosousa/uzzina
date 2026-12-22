@@ -28,6 +28,14 @@ const config = defineConfig({
   cacheDir: ".cache/vite",
   resolve: {
     tsconfigPaths: true,
+    // bun.lock nests older copies of these under each ProseMirror package; one
+    // copy each keeps the editor chunk small and instanceof checks reliable.
+    dedupe: [
+      "prosemirror-model",
+      "prosemirror-state",
+      "prosemirror-transform",
+      "prosemirror-view",
+    ],
   },
   plugins: [
     localApiPlugin(),

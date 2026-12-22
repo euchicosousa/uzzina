@@ -1141,7 +1141,7 @@ describe("reopening an existing action", () => {
     await open(
       baseAction({ category: "post", content_description: "<p>b</p>\n<hr />" }),
     );
-    fireEvent.click(screen.getByRole("tab", { name: "INSTAGRAM" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Instagram" }));
     const node = await editorNode();
     tiptap(node).commands.focus("end");
     remoteEdit(ID_A, { title: "Their title" });

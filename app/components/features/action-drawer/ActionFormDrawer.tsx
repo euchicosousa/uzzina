@@ -232,7 +232,7 @@ export function ActionFormDrawer({
       initialAction: RawAction,
       writeFn: async (payload: Record<string, unknown>) =>
         (await handleAction(payload as unknown as SingleActionInput)) as
-        Action | null | undefined,
+          Action | null | undefined,
     });
   }
 
@@ -497,7 +497,7 @@ export function ActionFormDrawer({
         if (coordinatorRef.current?.getState().status !== "conflict") {
           setStrategySelectionError(
             coordinatorRef.current?.getState().errorMessage ||
-            "Não foi possível salvar a seleção.",
+              "Não foi possível salvar a seleção.",
           );
         }
         return false;
@@ -579,7 +579,7 @@ export function ActionFormDrawer({
     strategyGeneration.phase === "generating"
       ? "generating"
       : !durableStrategies.reconciled &&
-        strategyGeneration.phase === "generation-error"
+          strategyGeneration.phase === "generation-error"
         ? "error"
         : durableStrategies.pending
           ? durableStrategies.operation?.state === "generated"
@@ -745,7 +745,7 @@ export function ActionFormDrawer({
   // One authorized read per opening of an existing action. The form stays
   // editable meanwhile; a newer row is only offered for comparison.
   const isCheckingRef = useRef(false);
-  const checkRemoteVersionRef = useRef<() => Promise<void>>(async () => { });
+  const checkRemoteVersionRef = useRef<() => Promise<void>>(async () => {});
   const [isSyncingStrategies, setIsSyncingStrategies] = useState(false);
   const checkRemoteVersion = useCallback(
     async (expectedStrategies?: StrategyItem[]) => {
@@ -813,7 +813,7 @@ export function ActionFormDrawer({
           ) &&
           normalize(descriptionRef.current) === normalize(base.description) &&
           normalize(contentDescriptionRef.current) ===
-          normalize(base.content_description);
+            normalize(base.content_description);
         if (isClean && coordinator.adoptRemoteVersion(remote)) {
           syncFieldsFromBase(remote, {});
           setFocusRestoreRequest((request) => request + 1);
@@ -1006,8 +1006,8 @@ export function ActionFormDrawer({
       const editor =
         last instanceof HTMLElement && last.matches(".tiptap")
           ? content.querySelector<HTMLElement>(
-            '.tiptap[contenteditable="true"]',
-          )
+              '.tiptap[contenteditable="true"]',
+            )
           : null;
       const target =
         editor ??
@@ -1042,9 +1042,9 @@ export function ActionFormDrawer({
           ...prev,
           color:
             !prev.color ||
-              prev.color === "#999999" ||
-              prev.color === "#666666" ||
-              prev.color === "#666"
+            prev.color === "#999999" ||
+            prev.color === "#666666" ||
+            prev.color === "#666"
               ? newColor
               : prev.color,
           responsibles:
@@ -1206,7 +1206,7 @@ export function ActionFormDrawer({
               if (event.key === "Tab") event.stopPropagation();
             }}
           >
-            <TabsList aria-label="Seções da ação" className="min-w-0 -mb-px">
+            <TabsList aria-label="Seções da ação" className="-mb-px min-w-0">
               <TabsTrigger value="essential" tabIndex={0}>
                 <HeartIcon className="size-4 shrink-0" />
                 <span className="truncate">Essencial</span>
@@ -1224,7 +1224,7 @@ export function ActionFormDrawer({
             </TabsList>
             <Button
               aria-label="Fechar"
-              className="shrink-0 mr-2"
+              className="mr-2 shrink-0"
               data-action-panel-close
               onClick={handleSafeClose}
               size="icon"
@@ -1246,8 +1246,11 @@ export function ActionFormDrawer({
             {/* Essencial */}
             <div className="flex h-full w-full divide-x overflow-hidden bg-popover">
               {view === "essential" && (
+                // The panels hold their own controls, so they are not Tab stops:
+                // Shift+Tab from the title goes straight to Fechar.
                 <TabsContent
                   value="essential"
+                  tabIndex={-1}
                   className={cn(
                     view !== "essential" && "hidden",
                     "w-full max-w-full",
@@ -1293,6 +1296,7 @@ export function ActionFormDrawer({
               {view === "instagram" && (
                 <TabsContent
                   value="instagram"
+                  tabIndex={-1}
                   className={cn("w-full", "h-full")}
                 >
                   <InstagramTab
@@ -1330,6 +1334,7 @@ export function ActionFormDrawer({
               {view === "observations" && (
                 <TabsContent
                   value="observations"
+                  tabIndex={-1}
                   className={cn("w-full", "h-full")}
                 >
                   <ObservationsTab
@@ -1548,24 +1553,24 @@ export function ActionFormDrawer({
             )}
             {(strategyStatus === "conflict" ||
               coordinatorState.status === "conflict") && (
-                <div className="space-y-3 py-2" role="alert">
-                  <p className="text-sm text-destructive">
-                    Conflito ao salvar a seleção: a ação foi alterada em outra
-                    sessão.
-                  </p>
-                  <Button
-                    disabled={isPending}
-                    type="button"
-                    onClick={() => {
-                      if (coordinatorState.remoteVersion) {
-                        setComparison(coordinatorState.remoteVersion);
-                      }
-                    }}
-                  >
-                    Revisar conflito
-                  </Button>
-                </div>
-              )}
+              <div className="space-y-3 py-2" role="alert">
+                <p className="text-sm text-destructive">
+                  Conflito ao salvar a seleção: a ação foi alterada em outra
+                  sessão.
+                </p>
+                <Button
+                  disabled={isPending}
+                  type="button"
+                  onClick={() => {
+                    if (coordinatorState.remoteVersion) {
+                      setComparison(coordinatorState.remoteVersion);
+                    }
+                  }}
+                >
+                  Revisar conflito
+                </Button>
+              </div>
+            )}
             {strategyStatus === "unsaved" && (
               <div className="space-y-3 py-2">
                 <p role="alert" className="text-sm text-destructive">
@@ -1584,7 +1589,7 @@ export function ActionFormDrawer({
                   {isRetryingStrategy
                     ? "Aplicando…"
                     : coordinatorState.remoteVersion ||
-                      coordinatorState.status === "conflict"
+                        coordinatorState.status === "conflict"
                       ? "Revisar conflito"
                       : durableStrategies.operation?.result
                         ? durableStrategies.needsReview ||

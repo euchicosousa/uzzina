@@ -92,7 +92,7 @@ export function NotificationsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         {unavailable ? (
           <p
-            className="border-b bg-destructive/10 dark:bg-destructive/20 px-4 py-3 text-sm text-destructive lg:px-8"
+            className="border-b bg-destructive/10 px-4 py-3 text-sm text-destructive lg:px-8 dark:bg-destructive/20"
             role="alert"
           >
             Esta ação não está disponível ou você não tem acesso a ela.

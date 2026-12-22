@@ -2,16 +2,21 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { extractBearerToken } from "../server/auth.js";
 import {
-  authenticateMcpRequest,
-  exchangeAuthorizationCode,
-  exchangeRefreshToken,
-  generateClientId,
   getMcpSecret,
   getPublicOrigin,
   isAllowedRedirectUri,
-  mintAuthorizationCode,
   verifyActiveAdminUser,
 } from "../server/mcp/auth.js";
+import {
+  McpStorageError,
+  approveClient,
+  authenticateMcpRequest,
+  exchangeAuthorizationCode,
+  exchangeRefreshToken,
+  listConnections,
+  registerClient,
+  revokeOwnConnection,
+} from "../server/mcp/connections.js";
 import { createUzzinaMcpServer } from "../server/mcp/server.js";
 import {
   createServiceClient,
@@ -36,6 +41,41 @@ function parseFormOrJsonBody(body: unknown): Record<string, string> {
     return out;
   }
   return {};
+}
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Signed-in active admin for the app's own screens, or null after answering. */
+async function requireSessionAdmin(req: VercelRequest, res: VercelResponse) {
+  const secret = getMcpSecret();
+  const serviceConfig = getServiceConfig();
+  if (!secret || !serviceConfig) {
+    res.status(503).json({
+      error: "Servidor MCP não configurado (UZZINA_MCP_SECRET ou Supabase).",
+    });
+    return null;
+  }
+  const supabaseToken = extractBearerToken(req);
+  if (!supabaseToken) {
+    res.status(401).json({ error: "Sessão Supabase obrigatória." });
+    return null;
+  }
+  const supabase = createServiceClient(serviceConfig);
+  const { data: authData, error: authErr } =
+    await supabase.auth.getUser(supabaseToken);
+  if (authErr || !authData?.user) {
+    res.status(401).json({ error: "Sessão inválida ou expirada." });
+    return null;
+  }
+  const admin = await verifyActiveAdminUser(supabase, authData.user.id);
+  if (!admin) {
+    res.status(403).json({
+      error: "Apenas administradores ativos podem autorizar o MCP.",
+    });
+    return null;
+  }
+  return { admin, secret, supabase };
 }
 
 async function handleOAuthRoute(
@@ -91,23 +131,32 @@ async function handleOAuthRoute(
       req.body && typeof req.body === "object"
         ? (req.body as Record<string, unknown>)
         : {};
-    const rawUris = Array.isArray(body.redirect_uris) ? body.redirect_uris : [];
-    const redirectUris = rawUris.filter(
-      (u): u is string => typeof u === "string" && isAllowedRedirectUri(u),
-    );
-    if (redirectUris.length === 0) {
+    const serviceConfig = getServiceConfig();
+    if (!serviceConfig) {
+      return res.status(503).json({ error: "server_error" });
+    }
+    const client = await registerClient(createServiceClient(serviceConfig), {
+      clientName: body.client_name,
+      redirectUris: body.redirect_uris,
+    });
+    if (client === "invalid_redirect_uri") {
       return res.status(400).json({
         error: "invalid_redirect_uri",
         error_description:
-          "At least one valid https/localhost redirect_uri is required.",
+          "redirect_uris must include a Claude, ChatGPT or http loopback callback (at most 10).",
       });
     }
-    const clientName =
-      typeof body.client_name === "string" ? body.client_name : "MCP Client";
+    if (client === "too_many") {
+      res.setHeader("Retry-After", "3600");
+      return res.status(429).json({
+        error: "temporarily_unavailable",
+        error_description: "Too many registrations. Try again in one hour.",
+      });
+    }
     return res.status(201).json({
-      client_id: generateClientId(),
-      client_name: clientName,
-      redirect_uris: redirectUris,
+      client_id: client.clientId,
+      client_name: client.clientName,
+      redirect_uris: client.redirectUris,
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
       token_endpoint_auth_method: "none",
@@ -121,31 +170,9 @@ async function handleOAuthRoute(
         .status(405)
         .json({ error: `Method ${req.method} Not Allowed` });
     }
-    const secret = getMcpSecret();
-    const serviceConfig = getServiceConfig();
-    if (!secret || !serviceConfig) {
-      return res.status(503).json({
-        error: "Servidor MCP não configurado (UZZINA_MCP_SECRET ou Supabase).",
-      });
-    }
-    const supabaseToken = extractBearerToken(req);
-    if (!supabaseToken) {
-      return res.status(401).json({ error: "Sessão Supabase obrigatória." });
-    }
-    const supabase = createServiceClient(serviceConfig);
-    const { data: authData, error: authErr } =
-      await supabase.auth.getUser(supabaseToken);
-    if (authErr || !authData?.user) {
-      return res.status(401).json({ error: "Sessão inválida ou expirada." });
-    }
-    const admin = await verifyActiveAdminUser(supabase, authData.user.id);
-    if (!admin) {
-      return res
-        .status(403)
-        .json({
-          error: "Apenas administradores ativos podem autorizar o MCP.",
-        });
-    }
+    const session = await requireSessionAdmin(req, res);
+    if (!session) return;
+    const { admin, secret, supabase } = session;
 
     const params = parseFormOrJsonBody(req.body);
     const clientId = params.client_id?.trim();
@@ -153,27 +180,62 @@ async function handleOAuthRoute(
     const codeChallenge = params.code_challenge?.trim();
     const method = params.code_challenge_method?.trim() || "S256";
 
-    if (
-      !clientId ||
-      !redirectUri ||
-      !isAllowedRedirectUri(redirectUri) ||
-      !codeChallenge ||
-      method !== "S256"
-    ) {
+    if (!clientId || !redirectUri || !codeChallenge || method !== "S256") {
       return res.status(400).json({
         error:
           "Parâmetros OAuth inválidos (client_id, redirect_uri ou PKCE S256).",
       });
     }
 
-    const code = mintAuthorizationCode({
+    if (!isAllowedRedirectUri(redirectUri)) {
+      return res.status(400).json({
+        error:
+          "Destino não reconhecido. Só é possível autorizar o Claude, o ChatGPT ou um programa neste computador.",
+      });
+    }
+
+    const code = await approveClient(supabase, {
       userId: admin.userId,
       clientId,
       redirectUri,
       codeChallenge,
       secret,
     });
+    if (!code) {
+      return res.status(400).json({
+        error:
+          "Esta conexão não está registrada na UZZINA. No Claude ou no ChatGPT, remova o conector da UZZINA, adicione de novo e autorize outra vez.",
+      });
+    }
     return res.status(200).json({ code });
+  }
+
+  if (oauthAction === "connections") {
+    if (req.method !== "GET" && req.method !== "DELETE") {
+      res.setHeader("Allow", "GET, DELETE");
+      return res
+        .status(405)
+        .json({ error: `Method ${req.method} Not Allowed` });
+    }
+    const session = await requireSessionAdmin(req, res);
+    if (!session) return;
+    const { admin, supabase } = session;
+    if (req.method === "GET") {
+      return res
+        .status(200)
+        .json({ connections: await listConnections(supabase, admin.userId) });
+    }
+    const { id } = parseFormOrJsonBody(req.body);
+    if (
+      !id ||
+      !UUID_PATTERN.test(id) ||
+      !(await revokeOwnConnection(supabase, admin.userId, id))
+    ) {
+      return res.status(404).json({
+        error: "Conexão não encontrada. Ela pode já ter sido desconectada.",
+      });
+    }
+    return res.status(200).json({ ok: true });
   }
 
   if (oauthAction === "token") {
@@ -184,14 +246,16 @@ async function handleOAuthRoute(
         .json({ error: `Method ${req.method} Not Allowed` });
     }
     const secret = getMcpSecret();
-    if (!secret) {
+    const serviceConfig = getServiceConfig();
+    if (!secret || !serviceConfig) {
       return res.status(503).json({ error: "server_error" });
     }
+    const supabase = createServiceClient(serviceConfig);
     const params = parseFormOrJsonBody(req.body);
     const grantType = params.grant_type;
 
     if (grantType === "authorization_code") {
-      const issued = exchangeAuthorizationCode({
+      const issued = await exchangeAuthorizationCode(supabase, {
         code: params.code || "",
         clientId: params.client_id || "",
         redirectUri: params.redirect_uri || "",
@@ -202,7 +266,7 @@ async function handleOAuthRoute(
         return res.status(400).json({
           error: "invalid_grant",
           error_description:
-            "Authorization code or PKCE verifier is invalid or expired.",
+            "Authorization code or PKCE verifier is invalid, expired or already used.",
         });
       }
       return res.status(200).json({
@@ -215,7 +279,7 @@ async function handleOAuthRoute(
     }
 
     if (grantType === "refresh_token") {
-      const issued = exchangeRefreshToken({
+      const issued = await exchangeRefreshToken(supabase, {
         refreshToken: params.refresh_token || "",
         clientId: params.client_id,
         secret,
@@ -223,7 +287,7 @@ async function handleOAuthRoute(
       if (!issued) {
         return res.status(400).json({
           error: "invalid_grant",
-          error_description: "Refresh token is invalid or expired.",
+          error_description: "Refresh token is invalid, expired or revoked.",
         });
       }
       return res.status(200).json({
@@ -247,7 +311,25 @@ async function handleOAuthRoute(
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Cache-Control", "no-store");
+  try {
+    return await handleRequest(req, res);
+  } catch (error) {
+    if (!(error instanceof McpStorageError)) throw error;
+    if (req.query?.oauth === "token" || req.query?.oauth === "register") {
+      // Never invalid_grant: clients would discard a token that is still good.
+      return res.status(503).json({
+        error: "temporarily_unavailable",
+        error_description: "Connection storage is unavailable. Try later.",
+      });
+    }
+    return res.status(503).json({
+      error:
+        "As conexões do Claude e do ChatGPT estão indisponíveis no momento. Tente de novo mais tarde.",
+    });
+  }
+}
 
+async function handleRequest(req: VercelRequest, res: VercelResponse) {
   const rawOAuth = req.query?.oauth;
   const oauthAction = Array.isArray(rawOAuth) ? rawOAuth[0] : rawOAuth;
   if (oauthAction) {

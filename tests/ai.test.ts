@@ -534,7 +534,7 @@ it("case 8: strict mode with quota available reserves quota before OpenAI call a
     model: "gpt-6-luna",
     service_tier: "default",
     response_format: { type: "json_object" },
-    max_completion_tokens: 2048,
+    max_completion_tokens: 4096,
   });
 });
 

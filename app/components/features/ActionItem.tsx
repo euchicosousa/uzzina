@@ -161,8 +161,8 @@ export function ActionItem({
     let baseStyles = cn(
       "transition-[color,background-color,border-color,box-shadow] duration-300 hover:duration-800 ease-(--ease-out) motion-reduce:transition-none shadow-xs border-t border-white/50 dark:border-white/15 z-0 ring-1 hover:z-10 hover:shadow-lg",
       !phaseColor &&
-      !isLateShown &&
-      "text-foreground bg-muted ring-foreground/10 hover:bg-secondary",
+        !isLateShown &&
+        "text-foreground bg-muted ring-foreground/10 hover:bg-secondary",
     );
 
     // 1. Determine base background/text colors based on priority states
@@ -190,7 +190,7 @@ export function ActionItem({
         variantClasses,
         bgClasses,
         phaseColor &&
-        (effectivePhaseColor === "vivid" ? "phase-vivid" : "phase-surface"),
+          (effectivePhaseColor === "vivid" ? "phase-vivid" : "phase-surface"),
         className,
         isDragging && "cursor-grabbing",
         isSelectionMode && variant !== VARIANT.content && "pl-8",

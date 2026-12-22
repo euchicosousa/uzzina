@@ -826,7 +826,13 @@ export function createCloudinaryCleanupBudget() {
   const auditAndVerification = 8 + 1;
   let remaining: number | undefined;
   const fetchWithBudget: CloudinaryFetch = async (input, init) => {
-    const url = new URL(input instanceof Request ? input.url : String(input));
+    const rawUrl =
+      typeof input === "string"
+        ? input
+        : "url" in input
+          ? input.url
+          : input.href;
+    const url = new URL(rawUrl);
     const versions = url.searchParams.get("versions") === "true";
     // Reserve both the lookup and its possible DELETE before starting a file.
     if (

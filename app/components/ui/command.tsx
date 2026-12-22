@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Command as CommandPrimitive } from "cmdk";
+import { Command as CommandPrimitive, useCommandState } from "cmdk";
 import { cn } from "~/lib/utils";
 
 import {
@@ -52,11 +52,12 @@ function CommandDialog({
       </DialogHeader>
       <DialogContent
         className={cn(
-          "top-1/3 translate-y-0 overflow-hidden rounded-(--radius-popover)! p-0 duration-0 data-open:animate-none data-closed:animate-none",
+          "overflow-hidden rounded-(--radius-popover)! p-0 duration-0 data-open:animate-none data-closed:animate-none",
           className,
         )}
         overlayClassName="duration-0 data-open:animate-none data-closed:animate-none"
         showCloseButton={showCloseButton}
+        visibleViewportPlacement="top"
       >
         {children}
       </DialogContent>
@@ -71,8 +72,24 @@ function CommandInput({
 }: React.ComponentProps<typeof CommandPrimitive.Input> & {
   endAddon?: React.ReactNode;
 }) {
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
+  // Re-render whenever cmdk may move the highlight or rewrite the attribute.
+  useCommandState((state) => state.value);
+  useCommandState((state) => state.search);
+  useCommandState((state) => state.selectedItemId);
+  // cmdk reads the highlighted item before it renders, so the results it
+  // selects by itself while typing are never announced to screen readers.
+  React.useLayoutEffect(() => {
+    const input = wrapperRef.current?.querySelector("[cmdk-input]");
+    const highlighted = input
+      ?.closest("[cmdk-root]")
+      ?.querySelector('[cmdk-item][aria-selected="true"]');
+    if (highlighted?.id)
+      input?.setAttribute("aria-activedescendant", highlighted.id);
+    else input?.removeAttribute("aria-activedescendant");
+  });
   return (
-    <div data-slot="command-input-wrapper">
+    <div data-slot="command-input-wrapper" ref={wrapperRef}>
       <InputGroup className="h-(--h-md) rounded-(--radius-base) bg-input/30">
         <CommandPrimitive.Input
           data-slot="command-input"

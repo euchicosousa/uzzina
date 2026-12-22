@@ -1,3 +1,9 @@
+// Global types live here instead of tsconfig "types": Vercel compiles each
+// function through a temporary tsconfig outside the repository, where "types"
+// entries cannot be resolved.
+/// <reference types="vite/client" />
+/// <reference types="bun" />
+
 import type { Tables } from "types/database";
 
 declare global {

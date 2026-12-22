@@ -3,6 +3,10 @@
 import * as React from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cva, type VariantProps } from "class-variance-authority";
+import {
+  useVisibleViewport,
+  type VisibleViewport,
+} from "~/hooks/useVisibleViewport";
 import { cn } from "~/lib/utils";
 
 import { Button } from "~/components/ui/button";
@@ -60,43 +64,117 @@ const dialogContentVariants = cva(
   },
 );
 
+// Outer margin kept around dialogs that follow the visible viewport.
+const DIALOG_MARGIN = 16;
+// Natural height of the top-aligned command dialog (field and full list).
+const TOP_DIALOG_HEIGHT = 352;
+
+type DialogPlacement = "center" | "top";
+
+function getDialogFrame(
+  { top, height }: VisibleViewport,
+  placement: DialogPlacement,
+): React.CSSProperties {
+  // Top-aligned dialogs start at a third of the visible height while their
+  // natural height still fits below; otherwise they move up to the margin.
+  const insetTop =
+    placement === "top"
+      ? Math.min(
+          height / 3,
+          Math.max(DIALOG_MARGIN, height - TOP_DIALOG_HEIGHT - DIALOG_MARGIN),
+        )
+      : DIALOG_MARGIN;
+  return {
+    top,
+    height,
+    paddingTop: insetTop,
+    paddingRight: DIALOG_MARGIN,
+    paddingBottom: DIALOG_MARGIN,
+    paddingLeft: DIALOG_MARGIN,
+  };
+}
+
+// Mounted only while the dialog is open, so closed dialogs do not listen to
+// viewport changes. Clicks beside the popup reach the overlay underneath.
+function DialogVisibleViewport({
+  placement,
+  children,
+}: {
+  placement: DialogPlacement;
+  children: React.ReactNode;
+}) {
+  const visible = useVisibleViewport();
+  return (
+    <DialogPrimitive.Viewport
+      data-slot="dialog-viewport"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 z-50 flex justify-center",
+        placement === "top" ? "items-start" : "items-center",
+      )}
+      style={getDialogFrame(visible, placement)}
+    >
+      {children}
+    </DialogPrimitive.Viewport>
+  );
+}
+
 function DialogContent({
   className,
   overlayClassName,
   children,
   showCloseButton = true,
   size = "default",
+  visibleViewportPlacement,
   ...props
 }: DialogPrimitive.Popup.Props &
   VariantProps<typeof dialogContentVariants> & {
     overlayClassName?: string;
     showCloseButton?: boolean;
+    /**
+     * Keeps the dialog inside the area left visible by the iOS keyboard,
+     * scrolling its content when it does not fit.
+     */
+    visibleViewportPlacement?: DialogPlacement;
   }) {
+  const popup = (
+    <DialogPrimitive.Popup
+      data-slot="dialog-content"
+      className={cn(
+        dialogContentVariants({ size }),
+        visibleViewportPlacement &&
+          "pointer-events-auto relative top-auto left-auto flex max-h-full max-w-full translate-none flex-col has-data-[slot=dialog-body]:max-h-[min(85dvh,100%)]",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && (
+        <DialogPrimitive.Close
+          data-slot="dialog-close"
+          render={
+            <Button
+              variant="ghost"
+              className="absolute top-4 right-4"
+              size="icon-sm"
+            />
+          }
+        >
+          <XIcon />
+          <span className="sr-only">Close</span>
+        </DialogPrimitive.Close>
+      )}
+    </DialogPrimitive.Popup>
+  );
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
-      <DialogPrimitive.Popup
-        data-slot="dialog-content"
-        className={cn(dialogContentVariants({ size }), className)}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-4 right-4"
-                size="icon-sm"
-              />
-            }
-          >
-            <XIcon />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Popup>
+      {visibleViewportPlacement ? (
+        <DialogVisibleViewport placement={visibleViewportPlacement}>
+          {popup}
+        </DialogVisibleViewport>
+      ) : (
+        popup
+      )}
     </DialogPortal>
   );
 }

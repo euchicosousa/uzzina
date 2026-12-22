@@ -8,7 +8,7 @@
 
 **Resumo:** o círculo clicável que mostra a foto ou o logotipo e abre o envio de imagem (Cloudinary) foi copiado em quatro telas, cada uma com pequenas diferenças de tamanho, cor da sombra no hover, ícone e variante do botão. O objetivo é ter um único componente e usá-lo nas quatro.
 
-**Status:** aberto. Pedido do proprietário em 06/11/2026: "botão de upload de imagem de perfil do partner; existem vários desses e quero unificar".
+**Status (22/12/2026):** implementado nas quatro telas com o componente `UAvatarUpload` (`app/components/uzzina/UAvatarUpload.tsx`); aguarda a conferência visual do proprietário. Pedido do proprietário em 06/11/2026: "botão de upload de imagem de perfil do partner; existem vários desses e quero unificar".
 
 **Bloqueado por.** Nenhum.
 

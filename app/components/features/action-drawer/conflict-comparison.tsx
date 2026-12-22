@@ -274,6 +274,7 @@ export function ConflictComparison({
                         ) ? (
                         value.map((item, index) => (
                           <FileNameLabel
+                            // biome-ignore lint/suspicious/noArrayIndexKey: read-only snapshot of stateless labels; the same file may repeat.
                             key={index}
                             name={fileNameFromUrl(item)}
                           />

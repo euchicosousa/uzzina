@@ -45,11 +45,18 @@ describe("createActionDraft", () => {
 });
 
 describe("isDefaultActionColor", () => {
-  test("recognises unset and default grays only", async () => {
+  test("recognises unset and the default gray only", async () => {
     const { isDefaultActionColor } = await import("~/utils/uzzina-utils");
     expect(isDefaultActionColor(null)).toBe(true);
+    expect(isDefaultActionColor("#999")).toBe(true);
+    expect(isDefaultActionColor("#999999")).toBe(true);
+    expect(isDefaultActionColor("#ff0000")).toBe(false);
+  });
+
+  // Commit 8465aee moved the default to #999999 and kept the old gray valid.
+  test("still recognises the legacy default gray", async () => {
+    const { isDefaultActionColor } = await import("~/utils/uzzina-utils");
     expect(isDefaultActionColor("#666")).toBe(true);
     expect(isDefaultActionColor("#666666")).toBe(true);
-    expect(isDefaultActionColor("#ff0000")).toBe(false);
   });
 });

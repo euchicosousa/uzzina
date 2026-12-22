@@ -304,10 +304,7 @@ export function HelpPage() {
             }}
             value={active}
           >
-            <SelectTrigger
-              aria-label="Ir para a seção"
-              className="w-full"
-            >
+            <SelectTrigger aria-label="Ir para a seção" className="w-full">
               <SelectValue className="min-w-0 wrap-anywhere whitespace-normal" />
             </SelectTrigger>
             <SelectContent>

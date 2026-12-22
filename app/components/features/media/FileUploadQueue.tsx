@@ -79,10 +79,7 @@ export function FileUploadQueue({
       </p>
       {batchProgress && (
         <div className="px-5 pt-2">
-          <p
-            id={batchProgressLabel}
-            className="text-sm text-muted-foreground"
-          >
+          <p id={batchProgressLabel} className="text-sm text-muted-foreground">
             {batchProgress.completed} de {batchProgress.total} arquivos
             importados
           </p>
@@ -155,7 +152,9 @@ export function FileUploadQueue({
                   <p
                     className={cn(
                       "text-xs",
-                      entry.error ? "text-destructive" : "text-muted-foreground",
+                      entry.error
+                        ? "text-destructive"
+                        : "text-muted-foreground",
                     )}
                     role={entry.error ? "alert" : undefined}
                   >

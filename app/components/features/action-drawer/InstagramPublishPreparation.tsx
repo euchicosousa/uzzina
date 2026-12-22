@@ -968,7 +968,11 @@ export function InstagramPublishPreparation({
             <TabsContent value="schedule" className="shrink-0">
               <div className="flex max-h-[45dvh] flex-col gap-4 overflow-y-auto p-4">
                 {scheduleDates.map((date, index) => (
-                  <ButtonGroup key={index} className="w-full">
+                  <ButtonGroup
+                    // biome-ignore lint/suspicious/noArrayIndexKey: rows are positional slots; the picker reloads its draft from `date` every time it opens.
+                    key={index}
+                    className="w-full"
+                  >
                     <ScheduleDateTimePicker
                       ariaLabel={`Data e hora da publicação ${index + 1}`}
                       date={date ?? undefined}

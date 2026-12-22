@@ -104,7 +104,8 @@ mock.module("~/lib/supabase.client", () => {
 });
 
 const { Route: AppRoute } = await import("../app/routes/app");
-const { AppearanceProvider } = await import("../app/contexts/AppearanceContext");
+const { AppearanceProvider } =
+  await import("../app/contexts/AppearanceContext");
 
 afterEach(cleanup);
 

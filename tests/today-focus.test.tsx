@@ -1,3 +1,4 @@
+import "./dom-polyfills";
 import { afterEach, expect, it } from "bun:test";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -17,14 +18,6 @@ import type { Action, Partner } from "~/types";
 import type { TodayViewMode } from "~/lib/preferences";
 import { calendarAction, calendarPerson } from "./fixtures/calendar-height";
 
-if (!("ResizeObserver" in globalThis))
-  Object.assign(globalThis, {
-    ResizeObserver: class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  });
 if (!window.matchMedia)
   window.matchMedia = (media) => ({
     media,
@@ -36,7 +29,6 @@ if (!window.matchMedia)
     removeEventListener() {},
     dispatchEvent: () => true,
   });
-Object.assign(globalThis, { MouseEvent: window.MouseEvent });
 afterEach(cleanup);
 const day = new Date(2026, 9, 30, 12);
 const partner: Partner = {
@@ -131,7 +123,7 @@ for (const view of ["partners", "categories", "feed"] as const)
       const user = userEvent.setup();
       act(() =>
         screen
-          .getByRole("radio", {
+          .getByRole("button", {
             name: `Visão por ${view === "partners" ? "Parceiros" : view === "categories" ? "Categorias" : "Feed"}`,
           })
           .focus(),
@@ -144,7 +136,9 @@ for (const view of ["partners", "categories", "feed"] as const)
     });
 it("loading Today does not add a content-wrapper Tab stop", async () => {
   await mount({ empty: true, loading: true });
-  act(() => screen.getByRole("radio", { name: "Visão por Parceiros" }).focus());
+  act(() =>
+    screen.getByRole("button", { name: "Visão por Parceiros" }).focus(),
+  );
   await userEvent.setup().tab();
   expect(
     document.activeElement ===

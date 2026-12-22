@@ -38,6 +38,7 @@ export function InstagramPreview({ files, compact }: InstagramPreviewProps) {
   }, []);
 
   // When the slides change, keep the index in bounds and re-align without animation.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: filesKey is the trigger; reordering or swapping slides keeps `total` and must still re-align.
   useEffect(() => {
     const track = trackRef.current;
     if (!track || total === 0 || track.clientWidth === 0) return;
@@ -134,6 +135,7 @@ export function InstagramPreview({ files, compact }: InstagramPreviewProps) {
       >
         {files.map((url, i) => (
           <div
+            // biome-ignore lint/suspicious/noArrayIndexKey: the URL identifies the slide; the index only separates a file attached twice.
             key={`${i}-${url}`}
             role="group"
             aria-roledescription="slide"
@@ -181,6 +183,7 @@ export function InstagramPreview({ files, compact }: InstagramPreviewProps) {
       <div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1">
         {files.map((url, i) => (
           <button
+            // biome-ignore lint/suspicious/noArrayIndexKey: the URL identifies the dot; the index only separates a file attached twice.
             key={`${i}-${url}`}
             type="button"
             onClick={() => scrollToSlide(i)}

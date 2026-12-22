@@ -293,7 +293,6 @@ export function UPeopleCombobox({
               {currentSelectedPeople.slice(0, clampAt ?? 2).map((p) => (
                 <UAvatar
                   key={p.id}
-                  id={p.id}
                   fallback={p.short}
                   image={p.image}
                   size={avatarSize}
@@ -325,7 +324,6 @@ export function UPeopleCombobox({
                     .map((p) => (
                       <UAvatar
                         key={p.id}
-                        id={p.id}
                         fallback={p.short}
                         image={p.image}
                         size={avatarSize}

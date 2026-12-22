@@ -36,6 +36,18 @@ Object.assign(globalThis, {
   MouseEvent: window.MouseEvent,
   PointerEvent: window.MouseEvent,
 });
+// Base UI measures popups with ResizeObserver, which jsdom does not provide.
+if (!("ResizeObserver" in globalThis))
+  Object.assign(globalThis, {
+    ResizeObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  });
+// cmdk keeps the highlighted option visible; jsdom has no scrolling.
+if (!("scrollIntoView" in window.HTMLElement.prototype))
+  Object.assign(window.HTMLElement.prototype, { scrollIntoView: () => {} });
 if (!("CSS" in globalThis))
   Object.assign(globalThis, { CSS: { escape: (value: string) => value } });
 Object.assign(window.Range.prototype, {
@@ -395,6 +407,14 @@ function mount(
       mounted.rerender(view(selected, version)),
   };
 }
+// Base UI checkboxes are not native inputs; their state is exposed through ARIA.
+function isDisabled(element: HTMLElement | undefined) {
+  if (!element) throw new Error("Missing control");
+  return element.getAttribute("aria-disabled") === "true";
+}
+function isChecked(element: HTMLElement) {
+  return element.getAttribute("aria-checked") === "true";
+}
 async function descriptionEditor() {
   await waitFor(
     () => {
@@ -543,7 +563,7 @@ it("Alt+F10 keeps every auxiliary control reachable with ordinary Tab", async ()
   const responsibles = screen.getByRole("button", { name: "Responsáveis" });
   expect(document.activeElement === responsibles).toBe(true);
   expect(responsibles.textContent).toContain("Responsáveis");
-  expect(responsibles.hasAttribute("data-focus-visible")).toBe(true);
+  expect(responsibles.matches(":focus-visible")).toBe(true);
   await user.keyboard("{Alt>}{F10}{/Alt}");
   await user.tab();
   expect(document.activeElement === editor).toBe(true);
@@ -574,27 +594,37 @@ it("a draft keeps title autofocus and reaches Create without a color field", asy
   expect(writes).toEqual([]);
 });
 
-it("the partner popover owns its Tab navigation and restores the trigger on Escape", async () => {
-  let closed = 0;
-  mount(draft({ description: "<p></p>" }), () => closed++);
+async function openPartnerPopover(onClose = () => {}) {
+  mount(draft({ description: "<p></p>" }), onClose);
   await descriptionEditor();
   const user = userEvent.setup();
   const trigger = screen.getByRole("button", { name: "Agency" });
   await user.tab();
   await user.tab();
   await user.keyboard("{Enter}");
-  const search = await screen.findByRole("searchbox");
-  expect(document.activeElement === search).toBe(true);
+  const search = await screen.findByRole("combobox");
+  await waitFor(() => expect(document.activeElement === search).toBe(true));
+  return { user, trigger };
+}
+
+it("the partner popover owns its Tab navigation", async () => {
+  const { user } = await openPartnerPopover();
   await user.tab();
   expect(
-    document.activeElement?.closest('[data-slot="popover-content"]'),
+    document.activeElement?.closest('[data-slot="popover-content"]') ?? null,
   ).not.toBeNull();
+});
+
+it("Escape in the partner popover restores the trigger without closing the drawer", async () => {
+  let closed = 0;
+  const { user, trigger } = await openPartnerPopover(() => closed++);
   await user.keyboard("{Escape}");
   await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+  expect(document.querySelector('[data-slot="popover-content"]')).toBeNull();
   expect(closed).toBe(0);
 });
 
-it("the date calendar and time segments keep their own Tab navigation", async () => {
+it("the date calendar and time field keep their own Tab navigation", async () => {
   let closed = 0;
   mount(draft({ description: "<p></p>" }), () => closed++);
   await descriptionEditor();
@@ -610,10 +640,14 @@ it("the date calendar and time segments keep their own Tab navigation", async ()
   });
   await user.tab();
   expect(popup.contains(document.activeElement)).toBe(true);
-  const segments = within(popup).getAllByRole("spinbutton");
-  act(() => segments[0].focus());
-  await user.tab();
-  expect(popup.contains(document.activeElement)).toBe(true);
+  // The browser moves between hours and minutes inside the native time field.
+  const time = within(popup).getByLabelText("Defina a hora");
+  for (let step = 0; step < 10; step++) {
+    if (document.activeElement === time) break;
+    await user.tab();
+    expect(popup.contains(document.activeElement)).toBe(true);
+  }
+  expect(document.activeElement === time).toBe(true);
   await user.keyboard("{Escape}");
   await waitFor(() => expect(document.activeElement === trigger).toBe(true));
   expect(closed).toBe(0);
@@ -652,7 +686,7 @@ it("save continues through drawer navigation and Shift+Tab reverses it", async (
   act(() => screen.getByRole("button", { name: "Atualizar" }).focus());
   await user.tab();
   expect(
-    document.activeElement === screen.getByRole("tab", { name: "ESSENCIAL" }),
+    document.activeElement === screen.getByRole("tab", { name: "Essencial" }),
   ).toBe(true);
   await user.tab({ shift: true });
   expect(
@@ -662,7 +696,7 @@ it("save continues through drawer navigation and Shift+Tab reverses it", async (
   await user.tab();
   await user.tab();
   expect(
-    document.activeElement === screen.getByRole("tab", { name: "OBSERVAÇÕES" }),
+    document.activeElement === screen.getByRole("tab", { name: "Observações" }),
   ).toBe(true);
   await user.tab();
   expect(
@@ -678,12 +712,12 @@ it("save continues through drawer navigation and Shift+Tab reverses it", async (
 it("other tabs use their normal keyboard sequence", async () => {
   mount(draft({ category: "reels", partners: [], description: "<p></p>" }));
   await descriptionEditor();
-  const tab = screen.getByRole("tab", { name: "INSTAGRAM" });
+  const tab = screen.getByRole("tab", { name: "Instagram" });
   const user = userEvent.setup();
   await user.click(tab);
   await user.tab();
   expect(
-    document.activeElement === screen.getByRole("tab", { name: "OBSERVAÇÕES" }),
+    document.activeElement === screen.getByRole("tab", { name: "Observações" }),
   ).toBe(true);
 });
 it("Create reaches all three navigation tabs on a social draft", async () => {
@@ -691,7 +725,7 @@ it("Create reaches all three navigation tabs on a social draft", async () => {
   await descriptionEditor();
   act(() => screen.getByRole("button", { name: "Criar" }).focus());
   const user = userEvent.setup();
-  for (const name of ["ESSENCIAL", "INSTAGRAM", "OBSERVAÇÕES"]) {
+  for (const name of ["Essencial", "Instagram", "Observações"]) {
     await user.tab();
     expect(document.activeElement === screen.getByRole("tab", { name })).toBe(
       true,
@@ -710,7 +744,7 @@ it("save reaches navigation when the drawer was opened from the page", async () 
   act(() => screen.getByRole("button", { name: "Atualizar" }).focus());
   await userEvent.setup().tab();
   expect(
-    document.activeElement === screen.getByRole("tab", { name: "ESSENCIAL" }),
+    document.activeElement === screen.getByRole("tab", { name: "Essencial" }),
   ).toBe(true);
   mounted.unmount();
   await waitFor(() => expect(document.activeElement === opener).toBe(true));
@@ -878,9 +912,9 @@ it("the panel owns width changes without remounting the form", async () => {
   fireEvent.blur(title);
   const panel = document.querySelector("[data-action-panel]");
   expect(panel?.className).toContain("lg:w-2xl");
-  fireEvent.click(screen.getByRole("tab", { name: "INSTAGRAM" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Instagram" }));
   expect(panel?.className).toContain("lg:w-3xl");
-  fireEvent.click(screen.getByRole("tab", { name: "ESSENCIAL" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Essencial" }));
   expect(panel?.className).toContain("lg:w-2xl");
   expect(screen.getByRole("region", { name: "Edição da ação" })).toBe(form);
   expect(
@@ -1126,7 +1160,7 @@ it("two real forms remain mounted and tabs preserve edited title and view", asyn
     primaryTitle,
   );
   expect(primaryTitle.value).toBe("Primary work");
-  fireEvent.click(screen.getByRole("tab", { name: "INSTAGRAM" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Instagram" }));
   fireEvent.click(within(tabs).getByRole("tab", { name: /Second title/ }));
   expect(screen.getByRole("textbox", { name: "Título da ação" })).toBe(
     secondaryTitle,
@@ -1134,7 +1168,7 @@ it("two real forms remain mounted and tabs preserve edited title and view", asyn
   fireEvent.click(within(tabs).getByRole("tab", { name: /Primary work/ }));
   expect(
     screen
-      .getByRole("tab", { name: "INSTAGRAM" })
+      .getByRole("tab", { name: "Instagram" })
       .getAttribute("aria-selected"),
   ).toBe("true");
 });
@@ -1291,9 +1325,9 @@ for (const activation of [
     const mounted = mount(action, () => {}, [], true);
     await screen.findByRole("textbox", { name: "Título da ação" });
     fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-    const input = await screen.findByRole("searchbox");
+    const input = await screen.findByRole("combobox");
     fireEvent.change(input, { target: { value: "Second" } });
-    const item = await screen.findByRole("menuitem", { name: /Second title/ });
+    const item = await screen.findByRole("option", { name: /Second title/ });
     const user = userEvent.setup();
     if (activation.endsWith("click")) {
       if (activation.startsWith("shift")) await user.keyboard("{Shift>}");
@@ -1308,7 +1342,7 @@ for (const activation of [
       );
     }
     await waitFor(() =>
-      expect(screen.queryByRole("searchbox") === null).toBe(true),
+      expect(screen.queryByRole("combobox") === null).toBe(true),
     );
     if (activation.startsWith("shift")) {
       expect(mounted.panels().primaryAction?.currentAction.id).toBe(action.id);
@@ -1335,10 +1369,10 @@ it("Escape inside the search closes only the search, preserving both actions", a
     await mounted.panels().setSecondaryAction(secondAction());
   });
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-  await screen.findByRole("searchbox");
+  await screen.findByRole("combobox");
   await userEvent.setup().keyboard("{Escape}");
   await waitFor(() =>
-    expect(screen.queryByRole("searchbox") === null).toBe(true),
+    expect(screen.queryByRole("combobox") === null).toBe(true),
   );
   expect(mounted.panels().primaryAction?.currentAction.id).toBe(action.id);
   expect(mounted.panels().secondaryAction?.currentAction.id).toBe(
@@ -1350,9 +1384,9 @@ it("spaces in a search query still type normally before navigating results", asy
   const mounted = mount(action, () => {}, [], true);
   await screen.findByRole("textbox", { name: "Título da ação" });
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-  const input = await screen.findByRole<HTMLInputElement>("searchbox");
+  const input = await screen.findByRole<HTMLInputElement>("combobox");
   await userEvent.setup().type(input, "Second title");
-  await screen.findByRole("menuitem", { name: /Second title/ });
+  await screen.findByRole("option", { name: /Second title/ });
   expect(input.value).toBe("Second title");
   expect(mounted.panels().secondaryAction).toBeNull();
   expect(mounted.panels().primaryAction?.currentAction.id).toBe(action.id);
@@ -1364,13 +1398,13 @@ it("a blocked replacement from search leaves the current action and search avail
   fail = true;
   fireEvent.change(title, { target: { value: "Unconfirmed primary" } });
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-  const input = await screen.findByRole("searchbox");
+  const input = await screen.findByRole("combobox");
   fireEvent.change(input, { target: { value: "Second" } });
   await userEvent
     .setup()
-    .click(await screen.findByRole("menuitem", { name: /Second title/ }));
+    .click(await screen.findByRole("option", { name: /Second title/ }));
   await waitFor(() => expect(writes.length > 0).toBe(true));
-  expect(screen.queryByRole("searchbox") !== null).toBe(true);
+  expect(screen.queryByRole("combobox") !== null).toBe(true);
   expect(mounted.panels().primaryAction?.currentAction.id).toBe(action.id);
   expect(mounted.panels().secondaryAction).toBeNull();
 });
@@ -1495,9 +1529,9 @@ it("side-by-side focus and save shortcuts operate on the form receiving the even
   await act(async () => {
     await mounted.panels().setSecondaryAction(secondAction());
   });
-  await screen.findByRole("region", { name: "Original title" });
-  const primary = screen.getByRole("region", { name: "Original title" });
-  const secondary = screen.getByRole("region", { name: "Second title" });
+  await screen.findByRole("tabpanel", { name: /^Original title/ });
+  const primary = screen.getByRole("tabpanel", { name: /^Original title/ });
+  const secondary = screen.getByRole("tabpanel", { name: /^Second title/ });
   const primaryTitle = within(primary).getByRole("textbox", {
     name: "Título da ação",
   });
@@ -1538,18 +1572,20 @@ it("internal tabs and individual closing preserve the other wide form", async ()
   await act(async () => {
     await mounted.panels().setSecondaryAction(secondAction());
   });
-  const primary = await screen.findByRole("region", { name: "Original title" });
-  const secondary = screen.getByRole("region", { name: "Second title" });
+  const primary = await screen.findByRole("tabpanel", {
+    name: /^Original title/,
+  });
+  const secondary = screen.getByRole("tabpanel", { name: /^Second title/ });
   const secondaryTitle = within(secondary).getByRole("textbox", {
     name: "Título da ação",
   });
   const user = userEvent.setup();
-  await user.click(within(primary).getByRole("tab", { name: /INSTAGRAM/ }));
+  await user.click(within(primary).getByRole("tab", { name: /Instagram/ }));
   expect(
     document.querySelector("[data-action-layout='side-by-side']"),
   ).toBeTruthy();
   expect(screen.queryByRole("tablist", { name: "Ações abertas" })).toBeNull();
-  await user.click(within(primary).getByRole("tab", { name: /OBSERVAÇÕES/ }));
+  await user.click(within(primary).getByRole("tab", { name: /Observações/ }));
   expect(
     within(secondary).getByRole("textbox", { name: "Título da ação" }),
   ).toBe(secondaryTitle);
@@ -1569,8 +1605,8 @@ for (const method of ["overlay", "escape"]) {
     await act(async () => {
       await mounted.panels().setSecondaryAction(secondAction());
     });
-    const secondary = await screen.findByRole("region", {
-      name: "Second title",
+    const secondary = await screen.findByRole("tabpanel", {
+      name: /^Second title/,
     });
     const title = within(secondary).getByRole("textbox", {
       name: "Título da ação",
@@ -1602,7 +1638,7 @@ it("search creates a secondary draft beside an existing form and saves it once w
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
   const user = userEvent.setup();
   await user.keyboard("{Shift>}");
-  await user.click(await screen.findByRole("menuitem", { name: "Criar ação" }));
+  await user.click(await screen.findByRole("option", { name: "Criar ação" }));
   await user.keyboard("{/Shift}");
   await waitFor(() => expect(mounted.panels().secondaryAction).not.toBeNull());
   const draftKey = mounted.panels().secondaryAction?.key;
@@ -1622,7 +1658,9 @@ it("search creates a secondary draft beside an existing form and saves it once w
   await screen.findByRole("button", { name: "Atualizar" });
   expect(writes).toHaveLength(1);
   expect(mounted.panels().secondaryAction?.key).toBe(draftKey);
-  expect(mounted.panels().secondaryAction?.currentAction.id).toBeTruthy();
+  await waitFor(() =>
+    expect(mounted.panels().secondaryAction?.currentAction.id).toBeTruthy(),
+  );
   expect(mounted.panels().primaryAction?.key).toBe(primaryKey);
   await user.click(
     within(screen.getByRole("tablist", { name: "Ações abertas" })).getByRole(
@@ -1640,7 +1678,7 @@ it("a search-created primary draft survives opening an existing secondary from s
   await screen.findByRole("textbox", { name: "Título da ação" });
   const user = userEvent.setup();
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-  await user.click(await screen.findByRole("menuitem", { name: "Criar ação" }));
+  await user.click(await screen.findByRole("option", { name: "Criar ação" }));
   await screen.findByRole("button", { name: "Criar" });
   const draftKey = mounted.panels().primaryAction?.key;
   const title = screen.getByRole<HTMLTextAreaElement>("textbox", {
@@ -1648,11 +1686,9 @@ it("a search-created primary draft survives opening an existing secondary from s
   });
   fireEvent.change(title, { target: { value: "x" } });
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
-  await user.type(await screen.findByRole("searchbox"), "Second");
+  await user.type(await screen.findByRole("combobox"), "Second");
   await user.keyboard("{Shift>}");
-  await user.click(
-    await screen.findByRole("menuitem", { name: /Second title/ }),
-  );
+  await user.click(await screen.findByRole("option", { name: /Second title/ }));
   await user.keyboard("{/Shift}");
   expect(mounted.panels().primaryAction?.key).toBe(draftKey);
   expect(mounted.panels().primaryAction?.currentAction.id).toBeUndefined();
@@ -1682,10 +1718,10 @@ it("a failed secondary save blocks replacing it with a search-created draft", as
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
   const user = userEvent.setup();
   await user.keyboard("{Shift>}");
-  await user.click(await screen.findByRole("menuitem", { name: "Criar ação" }));
+  await user.click(await screen.findByRole("option", { name: "Criar ação" }));
   await user.keyboard("{/Shift}");
   await waitFor(() => expect(writes.length).toBeGreaterThan(0));
-  expect(screen.getByRole("searchbox")).toBeTruthy();
+  expect(screen.getByRole("combobox")).toBeTruthy();
   expect(mounted.panels().secondaryAction?.key).toBe(secondaryKey);
   expect(mounted.panels().secondaryAction?.currentAction.id).toBe(
     secondAction().id,
@@ -1702,11 +1738,9 @@ it("Shift creation with empty panels opens primary, then creates a distinct seco
   for (let index = 0; index < 2; index++) {
     fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
     await user.keyboard("{Shift>}");
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Criar ação" }),
-    );
+    await user.click(await screen.findByRole("option", { name: "Criar ação" }));
     await user.keyboard("{/Shift}");
-    await waitFor(() => expect(screen.queryByRole("searchbox")).toBeNull());
+    await waitFor(() => expect(screen.queryByRole("combobox")).toBeNull());
     if (index === 0) {
       expect(mounted.panels().primaryAction?.currentAction.id).toBeUndefined();
       expect(mounted.panels().primaryAction).not.toBeNull();
@@ -1735,13 +1769,11 @@ it("navigation from search respects both real form guards when a save fails", as
   fail = true;
   fireEvent.click(screen.getByRole("button", { name: "Abrir busca" }));
   const user = userEvent.setup();
-  await user.click(
-    await screen.findByRole("menuitem", { name: "Minha conta" }),
-  );
+  await user.click(await screen.findByRole("option", { name: "Minha conta" }));
   await waitFor(() => expect(writes.length).toBeGreaterThan(0));
   expect(mounted.panels().primaryAction?.key).toBe(primaryKey);
   expect(mounted.panels().secondaryAction?.key).toBe(secondaryKey);
-  expect(screen.getByRole("searchbox")).toBeTruthy();
+  expect(screen.getByRole("combobox")).toBeTruthy();
 });
 
 it("keeps direct work uploads alive across dialog close and saves successful files once", async () => {
@@ -2312,7 +2344,7 @@ describe("phone-width action panel", () => {
   async function openInstagram(overrides: Partial<Action> = {}) {
     mount(draft({ category: "post", description: "<p></p>", ...overrides }));
     await descriptionEditor();
-    fireEvent.click(screen.getByRole("tab", { name: "INSTAGRAM" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Instagram" }));
     const scroller = document.querySelector<HTMLElement>(
       "[data-instagram-scroller]",
     );
@@ -2450,12 +2482,7 @@ describe("phone-width action panel", () => {
       expect(photos.map((photo) => photo.getAttribute("aria-pressed"))).toEqual(
         ["false", "true"],
       );
-      expect(
-        checks.map(
-          (checkbox) =>
-            checkbox instanceof HTMLInputElement && checkbox.checked,
-        ),
-      ).toEqual([true, false]);
+      expect(checks.map(isChecked)).toEqual([true, false]);
       const panel = () =>
         within(
           dialog.getByRole("complementary", { name: "Prévia do arquivo" }),
@@ -2593,8 +2620,6 @@ describe("phone-width action panel", () => {
       dialog.getByRole("checkbox", { name: "Selecionar reel.mp4" }),
       dialog.getByRole("checkbox", { name: "Selecionar brief.txt" }),
     ];
-    const isChecked = (el: HTMLElement) =>
-      el instanceof HTMLInputElement && el.checked;
 
     await user.click(getChecks()[0]);
     expect(getChecks().map(isChecked)).toEqual([true, false, false]);
@@ -2728,6 +2753,30 @@ describe("phone-width action panel", () => {
     }
   });
 
+  it("Tab from an invalid import link keeps the popover open with its error", async () => {
+    mount(draft({ category: "design" }));
+    await descriptionEditor();
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Detalhes da ação" }));
+    await user.click(screen.getByRole("button", { name: "Arquivos" }));
+    await user.click(
+      await screen.findByRole("button", { name: "Importar arquivos por link" }),
+    );
+    const popover = await screen.findByRole("dialog", {
+      name: "Importar arquivos por link",
+    });
+    const input = within(popover).getByRole("textbox", {
+      name: "Link público",
+    });
+    await user.type(input, "teste");
+    await user.tab();
+    expect(input.isConnected).toBe(true);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(within(popover).getByRole("alert").textContent).toBe(
+      "Cole um link público de post (/p/) ou Reel (/reel/) do Instagram.",
+    );
+  });
+
   it("imports an ordered Instagram reference into Essential work_files and retries only the missing video", async () => {
     const first = IMAGE.replace("post.jpg", "slide-9.jpg");
     const middle = IMAGE.replace("/image/", "/video/").replace(
@@ -2770,7 +2819,7 @@ describe("phone-width action panel", () => {
 
     await openInstagram({ work_files: [IMAGE], content_files: [] });
     const user = userEvent.setup();
-    fireEvent.click(screen.getByRole("tab", { name: "ESSENCIAL" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Essencial" }));
     fireEvent.click(screen.getByRole("button", { name: "Detalhes da ação" }));
     const manager = screen.getByRole("button", { name: /^Arquivos/ });
     await user.click(manager);
@@ -2793,7 +2842,7 @@ describe("phone-width action panel", () => {
 
     await user.type(input, "teste");
     expect(getSubmit().hasAttribute("disabled")).toBe(true);
-    await user.tab();
+    fireEvent.blur(input);
     expect(input.getAttribute("aria-invalid")).toBe("true");
     expect(within(popover).getByRole("alert").textContent).toBe(
       "Cole um link público de post (/p/) ou Reel (/reel/) do Instagram.",
@@ -2873,7 +2922,7 @@ describe("phone-width action panel", () => {
     expect(screen.getByRole("button", { name: "Arquivos (4)" })).toBeTruthy();
   });
 
-  it("imports an Instagram reference on non-social actions using PrismSelect for multiple partners", async () => {
+  it("imports an Instagram reference on non-social actions choosing among multiple partners", async () => {
     const importedUrl = IMAGE.replace("post.jpg", "ref-1.jpg");
     const secondPartner: Partner = {
       ...partner,
@@ -2928,7 +2977,6 @@ describe("phone-width action panel", () => {
     const popover = await screen.findByRole("dialog", {
       name: "Importar arquivos por link",
     });
-    expect(popover.querySelector('[data-slot="select"]')).toBeTruthy();
     expect(popover.querySelector('[data-slot="select-trigger"]')).toBeTruthy();
 
     const input = within(popover).getByRole("textbox", {
@@ -2941,7 +2989,7 @@ describe("phone-width action panel", () => {
       await screen.findByText("Escolha o parceiro que receberá os arquivos."),
     ).toBeTruthy();
 
-    const partnerSelect = within(popover).getByRole("button", {
+    const partnerSelect = within(popover).getByRole("combobox", {
       name: /Parceiro de destino/,
     });
     await user.click(partnerSelect);
@@ -3260,10 +3308,10 @@ it("shows durable saving separately from canonical success without a browser wri
   ).toBeNull();
   expect(
     within(dialog)
-      .getAllByRole<HTMLInputElement>("checkbox", {
+      .getAllByRole("checkbox", {
         name: "Selecionar estratégia",
       })
-      .every((input) => input.disabled),
+      .every(isDisabled),
   ).toBe(true);
   durable.setOperation(durableOperation("succeeded"));
   document.dispatchEvent(new Event("visibilitychange"));
@@ -3304,23 +3352,21 @@ it("shows recreation progress with ULoader, status and distinguishes prior resul
   expect(within(dialog).getByText("Resultado anterior")).toBeTruthy();
   expect(
     within(dialog)
-      .getAllByRole<HTMLInputElement>("checkbox", {
+      .getAllByRole("checkbox", {
         name: "Selecionar estratégia",
       })
-      .every((input) => input.disabled),
+      .every(isDisabled),
   ).toBe(true);
   expect(
     within(dialog).getByText(
-      "Uma nova geração de estratégias está em andamento.",
+      "Uma nova geração de estratégias está em andamento. Mantenha a aba aberta até terminar.",
     ),
   ).toBeTruthy();
-  // Single scroll area: dialog has no nested scroll inside
-  expect(dialog.querySelector(".overflow-y-auto")).toBeNull();
-  expect(
-    dialog
-      .closest('[data-slot="dialog-content"]')
-      ?.classList.contains("overflow-y-auto"),
-  ).toBe(true);
+  // Single scroll area: the dialog body scrolls, with no nested scroll inside.
+  const scrollers = dialog.querySelectorAll(".overflow-y-auto");
+  expect(scrollers).toHaveLength(1);
+  expect(scrollers[0]?.getAttribute("data-slot")).toBe("dialog-body");
+  expect(dialog.classList.contains("overflow-y-auto")).toBe(false);
 });
 it("reserves choice instruction for usable options and shows neutral description during initial creation", async () => {
   durableFixture(durableOperation("generating"));
@@ -3341,7 +3387,9 @@ it("reserves choice instruction for usable options and shows neutral description
     ),
   ).toBeNull();
   expect(
-    within(dialog).getByText("Aguarde a criação das opções para esta ação."),
+    within(dialog).getByText(
+      "Aguarde a criação das opções para esta ação e mantenha a aba aberta.",
+    ),
   ).toBeTruthy();
 });
 it("retries a retained durable result without browser generation or local persistence", async () => {
@@ -3529,10 +3577,10 @@ it("enables selection in the open dialog after reading the saved generated strat
   });
   fireEvent.click(open);
   const dialog = await screen.findByRole("dialog");
-  const first = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const first = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   })[0];
-  await waitFor(() => expect(first?.disabled).toBe(false));
+  await waitFor(() => expect(isDisabled(first)).toBe(false));
   fireEvent.click(first as HTMLElement);
   await waitFor(() =>
     expect(writes.at(-1)?.title).toBe("Generated strategy 1"),
@@ -3559,10 +3607,10 @@ it("durable strategy preview cannot select stale raw options; adopting the canon
       "Estratégias salvas",
     ),
   );
-  const boxes = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const boxes = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   });
-  expect(boxes.every((box) => box.disabled)).toBe(true);
+  expect(boxes.every(isDisabled)).toBe(true);
   fireEvent.click(boxes[0] as HTMLElement);
   expect(writes).toHaveLength(0);
   databaseActions.set(
@@ -3584,10 +3632,10 @@ it("durable strategy preview cannot select stale raw options; adopting the canon
   );
   const reviewed = await screen.findByRole("dialog");
   const first = await waitFor(() => {
-    const box = within(reviewed).getAllByRole<HTMLInputElement>("checkbox", {
+    const box = within(reviewed).getAllByRole("checkbox", {
       name: "Selecionar estratégia",
     })[0];
-    expect(box?.disabled).toBe(false);
+    expect(isDisabled(box)).toBe(false);
     return box;
   });
   fireEvent.click(first as HTMLElement);
@@ -3613,10 +3661,10 @@ it.each(["failed", "uncertain"] as const)(
     );
     const dialog = await screen.findByRole("dialog");
     await within(dialog).findByRole("alert");
-    const first = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+    const first = within(dialog).getAllByRole("checkbox", {
       name: "Selecionar estratégia",
     })[0];
-    expect(first?.disabled).toBe(false);
+    expect(isDisabled(first)).toBe(false);
     fireEvent.click(first as HTMLElement);
     await waitFor(() =>
       expect(
@@ -3676,11 +3724,11 @@ it("EST-02: allows selecting a strategy, persists to DB, and switching to anothe
     await screen.findByRole("button", { name: "Ver estratégias geradas" }),
   );
   const dialog = await screen.findByRole("dialog");
-  const boxes = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const boxes = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   });
   expect(boxes).toHaveLength(5);
-  expect(boxes[0]?.disabled).toBe(false);
+  expect(isDisabled(boxes[0])).toBe(false);
 
   // 1. Select the first strategy
   fireEvent.click(boxes[0] as HTMLElement);
@@ -3699,7 +3747,7 @@ it("EST-02: allows selecting a strategy, persists to DB, and switching to anothe
 
   // 2. Options are re-enabled after save completes
   await waitFor(() => {
-    expect(boxes[1]?.disabled).toBe(false);
+    expect(isDisabled(boxes[1])).toBe(false);
   });
 
   // 3. Switch to the second strategy without closing the dialog
@@ -3736,7 +3784,7 @@ it("EST-02: shows visible saving progress while selection is persisting and re-e
     await screen.findByRole("button", { name: "Ver estratégias geradas" }),
   );
   const dialog = await screen.findByRole("dialog");
-  const boxes = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const boxes = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   });
 
@@ -3746,8 +3794,8 @@ it("EST-02: shows visible saving progress while selection is persisting and re-e
   // Check progress indicator in dialog
   await waitFor(() => {
     expect(within(dialog).getByText("Salvando seleção…")).toBeTruthy();
-    expect(boxes[0]?.disabled).toBe(true);
-    expect(boxes[1]?.disabled).toBe(true);
+    expect(isDisabled(boxes[0])).toBe(true);
+    expect(isDisabled(boxes[1])).toBe(true);
   });
 
   // Resolve write
@@ -3768,8 +3816,8 @@ it("EST-02: shows visible saving progress while selection is persisting and re-e
   // Once resolved, controls are re-enabled and status says "Seleção salva."
   await waitFor(() => {
     expect(within(dialog).getByText("Seleção salva.")).toBeTruthy();
-    expect(boxes[0]?.disabled).toBe(false);
-    expect(boxes[1]?.disabled).toBe(false);
+    expect(isDisabled(boxes[0])).toBe(false);
+    expect(isDisabled(boxes[1])).toBe(false);
   });
 });
 
@@ -3786,10 +3834,12 @@ it("EST-02: 'USAR ESTA ESTRATÉGIA' button confirms the strategy and triggers AI
   );
   const dialog = await screen.findByRole("dialog");
 
-  // Expand the first accordion item
-  fireEvent.click(
-    within(dialog).getByRole("button", { name: "Generated strategy 1" }),
-  );
+  // The first strategy opens already expanded
+  expect(
+    within(dialog)
+      .getByRole("button", { name: "Generated strategy 1" })
+      .getAttribute("aria-expanded"),
+  ).toBe("true");
   const useButton = await within(dialog).findByRole("button", {
     name: "USAR ESTA ESTRATÉGIA",
   });
@@ -3824,7 +3874,7 @@ it("EST-02: displays clear error message and recovery when saving selection fail
     await screen.findByRole("button", { name: "Ver estratégias geradas" }),
   );
   const dialog = await screen.findByRole("dialog");
-  const boxes = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const boxes = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   });
 
@@ -3862,7 +3912,7 @@ it("EST-02: handles conflict when saving selection and offers recovery action", 
     await screen.findByRole("button", { name: "Ver estratégias geradas" }),
   );
   const dialog = await screen.findByRole("dialog");
-  const boxes = within(dialog).getAllByRole<HTMLInputElement>("checkbox", {
+  const boxes = within(dialog).getAllByRole("checkbox", {
     name: "Selecionar estratégia",
   });
 

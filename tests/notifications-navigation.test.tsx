@@ -1,3 +1,4 @@
+import "./dom-polyfills";
 import { afterEach, beforeEach, expect, it, mock } from "bun:test";
 import {
   act,
@@ -20,15 +21,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Action, Notification, Partner, Person } from "~/types";
 
-Object.assign(globalThis, {
-  localStorage: window.localStorage,
-  KeyboardEvent: window.KeyboardEvent,
-  MouseEvent: window.MouseEvent,
-  PointerEvent: window.MouseEvent,
-  scrollTo: () => {},
-});
-if (!("CSS" in globalThis))
-  Object.assign(globalThis, { CSS: { escape: (value: string) => value } });
+Object.assign(globalThis, { localStorage: window.localStorage });
 Object.assign(window.Range.prototype, {
   getClientRects: () => [],
   getBoundingClientRect: () => new window.DOMRect(),
@@ -296,7 +289,8 @@ mock.module("~/lib/supabase.client", () => ({
 }));
 
 const { Route: AppRoute } = await import("../app/routes/app");
-const { AppearanceProvider } = await import("../app/contexts/AppearanceContext");
+const { AppearanceProvider } =
+  await import("../app/contexts/AppearanceContext");
 const { Toaster } = await import("../app/components/ui/sonner");
 
 const realFetch = globalThis.fetch;
@@ -420,9 +414,9 @@ async function seeAllNotifications() {
 }
 async function openSecondaryDraft() {
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
-  await screen.findByRole("searchbox");
+  await screen.findByPlaceholderText("Faça sua busca...");
   await user.keyboard("{Shift>}");
-  await user.click(await screen.findByRole("menuitem", { name: "Criar ação" }));
+  await user.click(await screen.findByRole("option", { name: "Criar ação" }));
   await user.keyboard("{/Shift}");
   await waitFor(() => expect(titles()).toHaveLength(2));
 }

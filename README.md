@@ -1,18 +1,17 @@
 # UZZINA
 
-Aplicação da agência CNVT para ações, parceiros, calendário, Kanban e foco pessoal. A equipe usa `/app`; contas externas usam `/dash`; links de revisão permitem acesso público limitado por token.
+Aplicação da agência CNVT para ações, parceiros, calendário, Kanban e foco pessoal. A equipe usa `/app`; contas externas usam `/dash`. O compartilhamento público de revisão foi removido localmente. O servidor MCP remoto permite que o Claude e o ChatGPT operem ações depois de autorização de um administrador.
 
 ## Tecnologias e organização
 
-React com TanStack Router em SPA e TanStack Query; Supabase para banco/Auth; Tailwind CSS v4 e Prism sobre React Aria; Tiptap para edição; Cloudinary para upload; OpenAI nas APIs de servidor. Publicação na Vercel.
+React com TanStack Router em SPA e TanStack Query; Supabase para banco/Auth; Tailwind CSS v4 com shadcn/ui sobre Base UI; Tiptap para edição; Cloudinary para upload; OpenAI nas APIs de servidor; SDK MCP para o servidor de ações. Publicação na Vercel.
 
 | Pasta                                          | Conteúdo                                                              |
 | ---------------------------------------------- | --------------------------------------------------------------------- |
 | app/routes                                     | Rotas; árvore gerada em app/routeTree.gen.ts                          |
-| app/components/prism, uzzina, features, layout | Design system e fluxos de interface                                   |
-| app/components/ui-sections                     | Galeria de componentes em `/ui`                                       |
+| app/components/ui, uzzina, features, layout    | Design system (shadcn/ui) e fluxos de interface                       |
 | app/hooks, lib, models, services               | Estado, cache, contratos e acesso a dados/API                         |
-| api, server                                    | Funções Vercel e adaptação local dos mesmos handlers                  |
+| api, server                                    | Funções Vercel e adaptação local dos mesmos handlers; `api/mcp.ts` e `server/mcp/` formam o servidor MCP |
 | supabase                                       | Migrations incrementais e arquivos específicos de implantação/staging |
 | tests, scripts                                 | Testes automatizados, percursos de navegador e verificações do banco  |
 
@@ -53,6 +52,8 @@ As variáveis de publicação configuradas na Vercel são:
 | APP_ORIGIN                                                | Legado sem uso no portal; não restringe login, logout ou mutações                                                                                        |
 | AI_DAILY_LIMIT                                            | Limite técnico opcional, padrão100 tentativas por usuário/dia UTC                                                                                        |
 | INSTAGRAM_SCHEDULER_SECRET                                | Segredo do endpoint worker de agendamento Instagram; mínimo 32 caracteres, mesmo valor configurado na Vercel e no Supabase Vault                         |
+| UZZINA_MCP_SECRET                                         | Segredo do servidor MCP: assina os tokens OAuth e aceita o Bearer estático; mínimo 32 caracteres, somente no servidor                                    |
+| UZZINA_MCP_ADMIN_USER_ID                                  | Administrador ativo usado pelo Bearer estático do MCP; sem ele, esse caminho é recusado                                                                  |
 
 As variáveis de banco/servidor do arquivo local vêm da cópia de produção, sem credenciais de staging. APP_ORIGIN não é mais exigido pelo portal. Cloudinary e OpenAI também são os serviços reais.
 
@@ -62,7 +63,7 @@ O preset `bussola_unsigned` está com `backup=false` no Cloudinary para uploads 
 
 ## Contratos de funcionamento
 
-O cliente Supabase do navegador é singleton. Equipe autentica por Supabase Auth; clientes externos usam cookie HttpOnly e sessão verificada pelas APIs. Revisão pública usa token com escopo/expiração/revogação. O formulário externo de Leads grava pela API do seu próprio projeto, com cookie de edição, sem acesso anônimo direto à tabela.
+O cliente Supabase do navegador é singleton. Equipe autentica por Supabase Auth; clientes externos usam cookie HttpOnly e sessão verificada pelas APIs. O portal usa autenticação própria, separada da equipe. O formulário externo de Leads grava pela API do seu próprio projeto, com cookie de edição, sem acesso anônimo direto à tabela.
 
 Listas de ações recebem criações e alterações após confirmação do servidor, com cache separado por identidade/escopo. Preview de arraste e rascunho da gaveta têm tratamento próprio. Edição usa controle de versão e comparação de conflito para evitar sobrescrever outra alteração. Parceiros arquivados permanecem na administração, fora da operação.
 
@@ -70,7 +71,7 @@ O editor da equipe permite duas ações abertas. A busca global (Cmd/Ctrl+K) abr
 
 O rodapé da busca global reúne o seletor de todos, um ou vários parceiros e a opção “Incluir arquivadas”. Na página de um parceiro, abre com ele selecionado; nas demais páginas, em Todos os parceiros. Cada abertura reinicia o filtro e o texto, com arquivadas desmarcadas. Clique comum adiciona/remove parceiros; Shift escolhe apenas um. A seleção vale somente para os resultados de ações da busca.
 
-Preferências são salvas por patches e merge transacional; o perfil oferece preview. Tema inicial é aplicado por script em index.html antes do React. O design system vivo está em `/ui`.
+Preferências são salvas por patches e merge transacional; o perfil oferece preview. Tema inicial é aplicado por script em index.html antes do React. O design system vivo está em `/design-system`.
 
 O comando habitual usa o modo `production` e exige reserva persistente via consume_ai_usage, assim como a Vercel. A compatibilidade de desenvolvimento existente só pode ser ativada no modo `development` explícito; não é ativada por `bun run dev`. O contador técnico não mede tokens/custos por agência; essa evolução é apenas [plano futuro](docs/plans/2026-10-07-consumo-ia-por-agencia.md).
 
@@ -85,13 +86,15 @@ bun run build
 
 Testes de código e percursos de navegador com HTTP controlado têm escopo distinto de validação do banco/provedor/site publicados. Os scripts em scripts documentam seus requisitos de execução; fixtures de banco usam ambiente descartável e transações com rollback.
 
-As dez migrations em supabase/migrations atualizam uma estrutura existente; não são um schema inicial completo. supabase/config.toml usa PostgreSQL15 para o ambiente local. O projeto cloud de staging usa17; seu bootstrap e manifest em supabase/staging não são arquivos de instalação de produção.
+As 56 migrations em supabase/migrations (contagem de 22/12/2026, incluindo três ainda não aplicadas) atualizam uma estrutura existente; não são um schema inicial completo. supabase/config.toml usa PostgreSQL15 para o ambiente local. O projeto cloud de staging usa17; seu bootstrap e manifest em supabase/staging não são arquivos de instalação de produção.
 
 Produção foi preparada em etapas, sem histórico Supabase de migrations. Consulte [CURRENT](docs/audits/CURRENT.md) e o manifest de rollout antes de aplicar SQL. Não executar db push/repair/reset indiscriminadamente. Backup lógico não inclui arquivos físicos Cloudinary/Storage ou configuração de Vercel.
 
 Para trabalhar no código, consulte [AGENTS.md](AGENTS.md). Verificações pendentes ficam em CURRENT e ideias no TODO. Relatórios intermediários foram removidos; seu histórico versionado permanece no Git.
 
 ## Operação dos ambientes e integrações
+
+**Servidor MCP:** `api/mcp.ts` (com a lógica em `server/mcp/`: `server.ts`, `actions.ts`, `auth.ts` e `connections.ts`) expõe ferramentas de ações por Streamable HTTP com OAuth 2.1. As rotas `/.well-known/oauth-protected-resource` e `/.well-known/oauth-authorization-server` são reescritas para a função. A autorização do cliente passa pela tela `/mcp-authorize` (`app/routes/mcp-authorize.tsx`), que exige administrador logado. As variáveis são `UZZINA_MCP_SECRET` e `UZZINA_MCP_ADMIN_USER_ID`, listadas acima; seus valores ficam só no painel da Vercel e no arquivo local ignorado pelo Git.
 
 Produção: projeto Supabase dfepmjcozszswocwvdpq; usado pelo app em https://uzzina.cnvt.com.br e pelo localhost. Staging zacrrtilppvekiyoybzn foi retirado do desenvolvimento habitual; seu projeto remoto, dados, credenciais históricas e manifests foram preservados. Os scripts específicos de staging continuam destinados exclusivamente àquele projeto e não devem ser redirecionados para produção. O bootstrap de supabase/staging não serve para reconstruir produção.
 

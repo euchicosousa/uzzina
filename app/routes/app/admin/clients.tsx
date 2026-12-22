@@ -63,9 +63,7 @@ function AdminClientsPage() {
         ) : (
           isSuccess &&
           clients.length === 0 && (
-            <p className="text-muted-foreground">
-              Nenhum cliente cadastrado.
-            </p>
+            <p className="text-muted-foreground">Nenhum cliente cadastrado.</p>
           )
         )}
 

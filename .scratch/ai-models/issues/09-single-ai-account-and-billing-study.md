@@ -1,5 +1,7 @@
 # IA-M09 — Estudar conta e pagamento únicos para os modelos de IA (OpenRouter)
 
+**Status: encerrado em 12/11/2026 sem adoção** (decisão do proprietário: ficar só com a OpenAI).
+
 Aberto em 12/11/2026 a pedido do proprietário. **Ticket de estudo:** entrega relatório e recomendação. Nenhuma alteração de código, chave, banco ou configuração; a implementação, se houver, vira outro ticket depois da decisão.
 
 ## Modelos sugeridos

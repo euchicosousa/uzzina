@@ -138,7 +138,9 @@ export function PlanningCalendarView({
           <Button
             aria-label={isApproved ? "Desfazer aprovação" : "Aprovar sugestão"}
             aria-pressed={isApproved}
-            className={cn(isApproved && "text-emerald-700 dark:text-emerald-400")}
+            className={cn(
+              isApproved && "text-emerald-700 dark:text-emerald-400",
+            )}
             disabled={isSaving}
             onClick={() =>
               onChangeStatus(suggestion.id, isApproved ? "pending" : "approved")

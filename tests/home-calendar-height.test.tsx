@@ -1,3 +1,4 @@
+import "./dom-polyfills";
 import { afterEach, expect, it } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import {
@@ -12,8 +13,6 @@ import { HomeCalendarView } from "~/components/features/home/HomeCalendarView";
 import { CalendarTestProviders } from "./fixtures/calendar-height";
 
 afterEach(cleanup);
-if (!("CSS" in globalThis))
-  Object.assign(globalThis, { CSS: { escape: (value: string) => value } });
 
 function renderHomeCalendar() {
   const rootRoute = createRootRoute({
@@ -45,16 +44,16 @@ it("starts the week limited and month automatic, preserving each user choice", a
     screen.getByRole("menuitemcheckbox", { name: "Limitar altura dos dias" }),
   );
   await user.keyboard("{Escape}");
-  await user.click(screen.getByRole("radio", { name: "Mês" }));
+  await user.click(screen.getByRole("button", { name: "Mês" }));
   expect((await option()).getAttribute("aria-checked")).toBe("false");
   await user.click(
     screen.getByRole("menuitemcheckbox", { name: "Limitar altura dos dias" }),
   );
   await user.keyboard("{Escape}");
-  await user.click(screen.getByRole("radio", { name: "Semana" }));
+  await user.click(screen.getByRole("button", { name: "Semana" }));
   expect((await option()).getAttribute("aria-checked")).toBe("false");
   await user.keyboard("{Escape}");
-  await user.click(screen.getByRole("radio", { name: "Mês" }));
+  await user.click(screen.getByRole("button", { name: "Mês" }));
   expect((await option()).getAttribute("aria-checked")).toBe("true");
 });
 
@@ -68,7 +67,7 @@ it("links each home calendar day to its date in both week and month views", asyn
     `/app/today?date=${format(day, "yyyy-MM-dd")}`,
   );
   expect(screen.getAllByRole("link").length).toBe(7);
-  await user.click(screen.getByRole("radio", { name: "Mês" }));
+  await user.click(screen.getByRole("button", { name: "Mês" }));
   expect(screen.getAllByRole("link").length).toBeGreaterThan(7);
   for (const dayLink of screen.getAllByRole("link")) {
     const date = dayLink.getAttribute("aria-label")?.slice(-10);

@@ -26,8 +26,8 @@ export function UAdminItemCard({
   return (
     <Link
       className={cn(
-        "flex items-center gap-4 rounded-(--u-radius-md) border-t border-white/50 dark:border-white/15 bg-card p-4 shadow-xs",
-        "z-0 ring-1 ring-foreground/10 transition-[color,background-color,box-shadow] duration-150 ease-(--ease-out) motion-reduce:transition-none hover:z-10 hover:bg-secondary hover:shadow-lg",
+        "flex items-center gap-4 rounded-(--u-radius-md) border-t border-white/50 bg-card p-4 shadow-xs dark:border-white/15",
+        "z-0 ring-1 ring-foreground/10 transition-[color,background-color,box-shadow] duration-150 ease-(--ease-out) hover:z-10 hover:bg-secondary hover:shadow-lg motion-reduce:transition-none",
         "min-w-0 flex-1 outline-none",
         className,
       )}

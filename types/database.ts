@@ -565,6 +565,80 @@ export type Database = {
         };
         Relationships: [];
       };
+      mcp_clients: {
+        Row: {
+          approved_at: string | null;
+          client_id: string;
+          client_name: string;
+          created_at: string;
+          redirect_uris: string[];
+        };
+        Insert: {
+          approved_at?: string | null;
+          client_id: string;
+          client_name: string;
+          created_at?: string;
+          redirect_uris: string[];
+        };
+        Update: {
+          approved_at?: string | null;
+          client_id?: string;
+          client_name?: string;
+          created_at?: string;
+          redirect_uris?: string[];
+        };
+        Relationships: [];
+      };
+      mcp_connections: {
+        Row: {
+          client_id: string | null;
+          created_at: string;
+          expires_at: string;
+          grant_hash: string;
+          id: string;
+          last_used_at: string | null;
+          redirect_uri: string | null;
+          refresh_generation: number;
+          refreshed_at: string;
+          revoked_at: string | null;
+          user_id: string;
+        };
+        Insert: {
+          client_id?: string | null;
+          created_at?: string;
+          expires_at: string;
+          grant_hash: string;
+          id?: string;
+          last_used_at?: string | null;
+          redirect_uri?: string | null;
+          refresh_generation?: number;
+          refreshed_at?: string;
+          revoked_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          client_id?: string | null;
+          created_at?: string;
+          expires_at?: string;
+          grant_hash?: string;
+          id?: string;
+          last_used_at?: string | null;
+          redirect_uri?: string | null;
+          refresh_generation?: number;
+          refreshed_at?: string;
+          revoked_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mcp_connections_client_id_fkey";
+            columns: ["client_id"];
+            isOneToOne: false;
+            referencedRelation: "mcp_clients";
+            referencedColumns: ["client_id"];
+          },
+        ];
+      };
       notifications: {
         Row: {
           action_id: string;

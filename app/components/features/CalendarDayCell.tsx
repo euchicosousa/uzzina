@@ -105,7 +105,8 @@ export function CalendarDayCell({
           aria-label={`Ações de ${format(day, "dd/MM/yyyy")}`}
           className={cn(
             "min-h-0",
-            viewOptions.limitHeight && "scroll-fade scroll-fade-6 overflow-y-auto",
+            viewOptions.limitHeight &&
+              "scroll-fade overflow-y-auto scroll-fade-6",
           )}
         >
           {isLoading && actions.length === 0 && (
@@ -215,7 +216,7 @@ function CelebrationList({
               className={cn(
                 "max-w-full whitespace-normal",
                 linked
-                  ? "border-sky-500/30 bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-400"
+                  ? "border-sky-500/30 bg-sky-500/10 text-sky-700 dark:bg-sky-500/15 dark:text-sky-400"
                   : "opacity-50",
               )}
             >

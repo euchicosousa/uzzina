@@ -1,3 +1,4 @@
+import "./dom-polyfills";
 import {
   afterEach,
   beforeEach,
@@ -32,17 +33,6 @@ afterEach(() => {
   setSystemTime();
   geometrySpy?.mockRestore();
 });
-Object.assign(globalThis, { scrollTo: () => {} });
-// The Feed grid measures itself; happy-dom has no ResizeObserver.
-if (!("ResizeObserver" in globalThis)) {
-  Object.assign(globalThis, {
-    ResizeObserver: class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  });
-}
 if (!window.matchMedia) {
   window.matchMedia = (query) => ({
     matches: false,
@@ -145,7 +135,7 @@ it("keeps the dedicated Today header fixed and scrolls only its content in every
     ["Visão por Feed", "Feed do Instagram"],
   ]) {
     if (view !== "Visão por Parceiros") {
-      await user.click(screen.getByRole("radio", { name: view }));
+      await user.click(screen.getByRole("button", { name: view }));
     }
     // The view name lives in the header, not inside the scrolling content.
     expect(screen.getAllByText(label, { selector: "p" })).toHaveLength(1);
@@ -166,7 +156,7 @@ it("keeps the dedicated Today header fixed and scrolls only its content in every
     content.scrollTop = 240;
   }
 
-  await user.click(screen.getByRole("radio", { name: "Visão por Parceiros" }));
+  await user.click(screen.getByRole("button", { name: "Visão por Parceiros" }));
   expect(screen.getByRole("region", { name: "Ações do dia" }).scrollTop).toBe(
     0,
   );
@@ -218,7 +208,7 @@ it("fits the dedicated Kanban to the available viewport and keeps Home compact",
   const { router } = await renderToday("/app/today?date=2026-10-29");
   const user = userEvent.setup();
   await user.click(
-    await screen.findByRole("radio", { name: "Visão por Kanban" }),
+    await screen.findByRole("button", { name: "Visão por Kanban" }),
   );
   const section = screen
     .getByRole("heading", { name: /Quinta-feira, 29 de outubro/ })
@@ -238,7 +228,7 @@ it("fits the dedicated Kanban to the available viewport and keeps Home compact",
     await router.navigate({ to: "/" });
   });
   await user.click(
-    await screen.findByRole("radio", { name: "Visão por Kanban" }),
+    await screen.findByRole("button", { name: "Visão por Kanban" }),
   );
   const homeSection = screen.getByRole("heading", { name: "Hoje" })
     .parentElement?.parentElement;
