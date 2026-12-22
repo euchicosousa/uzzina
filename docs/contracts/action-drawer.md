@@ -44,6 +44,7 @@ Leia antes de mexer na gaveta de ação (Essencial, Instagram, Observações), n
 
 ## Arquivos: nomes e prévias
 
+- Tabela no `RichTextEditor` (`EditorTableControls.tsx`): o botão da barra abre um popover com grade de até 6 × 8 para escolher o tamanho; com o cursor em uma tabela, o mesmo botão mostra os contadores de linhas e colunas e Excluir Tabela. Com o cursor na tabela aparece também uma barra abaixo dela com os mesmos comandos, sem precisar selecionar texto. Os sinais de mais inserem depois da célula do cursor; os de menos excluem a linha ou coluna do cursor.
 - O componente `UImage` preserva o espaço da imagem quando o navegador sinaliza falha. Na prévia do Instagram mostra ícone e “Imagem indisponível”, inclusive em um slide do carrossel. Nas miniaturas de Gerenciar arquivos mostra apenas o ícone e oferece uma descrição acessível. A nova URL é carregada normalmente quando o arquivo é substituído.
 - Em espaços estreitos do app, os rótulos de arquivo usam `FileNameLabel`: uma linha, reticências quando necessário, extensão em selo, nome completo no atributo `title`. A coluna de texto pode encolher e os controles adjacentes mantêm sua largura. As exportações de texto mantêm o nome inteiro.
 - O envio de imagem ou vídeo pelo gerenciador mostra uma prévia local na fila assim que o arquivo é selecionado. A URL local é revogada ao sair da fila. A lista da ação recebe a mídia do Cloudinary ao fim do upload. Em Instagram → Publicar ou programar, a lista mostra imagens e um quadro de vídeos do Cloudinary, com o ícone como alternativa se o quadro falhar.

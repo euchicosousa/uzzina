@@ -173,6 +173,58 @@ it("table commands remain keyboard accessible in their contextual toolbar", asyn
   await waitFor(() => expect(document.activeElement === editor).toBe(true));
 });
 
+it("the table button inserts the chosen size", async () => {
+  const { editor, toolbar, user } = await mountEditor();
+  await user.click(within(toolbar).getByRole("button", { name: "Tabela" }));
+  await user.click(
+    await screen.findByRole("button", { name: "4 colunas × 2 linhas" }),
+  );
+  expect(editor.querySelectorAll("tr").length).toBe(2);
+  expect(editor.querySelectorAll("th").length).toBe(4);
+  await waitFor(() => expect(document.activeElement === editor).toBe(true));
+});
+
+it("with the cursor in a table, the button edits its rows and columns", async () => {
+  const mounted = render(
+    <RichTextEditor content="<table><tbody><tr><td><p>One</p></td><td><p>Two</p></td></tr></tbody></table>" />,
+  );
+  await screen.findByRole("toolbar", { name: "Formatação do texto" });
+  const editor = mounted.container.querySelector<HTMLElement>(".tiptap");
+  const text = editor?.querySelector("td p")?.firstChild;
+  if (!editor || !text) throw new Error("Missing table editor");
+  act(() => {
+    editor.focus();
+    window.getSelection()?.collapse(text, 1);
+    fireEvent(document, new window.Event("selectionchange"));
+  });
+  // The bar needs only the cursor, not selected text.
+  await screen.findByRole("toolbar", { name: "Formatação da tabela" });
+  // user-event moves the DOM selection on mousedown, unlike a real button.
+  fireEvent.click(screen.getByRole("button", { name: "Tabela" }));
+  const popover = await screen.findByRole("dialog", { name: "Editar tabela" });
+  const press = (name: string) =>
+    fireEvent.click(within(popover).getByRole("button", { name }));
+  press("Inserir Linha Abaixo");
+  press("Inserir Linha Abaixo");
+  press("Excluir Coluna Atual");
+  expect(editor.querySelectorAll("tr").length).toBe(3);
+  expect(editor.querySelectorAll("td").length).toBe(3);
+  expect(editor.textContent).not.toContain("One");
+});
+
+it("arrows choose the table size and Enter inserts it", async () => {
+  const { editor, toolbar, user } = await mountEditor();
+  act(() => within(toolbar).getByRole("button", { name: "Tabela" }).focus());
+  await user.keyboard("{Enter}");
+  const initial = await screen.findByRole("button", {
+    name: "3 colunas × 3 linhas",
+  });
+  await waitFor(() => expect(document.activeElement === initial).toBe(true));
+  await user.keyboard("{ArrowRight}{ArrowUp}{Enter}");
+  await waitFor(() => expect(editor.querySelectorAll("tr").length).toBe(2));
+  expect(editor.querySelectorAll("th").length).toBe(4);
+});
+
 describe("formatting toolbar", () => {
   const ALL_COMMANDS = [
     "Título 1",

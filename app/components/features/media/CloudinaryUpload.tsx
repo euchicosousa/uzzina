@@ -209,7 +209,8 @@ export function CloudinaryUpload({
         multiple,
         maxFileSize: 50_000_000,
         sources: ["local", "url", "camera"],
-        styles: { palette },
+        // Same backdrop as our dialogs; the widget default is navy.
+        styles: { palette, frame: { background: "#000000cc" } },
       },
       (error, result) => {
         if (!error && result.event === "success") {

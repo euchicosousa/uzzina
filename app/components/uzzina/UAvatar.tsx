@@ -55,7 +55,8 @@ export function UAvatar({
       : size === SIZE.xl
         ? "size-18"
         : size === SIZE["2xl"]
-          ? "size-24"
+          ? // Must outrank the primitive's own data-[size=lg]:size-10.
+            "data-[size=lg]:size-24"
           : undefined;
 
   const styles =

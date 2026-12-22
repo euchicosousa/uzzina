@@ -12,13 +12,11 @@ import {
   type Editor,
 } from "@tiptap/react";
 import { BubbleMenu as BubbleMenuComponent } from "@tiptap/react/menus";
+import { TextSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import { cn } from "~/lib/utils";
 import {
   Bold,
-  ChevronDown,
-  ChevronRight,
-  Columns,
   Heading1,
   Heading2,
   Heading3,
@@ -31,14 +29,23 @@ import {
   Quote,
   Redo2,
   RemoveFormatting,
-  Rows,
   Strikethrough,
-  Table as TableIcon,
-  Trash2,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
+import {
+  EditorTableButton,
+  EditorTableControls,
+  getSelectedTable,
+} from "~/components/features/EditorTableControls";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import { Toggle } from "~/components/ui/toggle";
@@ -306,29 +313,6 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
       selector: () => false,
     },
     {
-      icon: TableIcon,
-      isToggle: false,
-      label: "Tabela",
-      action: () => {
-        const colsStr = window.prompt("Quantas Colunas deseja na tabela?", "3");
-        if (colsStr === null) return;
-        const rowsStr = window.prompt("Quantas Linhas deseja na tabela?", "3");
-        if (rowsStr === null) return;
-        const cols = Number.parseInt(colsStr, 10) || 3;
-        const rows = Number.parseInt(rowsStr, 10) || 3;
-        editor
-          .chain()
-          .focus()
-          .insertTable({
-            rows,
-            cols,
-            withHeaderRow: true,
-          })
-          .run();
-      },
-      selector: (e) => e.isActive("table"),
-    },
-    {
       icon: RemoveFormatting,
       isToggle: false,
       label: "Remover Formatação",
@@ -345,7 +329,12 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
       )}
     >
       {buttons.map((btn) => (
-        <ToolbarButton key={btn.label} {...btn} editor={editor} />
+        <Fragment key={btn.label}>
+          <ToolbarButton {...btn} editor={editor} />
+          {btn.label === "Linha Divisória" && (
+            <EditorTableButton editor={editor} />
+          )}
+        </Fragment>
       ))}
 
       <Separator className="mx-1 h-4 self-center" orientation="vertical" />
@@ -366,6 +355,33 @@ function TiptapToolbar({ editor, isRounded }: TiptapToolbarProps) {
     </EditorToolbar>
   );
 }
+// Below the table, so the bar never covers the formatting toolbar.
+const TABLE_MENU_OPTIONS = { placement: "bottom" } as const;
+const SELECTION_MENU_OPTIONS = { placement: "top" } as const;
+
+function getTableElement(editor: Editor) {
+  const table = getSelectedTable(editor);
+  if (!table) return null;
+  const element = editor.view.nodeDOM(table.pos);
+  return element instanceof HTMLElement ? element : null;
+}
+
+/** In a table the bar shows with just the cursor; elsewhere it needs text. */
+const shouldShowContextMenu: NonNullable<
+  ComponentProps<typeof BubbleMenuComponent>["shouldShow"]
+> = ({ editor, element, view, state, from, to }) => {
+  const hasFocus = view.hasFocus() || element.contains(document.activeElement);
+  if (!hasFocus || !editor.isEditable) return false;
+  if (editor.isActive("table")) return true;
+  return (
+    !state.selection.empty &&
+    !(
+      state.selection instanceof TextSelection &&
+      !state.doc.textBetween(from, to).length
+    )
+  );
+};
+
 export function RichTextEditor({
   id,
   "aria-labelledby": ariaLabelledBy,
@@ -567,40 +583,6 @@ export function RichTextEditor({
       },
     ];
   }, [editor]);
-  const tableButtons = useMemo<Omit<ToolbarButtonDef, "selector">[]>(() => {
-    if (!editor) return [];
-    return [
-      {
-        icon: ChevronDown,
-        label: "Inserir Linha Abaixo",
-        action: () => editor.chain().focus().addRowAfter().run(),
-      },
-      {
-        icon: ChevronRight,
-        label: "Inserir Coluna à Direita",
-        action: () => editor.chain().focus().addColumnAfter().run(),
-      },
-      {
-        icon: Rows,
-        label: "Excluir Linha",
-        action: () => editor.chain().focus().deleteRow().run(),
-      },
-      {
-        icon: Columns,
-        label: "Excluir Coluna",
-        action: () => editor.chain().focus().deleteColumn().run(),
-      },
-      {
-        icon: Trash2,
-        label: "Excluir Tabela",
-        action: () => {
-          if (window.confirm("Deseja realmente excluir a tabela inteira?")) {
-            editor.chain().focus().deleteTable().run();
-          }
-        },
-      },
-    ];
-  }, [editor]);
   return (
     <EditorContext.Provider value={providedValue}>
       <div
@@ -684,6 +666,11 @@ export function RichTextEditor({
             className="flex enter-bubble items-center gap-0.5 rounded-2xl border border-border bg-popover p-1 shadow-lg"
             data-editor-context-toolbar
             editor={editor}
+            getReferencedVirtualElement={() => getTableElement(editor)}
+            options={
+              isSelectionInTable ? TABLE_MENU_OPTIONS : SELECTION_MENU_OPTIONS
+            }
+            shouldShow={shouldShowContextMenu}
             tabIndex={-1}
           >
             <EditorToolbar
@@ -695,23 +682,17 @@ export function RichTextEditor({
               className="flex items-center gap-0.5"
               shortcut="Alt+Shift+F9"
             >
-              {isSelectionInTable
-                ? tableButtons.map((btn) => (
-                    <ToolbarCommandButton
-                      key={`table-control-${btn.label}`}
-                      icon={btn.icon}
-                      isDisabled={!editor.isEditable}
-                      label={btn.label}
-                      onPress={btn.action}
-                    />
-                  ))
-                : bubbleButtons.map((btn) => (
-                    <ToolbarButton
-                      key={`bubble-${btn.label}`}
-                      {...btn}
-                      editor={editor}
-                    />
-                  ))}
+              {isSelectionInTable ? (
+                <EditorTableControls editor={editor} layout="bar" />
+              ) : (
+                bubbleButtons.map((btn) => (
+                  <ToolbarButton
+                    key={`bubble-${btn.label}`}
+                    {...btn}
+                    editor={editor}
+                  />
+                ))
+              )}
             </EditorToolbar>
           </BubbleMenuComponent>
         )}
