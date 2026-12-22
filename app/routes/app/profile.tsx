@@ -56,6 +56,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { UAppearancePanel } from "~/components/uzzina/UAppearancePanel";
 import { UAvatarUpload } from "~/components/uzzina/UAvatarUpload";
+import { useActiveTabInView } from "~/hooks/useActiveTabInView";
 import { useAppContext } from "~/contexts/AppContext";
 import { useAppearance } from "~/contexts/AppearanceContext";
 import type { AppearanceConfig } from "~/lib/shadcn-appearance";
@@ -310,6 +311,7 @@ function ProfilePage() {
   const { person, cloudName, uploadPreset } = useAppContext();
   const pageRef = useRef<HTMLDivElement>(null);
   useFillScrollViewport(pageRef);
+  const tabsListRef = useRef<HTMLDivElement>(null);
   const [section, setSection] = useState<ProfileTab>(getInitialProfileTab);
 
   useEffect(() => {
@@ -792,6 +794,7 @@ function ProfilePage() {
   const visibleSection = visibleTabs.some((tab) => tab.id === section)
     ? section
     : "personal";
+  useActiveTabInView(tabsListRef, visibleSection);
 
   return (
     <Tabs
@@ -831,6 +834,7 @@ function ProfilePage() {
       </div>
 
       <TabsList
+        ref={tabsListRef}
         aria-label="Seção da conta"
         className="no-scrollbar h-12 w-full shrink-0 justify-start overflow-x-auto"
       >
@@ -839,6 +843,7 @@ function ProfilePage() {
           return (
             <TabsTrigger
               className="shrink-0 whitespace-nowrap"
+              data-value={tab.id}
               data-dirty={isDirty ? "true" : undefined}
               key={tab.id}
               value={tab.id}
