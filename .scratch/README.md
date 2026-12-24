@@ -2,6 +2,14 @@
 
 Comece aqui para encontrar o próximo passo, a autorização e a ficha correspondente. O [TODO](../TODO.md) reúne ideias e verificações gerais. O [CURRENT](../docs/audits/CURRENT.md) reúne ambiente, evidências e pendências do piloto. Quando a autorização estiver indefinida, a Planta confirma o escopo antes de encaminhar a execução.
 
+## Abertos para depois
+
+Registrados a pedido do proprietário em 24/12/2026. Nenhum está autorizado para execução; cada ficha traz a decisão que falta.
+
+- [DS39](design-system-audit/issues/39-confirm-destructive-buttons.md): perguntar antes de apagar data comemorativa, remover logotipo e cancelar programação; depois, organizar o destaque dos botões.
+- [FOCO-01](keyboard-focus/issues/01-visible-focus-and-popover-tab.md): mostrar onde o teclado está e manter o Tab nos mini formulários.
+- [GAV-02](action-drawer/issues/02-browser-back-closes-action.md): decidir se o "voltar" do navegador fecha a ação aberta.
+
 ## Pendências do piloto de Instagram
 
 Em 26/11/2026 o proprietário confirmou várias datas, duplicação sem agendamentos e calendário. O proprietário também confirmou em produção que o Reel agendado funcionou após a correção da preparação. A publicação imediata de Reel funcionou na segunda tentativa. O diagnóstico já publicado fica disponível se a falha voltar.

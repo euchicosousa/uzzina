@@ -8,7 +8,7 @@
 
 **Bloqueado por:** Nenhum (estudo pode começar imediatamente).
 
-**Status:** proposto
+**Status:** encerrado em 24/12/2026 com a entrega do [estudo](../../../docs/audits/2026-12-22-button-hierarchy-study.md). Execução em [DS39](39-confirm-destructive-buttons.md).
 
 ## Critérios de aceite
 
