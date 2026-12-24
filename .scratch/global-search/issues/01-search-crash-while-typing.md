@@ -10,7 +10,7 @@
 
 **Verificação:** oito sequências de digitação sem queda; cinco caíam antes. Testes da busca e typecheck passam.
 
-**Status:** correção pronta na branch `correcoes/bus-01`; publicação depende da aprovação do proprietário.
+**Status:** publicação aprovada pelo proprietário em 24/12/2026 e enviada pela `main`; falta o aceite em produção.
 
 ## Aceite
 
