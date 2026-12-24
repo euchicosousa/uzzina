@@ -1220,3 +1220,14 @@ it("celebration dialog stays centered in the visible viewport keeping title, foc
   );
   expect(celebrationWrites).toHaveLength(0);
 });
+
+it("keeps the search open when typing on after actions were found", async () => {
+  await mount();
+  const user = userEvent.setup();
+  await user.click(screen.getByText("Abrir busca"));
+  await user.type(screen.getByPlaceholderText("Faça sua busca..."), "camp");
+  await screen.findByText("Campaign Gamma");
+  // The next letter clears the results; cmdk used to crash the whole app here.
+  await user.type(screen.getByPlaceholderText("Faça sua busca..."), "a");
+  expect(await screen.findByText("Campaign Gamma")).toBeTruthy();
+});

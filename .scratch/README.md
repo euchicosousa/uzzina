@@ -6,7 +6,7 @@ Comece aqui para encontrar o próximo passo, a autorização e a ficha correspon
 
 Registrados a pedido do proprietário em 24/12/2026. Nenhuma correção está autorizada; cada ficha traz o que falta decidir ou investigar.
 
-- [BUS-01](global-search/issues/01-accent-pause-search-error.md): investigar o erro na busca quando há pausa entre o acento e a letra. Investigação pedida pelo proprietário; correção depende de aprovação.
+- [BUS-01](global-search/issues/01-search-crash-while-typing.md): a busca derruba a tela ao continuar digitando depois de encontrar ações. Correção na branch `correcoes/bus-01`; publicação depende de aprovação.
 - [DS39](design-system-audit/issues/39-confirm-destructive-buttons.md): perguntar antes de apagar data comemorativa, remover logotipo e cancelar programação; depois, organizar o destaque dos botões.
 - [FOCO-01](keyboard-focus/issues/01-visible-focus-and-popover-tab.md): mostrar onde o teclado está e manter o Tab nos mini formulários.
 - [GAV-02](action-drawer/issues/02-browser-back-closes-action.md): decidir se o "voltar" do navegador fecha a ação aberta.

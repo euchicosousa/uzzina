@@ -16,6 +16,7 @@ import { Toggle } from "~/components/ui/toggle";
 import { DATE_TIME_DISPLAY, PHASES, type PHASE } from "~/lib/CONSTANTS";
 import { createSupabaseBrowserClient } from "~/lib/supabase.client";
 import { searchActionsByTitle } from "~/models/actions";
+import { cn } from "~/lib/utils";
 import { getFormattedDateTime } from "~/utils/date";
 import { UAvatar } from "../uzzina/UAvatar";
 import { UPartnersCombobox } from "~/components/uzzina/UPartnersCombobox";
@@ -563,85 +564,89 @@ function GlobalSearchContent({
                 ? "Altere a busca para tentar novamente."
                 : "Nenhum item foi encontrado."}
           </CommandEmpty>
+          {/* cmdk crashes when a matching group unmounts during a search, so
+              both result groups stay mounted and are only hidden. */}
           {/* Parceiros */}
-          {filteredPartners.length > 0 && (
-            <CommandGroup aria-label="Parceiros" heading="Parceiros">
-              {filteredPartners.map((partner) => (
+          <CommandGroup
+            aria-label="Parceiros"
+            className={cn(filteredPartners.length === 0 && "hidden")}
+            heading="Parceiros"
+          >
+            {filteredPartners.map((partner) => (
+              <CommandItem
+                key={partner.slug}
+                // A partner page is a page change, so open actions close through their guards first.
+                onSelect={() =>
+                  void runExclusive(() =>
+                    navigateCommand(`/app/partner/${partner.slug}`),
+                  )
+                }
+                value={`${partner.title} ${partner.slug}`}
+              >
+                <UAvatar
+                  fallback={partner.short}
+                  image={partner.image}
+                  size="sm"
+                />
+                <span>{partner.title}</span>
+                <CommandShortcut>@{partner.slug}</CommandShortcut>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+          {/* Ações */}
+          <CommandGroup
+            aria-label="Ações"
+            className={cn(searchedActions.length === 0 && "hidden")}
+            heading="Ações"
+          >
+            {searchedActions.map((action) => {
+              const phase = PHASES[action.phase as PHASE];
+              const partner =
+                partners.find(
+                  (p) =>
+                    Array.isArray(action.partners) &&
+                    action.partners.includes(p.slug),
+                ) ||
+                partners.find((p) => p.slug === action.partners?.[0]) ||
+                null;
+              return (
                 <CommandItem
-                  key={partner.slug}
-                  // A partner page is a page change, so open actions close through their guards first.
-                  onSelect={() =>
-                    void runExclusive(() =>
-                      navigateCommand(`/app/partner/${partner.slug}`),
-                    )
-                  }
-                  value={`${partner.title} ${partner.slug}`}
+                  key={action.id}
+                  className="w-full justify-between"
+                  data-action-search-result={action.id}
+                  onSelect={() => {
+                    void openResult(action, shiftKeyRef.current);
+                  }}
+                  value={`${action.title} ${query}`}
                 >
                   <UAvatar
-                    fallback={partner.short}
-                    image={partner.image}
+                    backgroundColor={partner?.colors?.[0]}
+                    color={partner?.colors?.[1]}
+                    fallback={
+                      partner?.short ??
+                      action.partners?.[0]?.substring(0, 2).toUpperCase() ??
+                      "??"
+                    }
+                    image={partner?.image}
                     size="sm"
                   />
-                  <span>{partner.title}</span>
-                  <CommandShortcut>@{partner.slug}</CommandShortcut>
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          )}
-          {/* Ações */}
-          {searchedActions.length > 0 && (
-            <CommandGroup aria-label="Ações" heading="Ações">
-              {searchedActions.map((action) => {
-                const phase = PHASES[action.phase as PHASE];
-                const partner =
-                  partners.find(
-                    (p) =>
-                      Array.isArray(action.partners) &&
-                      action.partners.includes(p.slug),
-                  ) ||
-                  partners.find((p) => p.slug === action.partners?.[0]) ||
-                  null;
-                return (
-                  <CommandItem
-                    key={action.id}
-                    className="w-full justify-between"
-                    data-action-search-result={action.id}
-                    onSelect={() => {
-                      void openResult(action, shiftKeyRef.current);
-                    }}
-                    value={`${action.title} ${query}`}
-                  >
-                    <UAvatar
-                      backgroundColor={partner?.colors?.[0]}
-                      color={partner?.colors?.[1]}
-                      fallback={
-                        partner?.short ??
-                        action.partners?.[0]?.substring(0, 2).toUpperCase() ??
-                        "??"
-                      }
-                      image={partner?.image}
-                      size="sm"
-                    />
-                    <div className="min-w-0 flex-1 truncate">
-                      {action.title}
-                    </div>
-                    {action.archived && (
-                      <ArchiveIcon className="size-3 opacity-60" />
+                  <div className="min-w-0 flex-1 truncate">{action.title}</div>
+                  {action.archived && (
+                    <ArchiveIcon className="size-3 opacity-60" />
+                  )}
+                  <div className="text-xs opacity-40">
+                    {getFormattedDateTime(
+                      action.date,
+                      DATE_TIME_DISPLAY.DateOnly,
                     )}
-                    <div className="text-xs opacity-40">
-                      {getFormattedDateTime(
-                        action.date,
-                        DATE_TIME_DISPLAY.DateOnly,
-                      )}
-                    </div>
-                    <div className="shrink-0">
-                      <UPhaseIcon phase={phase} />
-                    </div>
-                  </CommandItem>
-                );
-              })}
-            </CommandGroup>
-          )}
+                  </div>
+                  <div className="shrink-0">
+                    <UPhaseIcon phase={phase} />
+                  </div>
+                </CommandItem>
+              );
+            })}
+          </CommandGroup>
           <CommandGroup aria-label="Comandos" heading="Comandos">
             <CommandItem
               value="Criar ação"
