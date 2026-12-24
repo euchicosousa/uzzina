@@ -127,7 +127,13 @@ function AdminUserPage() {
           },
         });
 
-        if (error) throw error;
+        if (error) {
+          throw new Error(
+            error.message.includes("LAST_ACTIVE_ADMIN")
+              ? "esta é a única pessoa administradora ativa. Torne outra pessoa administradora antes."
+              : error.message,
+          );
+        }
       }
     },
     onSuccess: () => {
