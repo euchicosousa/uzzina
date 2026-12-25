@@ -10,7 +10,7 @@
 
 **Verificação:** oito sequências de digitação sem queda; cinco caíam antes. Testes da busca e typecheck passam.
 
-**Status:** publicação aprovada pelo proprietário em 24/12/2026 e enviada pela `main`; falta o aceite em produção.
+**Status:** publicada em 24/12/2026. Encerrada em 25/12/2026, com "tudo certo, pode finalizar" do proprietário.
 
 ## Aceite
 

@@ -6,8 +6,7 @@ Comece aqui para encontrar o próximo passo, a autorização e a ficha correspon
 
 Registrados a pedido do proprietário em 24/12/2026. Nenhuma correção está autorizada; cada ficha traz o que falta decidir ou investigar.
 
-- [ATU-01](app-update/issues/01-crash-after-idle.md): o app quebrava ao voltar depois de um tempo, quando uma versão nova tinha sido publicada. Correção enviada pela `main` em 25/12/2026; falta o aceite do proprietário em produção.
-- [BUS-01](global-search/issues/01-search-crash-while-typing.md): a busca derruba a tela ao continuar digitando depois de encontrar ações. Correção enviada pela `main` em 24/12/2026; falta o aceite do proprietário em produção.
+- **BUS-02:** a busca não trata acentos; "aniversario" não encontra "Aniversário". [Achado registrado no BUS-01](global-search/issues/01-search-crash-while-typing.md#achado-separado).
 - [DS39](design-system-audit/issues/39-confirm-destructive-buttons.md): perguntar antes de apagar data comemorativa, remover logotipo e cancelar programação; depois, organizar o destaque dos botões.
 - [FOCO-01](keyboard-focus/issues/01-visible-focus-and-popover-tab.md): mostrar onde o teclado está e manter o Tab nos mini formulários.
 - [GAV-02](action-drawer/issues/02-browser-back-closes-action.md): decidir se o "voltar" do navegador fecha a ação aberta.
@@ -31,6 +30,7 @@ Novos tickets entram na série correspondente. Ao encerrar, manter somente pend�
 
 ## Registros anteriores da fila
 
+- **BUS-01 e ATU-01 encerrados em 25/12/2026.** Correções publicadas da queda da [busca](global-search/issues/01-search-crash-while-typing.md) e da quebra ao [voltar para o app](app-update/issues/01-crash-after-idle.md). O proprietário respondeu "tudo certo, pode finalizar".
 - **Cloudinary aprovado em 26/11/2026.** Em Administração → Cloudinary, o proprietário confirmou a exclusão definitiva publicada em `735e4de3`. A tela diferencia ações, perfis e logotipos, e pede confirmação por lote. [Registro do aceite](cloudinary-cleanup/issues/01-arquivos-sem-vinculo.md#ex-clientes-e-exclusão-definitiva--26112026).
 
 Em 22/11/2026, HOJE-06 foi aprovado e encerrado pelo proprietário; implementação local, sem publicação, registrada no [histórico](archive/resolved-tickets.md). Os demais ajustes de uso (HOJE-05, CAL-02, GAV-01), o seletor de modelos (IA-M10), design system (DS35 a DS37) e Planejamento (T01–T12, T11 aceito como parecer parcial) foram aprovados; o site publicado foi conferido pelo proprietário. HOJE-04 também foi conferido no app publicado em 22/11.

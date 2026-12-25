@@ -14,7 +14,7 @@
 
 **Verificação (25/12/2026):** duas versões do app em servidor local, com dados fictícios. Conferidos: clique em aba antiga, volta para a aba, ação aberta, texto digitado, sem internet e mesma versão. Não testado no Safari nem em produção.
 
-**Status:** publicação aprovada pelo proprietário em 25/12/2026 e enviada pela `main`; falta o aceite em produção.
+**Status:** publicada em 25/12/2026 (`3b7fa76f`, Vercel Ready). Encerrada no mesmo dia, com "tudo certo, pode finalizar" do proprietário. A atualização automática depois de uma publicação ainda não foi observada em produção.
 
 ## Aceite
 
