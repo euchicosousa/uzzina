@@ -10,7 +10,7 @@ import {
   PrinterIcon,
   Trash2Icon,
 } from "lucide-react";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AdminGuard } from "~/components/features/AdminGuard";
 import {
@@ -49,10 +49,10 @@ import {
   type PartnerFormValues,
 } from "~/models/partners";
 
-const Tiptap = lazy(() =>
-  import("~/components/features/RichTextEditor").then((module) => ({
-    default: module.Tiptap,
-  })),
+import { lazyPart } from "~/components/uzzina/ReloadNotice";
+const Tiptap = lazyPart(
+  () => import("~/components/features/RichTextEditor"),
+  (module) => module.Tiptap,
 );
 export const Route = createFileRoute("/app/admin/partner/$slug")({
   component: AdminPartnerEditPageWrapper,

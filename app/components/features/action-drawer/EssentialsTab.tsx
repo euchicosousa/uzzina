@@ -11,19 +11,12 @@ import {
   SlidersHorizontalIcon,
 } from "lucide-react";
 import { ULoader } from "~/components/uzzina/ULoader";
-import {
-  Suspense,
-  lazy,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { Suspense, useId, useLayoutEffect, useRef, useState } from "react";
 import { UPeopleCombobox } from "~/components/uzzina/UPeopleCombobox";
-const Tiptap = lazy(() =>
-  import("~/components/features/RichTextEditor").then((module) => ({
-    default: module.Tiptap,
-  })),
+import { lazyPart } from "~/components/uzzina/ReloadNotice";
+const Tiptap = lazyPart(
+  () => import("~/components/features/RichTextEditor"),
+  (module) => module.Tiptap,
 );
 import { Button } from "~/components/ui/button";
 import { ButtonGroup } from "~/components/ui/button-group";

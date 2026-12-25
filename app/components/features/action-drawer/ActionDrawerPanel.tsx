@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "~/components/ui/tabs";
 import { useIsDesktop } from "~/hooks/useIsDesktop";
 import { useVisibleViewport } from "~/hooks/useVisibleViewport";
@@ -12,10 +12,10 @@ import { cn } from "~/lib/utils";
 import type { Action } from "~/types";
 import type { ActionDrawerView } from "./ActionFormDrawer";
 
-const ActionFormDrawer = lazy(() =>
-  import("./ActionFormDrawer").then((module) => ({
-    default: module.ActionFormDrawer,
-  })),
+import { lazyPart } from "~/components/uzzina/ReloadNotice";
+const ActionFormDrawer = lazyPart(
+  () => import("./ActionFormDrawer"),
+  (module) => module.ActionFormDrawer,
 );
 
 export function ActionDrawerPanel({

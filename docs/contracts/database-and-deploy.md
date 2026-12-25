@@ -27,6 +27,10 @@ Leia antes de mexer em migrations, RPCs, permissões, triggers, tabelas, `bun ru
 
 - Preview do app no painel do Claude: `.claude/launch.json` `uzzina-dev` executa `scripts/dev-server.cjs` (127.0.0.1:5176, banco de produção); a sessão de login fica por origem, então só leia (não salve, crie ou arraste dados reais) ao verificar.
 
+### Abas abertas durante uma publicação
+
+Cada publicação troca o nome dos arquivos do app, e a Vercel responde a arquivos antigos com o `index.html`. `app/lib/app-version.ts` compara a versão da aba com a publicada e só recarrega sem ação ou diálogo aberto, sem texto digitado na página e fora de Administração, Minha Conta e Planejamento. Novos componentes carregados sob demanda usam `lazyPart` (`app/components/uzzina/ReloadNotice.tsx`), não `React.lazy` direto, que derruba a tela quando o arquivo sumiu. `AppErrorScreen` é a tela padrão de erro do router.
+
 ## Banco
 
 - A [migration de retomada de Reels](../../supabase/migrations/20261126222655_resume_instagram_reel_preparation.sql) adiciona o estado `preparing` à ocorrência. A reserva com `p_resume_preparing` opta pela retomada e serializa a seleção de trabalho. O executor guarda o contêiner na tentativa pendente, libera a reserva enquanto a Meta processa o vídeo e consulta o mesmo contêiner nas rodadas seguintes. O prazo de cinco minutos usa a criação da tentativa. A reserva e o estado de envio protegem a publicação contra repetição. Aplicada no Supabase de produção em 26/11/2026 como `20261126223158`. A transação de teste confirmou a retomada da tentativa, a renovação da reserva e a rejeição de uma reserva antiga.
